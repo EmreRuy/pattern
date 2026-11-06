@@ -1,6 +1,6 @@
 package com.example.pattern.utils
 
-import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -16,11 +16,11 @@ class CalendarMathProviderTest {
         val offsetDec = CalendarMathProvider.getWeekPageIndex(dec31)
         val offsetJan = CalendarMathProvider.getWeekPageIndex(jan1)
         
-        assertThat(offsetDec).isEqualTo(-1)
-        assertThat(offsetJan).isEqualTo(0)
+        assertEquals(-1, offsetDec)
+        assertEquals(0, offsetJan)
         
         val mondayDec = CalendarMathProvider.getMondayOfWeek(offsetDec)
-        assertThat(mondayDec).isEqualTo(LocalDate.of(2023, 12, 25))
+        assertEquals(LocalDate.of(2023, 12, 25), mondayDec)
     }
 
     @Test
@@ -32,8 +32,8 @@ class CalendarMathProviderTest {
         val retrievedMonday = CalendarMathProvider.getMondayOfWeek(offset)
         val expectedMonday = farFuture.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
         
-        assertThat(retrievedMonday).isEqualTo(expectedMonday)
-        assertThat(retrievedMonday.dayOfWeek).isEqualTo(java.time.DayOfWeek.MONDAY)
+        assertEquals(expectedMonday, retrievedMonday)
+        assertEquals(java.time.DayOfWeek.MONDAY, retrievedMonday.dayOfWeek)
     }
 
     @Test
@@ -43,7 +43,7 @@ class CalendarMathProviderTest {
         val index = CalendarMathProvider.getDayPageIndex(targetDate)
         val resultDate = CalendarMathProvider.getDateFromDayIndex(index)
         
-        assertThat(resultDate).isEqualTo(targetDate)
+        assertEquals(targetDate, resultDate)
     }
 
     @Test
@@ -53,6 +53,6 @@ class CalendarMathProviderTest {
         val index = CalendarMathProvider.getWeekPageIndex(targetDate)
         val resultMonday = CalendarMathProvider.getMondayOfWeek(index)
         
-        assertThat(resultMonday).isEqualTo(LocalDate.of(2025, 6, 9))
+        assertEquals(LocalDate.of(2025, 6, 9), resultMonday)
     }
 }
