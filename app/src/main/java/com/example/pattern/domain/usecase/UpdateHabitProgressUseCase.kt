@@ -1,9 +1,9 @@
 package com.example.pattern.domain.usecase
 
-import android.os.SystemClock
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.repository.DailyLogRepository
 import com.example.pattern.domain.repository.HabitRepository
+import com.example.pattern.domain.time.AppClock
 import com.example.pattern.utils.ExperienceUtils
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -18,11 +18,12 @@ import javax.inject.Inject
  * Top 1% Refinements:
  * 1. Concurrency Safety: Uses a Mutex to prevent double-tap race conditions.
  * 2. Atomic XP: All operations are wrapped in DB transactions.
- * 3. Clock-Jump Protection: Uses SystemClock.elapsedRealtime() for live sessions.
+ * 3. Clock-Jump Protection: Uses clock.elapsedRealtimeMs() for live sessions.
  */
 class UpdateHabitProgressUseCase @Inject constructor(
     private val habitRepository: HabitRepository,
-    private val dailyLogRepository: DailyLogRepository
+    private val dailyLogRepository: DailyLogRepository,
+    private val clock: AppClock
 ) {
     private val mutex = Mutex()
     
@@ -42,11 +43,11 @@ class UpdateHabitProgressUseCase @Inject constructor(
             if (currentDaily?.isCompleted == true || currentDaily?.activeSessionStartMs != null) return@withTransaction
             
             val updated = (currentDaily ?: HabitDailyState(habitId = habitId, date = dateStr)).copy(
-                activeSessionStartMs = System.currentTimeMillis(),
+                activeSessionStartMs = clock.nowMillis(),
                 isCompleted = false
             )
             dailyLogRepository.upsertDailyState(updated)
-            activeSessionElapsedStarts[habitId] = SystemClock.elapsedRealtime()
+            activeSessionElapsedStarts[habitId] = clock.elapsedRealtimeMs()
         }
     }
 
@@ -77,9 +78,9 @@ class UpdateHabitProgressUseCase @Inject constructor(
             if (currentDaily.isCompleted || currentDaily.activeSessionStartMs != null) return@withTransaction
             
             dailyLogRepository.upsertDailyState(currentDaily.copy(
-                activeSessionStartMs = System.currentTimeMillis()
+                activeSessionStartMs = clock.nowMillis()
             ))
-            activeSessionElapsedStarts[habitId] = SystemClock.elapsedRealtime()
+            activeSessionElapsedStarts[habitId] = clock.elapsedRealtimeMs()
         }
     }
 
@@ -166,15 +167,15 @@ class UpdateHabitProgressUseCase @Inject constructor(
     /**
      * Anti-Cheat Duration Logic:
      * Calculates duration by preferring elapsedRealtime() to prevent clock jumps.
-     * Falls back to System.currentTimeMillis() only if the session start is not in memory
+     * Falls back to clock.nowMillis() only if the session start is not in memory
      * (e.g. after an app restart).
      */
     private fun calculateSessionDuration(habitId: Int, persistedStartMs: Long?): Long {
         if (persistedStartMs == null) return 0L
         
         val elapsedStart = activeSessionElapsedStarts[habitId]
-        val nowElapsed = SystemClock.elapsedRealtime()
-        val nowWall = System.currentTimeMillis()
+        val nowElapsed = clock.elapsedRealtimeMs()
+        val nowWall = clock.nowMillis()
         
         return if (elapsedStart != null) {
             (nowElapsed - elapsedStart).coerceAtLeast(0L)

@@ -4,6 +4,7 @@ import com.example.pattern.domain.model.FrequencyType
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitType
 import com.example.pattern.domain.repository.HabitRepository
+import com.example.pattern.domain.time.AppClock
 import com.example.pattern.notifications.ReminderManager
 import kotlinx.collections.immutable.toImmutableList
 import java.time.DayOfWeek
@@ -17,7 +18,8 @@ import javax.inject.Inject
  */
 class CreateHabitUseCase @Inject constructor(
     private val repository: HabitRepository,
-    private val reminderManager: ReminderManager
+    private val reminderManager: ReminderManager,
+    private val clock: AppClock
 ) {
     suspend fun execute(
         name: String,
@@ -64,8 +66,8 @@ class CreateHabitUseCase @Inject constructor(
             reminderTime = if (reminderEnabled) reminderTime else null,
             motivation = if (motivation.isBlank()) null else motivation.trim(),
             isCompleted = false,
-            createdAt = System.currentTimeMillis(),
-            startDate = LocalDate.now(),
+            createdAt = clock.nowMillis(),
+            startDate = clock.today(),
             frequencyType = if (selectedDays.size == 7) FrequencyType.DAILY else FrequencyType.WEEKLY,
             daysOfWeekBitmask = bitmask
         )

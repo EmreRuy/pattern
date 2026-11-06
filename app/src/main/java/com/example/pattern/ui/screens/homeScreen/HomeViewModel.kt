@@ -8,6 +8,7 @@ import com.example.pattern.domain.repository.HabitRepository
 import com.example.pattern.domain.usecase.GetHabitProjectionDataUseCase
 import com.example.pattern.domain.usecase.UpdateHabitProgressUseCase
 import com.example.pattern.di.DefaultDispatcher
+import com.example.pattern.domain.time.AppClock
 import com.example.pattern.ui.model.HabitCardModel
 import com.example.pattern.ui.screens.homeScreen.mapper.HabitProjectionMapper
 import com.example.pattern.utils.ExperienceUtils
@@ -37,11 +38,12 @@ class HomeViewModel @Inject constructor(
     private val updateHabitProgressUseCase: UpdateHabitProgressUseCase,
     private val projectionMapper: HabitProjectionMapper,
     private val savedStateHandle: SavedStateHandle,
+    private val clock: AppClock,
     @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
-    private val _selectedDate = savedStateHandle.getStateFlow("selected_date", LocalDate.now())
-    private val _todayFlow = MutableStateFlow(LocalDate.now())
+    private val _selectedDate = savedStateHandle.getStateFlow("selected_date", clock.today())
+    private val _todayFlow = MutableStateFlow(clock.today())
 
     private val levelInfoFlow = habitRepository.getSettingsStream()
         .map { settings -> ExperienceUtils.getLevelInfo(settings?.totalXP ?: 0) }
@@ -57,7 +59,7 @@ class HomeViewModel @Inject constructor(
 
     val uiState: StateFlow<HomeUiState> = combine(
         combine(_selectedDate, _todayFlow) { date, today -> date to today },
-        getHabitProjectionDataUseCase(),
+        _todayFlow.flatMapLatest { today -> getHabitProjectionDataUseCase(today) },
         levelInfoFlow,
         timePeriodFlow,
         habitRepository.getAllHabitsStream().map { it.isNotEmpty() }.distinctUntilChanged()
@@ -120,7 +122,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun refreshDateIfStale() {
-        val currentToday = LocalDate.now()
+        val currentToday = clock.today()
         val oldToday = _todayFlow.value
         
         if (oldToday != currentToday) {

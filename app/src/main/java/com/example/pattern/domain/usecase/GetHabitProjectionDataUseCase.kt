@@ -22,8 +22,7 @@ class GetHabitProjectionDataUseCase @Inject constructor(
     private val dailyLogRepository: DailyLogRepository,
     private val streakCalculator: StreakCalculator
 ) {
-    operator fun invoke(): Flow<HabitProjectionData> {
-        val today = LocalDate.now()
+    operator fun invoke(today: LocalDate): Flow<HabitProjectionData> {
         val rangeStart = today.minusMonths(3)
         val rangeEnd = today.plusMonths(1)
 

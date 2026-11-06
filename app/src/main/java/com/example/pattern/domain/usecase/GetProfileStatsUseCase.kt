@@ -5,6 +5,7 @@ import com.example.pattern.domain.repository.DailyLogRepository
 import com.example.pattern.domain.repository.HabitRepository
 import com.example.pattern.utils.ExperienceUtils
 import com.example.pattern.domain.streak.StreakCalculator
+import com.example.pattern.domain.time.AppClock
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -24,14 +25,15 @@ import javax.inject.Inject
 class GetProfileStatsUseCase @Inject constructor(
     private val habitRepository: HabitRepository,
     private val dailyLogRepository: DailyLogRepository,
-    private val streakCalculator: StreakCalculator
+    private val streakCalculator: StreakCalculator,
+    private val clock: AppClock
 ) {
     operator fun invoke(): Flow<ProfileStats> {
         return combine(
             habitRepository.getAllHabitsStream(),
             dailyLogRepository.getAllDailyStatesStream()
         ) { habits, allHistory ->
-            val today = LocalDate.now()
+            val today = clock.today()
             val historyByHabit = allHistory.groupBy { it.habitId }
             val completedDatesMap = allHistory
                 .filter { it.isCompleted }

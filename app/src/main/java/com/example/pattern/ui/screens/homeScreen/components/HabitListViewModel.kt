@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.pattern.domain.usecase.GetHabitListWithStatusUseCase
 import com.example.pattern.domain.usecase.HabitStatusModel
 import com.example.pattern.domain.usecase.HabitSummary
+import com.example.pattern.domain.time.AppClock
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -37,7 +38,8 @@ data class HabitListUiState(
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class HabitListViewModel @Inject constructor(
-    private val getHabitListWithStatusUseCase: GetHabitListWithStatusUseCase
+    private val getHabitListWithStatusUseCase: GetHabitListWithStatusUseCase,
+    private val clock: AppClock
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -45,7 +47,7 @@ class HabitListViewModel @Inject constructor(
 
     private val dateTicker = flow {
         while (true) {
-            emit(LocalDate.now())
+            emit(clock.today())
             delay(60_000)
         }
     }.distinctUntilChanged()
