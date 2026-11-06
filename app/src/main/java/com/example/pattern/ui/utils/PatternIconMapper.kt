@@ -1,8 +1,7 @@
 package com.example.pattern.ui.utils
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Label
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -24,14 +23,14 @@ object PatternIconMapper {
             "edit" -> Icons.Rounded.Edit
             "photo" -> Icons.Rounded.CameraAlt
             "celebration" -> Icons.Rounded.Celebration
-            "chat" -> Icons.Rounded.Chat
+            "chat" -> Icons.AutoMirrored.Rounded.Chat
 
             // Fitness & Health
             "fitness" -> Icons.Rounded.FitnessCenter
             "water" -> Icons.Rounded.WaterDrop
-            "run" -> Icons.Rounded.DirectionsRun
-            "bike" -> Icons.Rounded.DirectionsBike
-            "walk" -> Icons.Rounded.DirectionsWalk
+            "run" -> Icons.AutoMirrored.Rounded.DirectionsRun
+            "bike" -> Icons.AutoMirrored.Rounded.DirectionsBike
+            "walk" -> Icons.AutoMirrored.Rounded.DirectionsWalk
             "meditation" -> Icons.Rounded.SelfImprovement
             "gym" -> Icons.Rounded.FitnessCenter
             "pool" -> Icons.Rounded.Pool
@@ -69,7 +68,7 @@ object PatternIconMapper {
             "savings" -> Icons.Rounded.Savings
             "account_balance" -> Icons.Rounded.AccountBalance
             "wallet" -> Icons.Rounded.Wallet
-            "trending_up" -> Icons.Rounded.TrendingUp
+            "trending_up" -> Icons.AutoMirrored.Rounded.TrendingUp
 
             // Home & Lifestyle
             "house" -> Icons.Rounded.House
