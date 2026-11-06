@@ -59,6 +59,8 @@ android {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // A test task that discovers zero tests must fail instead of passing silently.
+    failOnNoDiscoveredTests.set(true)
     // Suppress ByteBuddy dynamic agent loading warning for JDK 21+
     jvmArgs("-XX:+EnableDynamicAgentLoading")
 }
@@ -81,7 +83,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     // Testing dependencies
-    testImplementation(libs.junit)
     testImplementation(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)

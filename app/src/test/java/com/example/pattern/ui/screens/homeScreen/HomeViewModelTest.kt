@@ -2,21 +2,27 @@ package com.example.pattern.ui.screens.homeScreen
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
-import com.example.pattern.domain.model.*
+import com.example.pattern.domain.model.Habit
+import com.example.pattern.domain.model.HabitDailyState
+import com.example.pattern.domain.model.HabitType
+import com.example.pattern.domain.model.Settings
 import com.example.pattern.domain.repository.DailyLogRepository
 import com.example.pattern.domain.repository.HabitRepository
+import com.example.pattern.domain.streak.StreakCalculatorImpl
+import com.example.pattern.domain.usecase.GetHabitProjectionDataUseCase
 import com.example.pattern.domain.usecase.UpdateHabitProgressUseCase
-import com.example.pattern.domain.streak.StreakCalculator
+import com.example.pattern.testing.FakeAppClock
+import com.example.pattern.ui.screens.homeScreen.mapper.HabitProjectionMapper
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkStatic
-import io.mockk.unmockkStatic
-import io.mockk.verify
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.*
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -25,41 +31,29 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.Instant
-import kotlinx.collections.immutable.persistentListOf
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
 
+    private val testDispatcher = UnconfinedTestDispatcher()
+    private val clock = FakeAppClock(currentZone = ZoneId.of("UTC")).apply {
+        setLocal(LocalDate.of(2026, 1, 5))
+    }
+
+    private val habitsFlow = MutableStateFlow<List<Habit>>(emptyList())
+    private val settingsFlow = MutableStateFlow<Settings?>(Settings())
+    private val statesFlow = MutableStateFlow<List<HabitDailyState>>(emptyList())
+
     private val habitRepository = mockk<HabitRepository>(relaxed = true)
     private val dailyLogRepository = mockk<DailyLogRepository>(relaxed = true)
-    private val streakCalculator = mockk<StreakCalculator>(relaxed = true)
-    private val savedStateHandle = mockk<SavedStateHandle>(relaxed = true)
-    private lateinit var updateHabitProgressUseCase: UpdateHabitProgressUseCase
-    private lateinit var viewModel: HomeViewModel
-    
-    private val testDispatcher = UnconfinedTestDispatcher()
-
-    private val selectedDateFlow = MutableStateFlow(LocalDate.now())
-    private val settingsFlow = MutableSharedFlow<Settings>(replay = 1)
-    private val habitsFlow = MutableSharedFlow<List<Habit>>(replay = 1)
-    private val dailyStatesFlow = MutableSharedFlow<List<HabitDailyState>>(replay = 1)
 
     @BeforeEach
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        updateHabitProgressUseCase = mockk<UpdateHabitProgressUseCase>(relaxed = true)
-        
-        every { savedStateHandle.getStateFlow("selected_date", any<LocalDate>()) } returns selectedDateFlow
-        every { habitRepository.getSettingsStream() } returns settingsFlow
         every { habitRepository.getAllHabitsStream() } returns habitsFlow
-        every { dailyLogRepository.getAllDailyStatesStream() } returns dailyStatesFlow
-        
-        settingsFlow.tryEmit(Settings(totalXP = 100))
-        habitsFlow.tryEmit(emptyList())
-        dailyStatesFlow.tryEmit(emptyList())
-        
-        every { streakCalculator.calculate(any(), any(), any()) } returns StreakInfo(5, 10, 50)
+        every { habitRepository.getSettingsStream() } returns settingsFlow
+        every { dailyLogRepository.getCompletedDatesStream() } returns MutableStateFlow(emptyMap())
+        every { dailyLogRepository.getDailyStatesInRangeStream(any(), any()) } returns statesFlow
     }
 
     @AfterEach
@@ -67,136 +61,103 @@ class HomeViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = HomeViewModel(
+        habitRepository = habitRepository,
+        dailyLogRepository = dailyLogRepository,
+        getHabitProjectionDataUseCase = GetHabitProjectionDataUseCase(
+            habitRepository, dailyLogRepository, StreakCalculatorImpl()
+        ),
+        updateHabitProgressUseCase = mockk<UpdateHabitProgressUseCase>(relaxed = true),
+        projectionMapper = HabitProjectionMapper(),
+        savedStateHandle = savedStateHandle,
+        clock = clock,
+        defaultDispatcher = testDispatcher
+    )
+
+    private fun habit(id: Int = 1, name: String = "Read") = Habit(
+        id = id,
+        name = name,
+        type = HabitType.BUILD,
+        durationInMinutes = 30,
+        selectedDays = persistentListOf(true, true, true, true, true, true, true),
+        iconCode = "🔥",
+        isCompleted = false,
+        createdAt = clock.today().minusDays(10).atStartOfDay(clock.zone()).toInstant().toEpochMilli(),
+        accentColorHex = "#264653",
+        reminderTime = null,
+        motivation = null,
+        startDate = clock.today().minusDays(10)
+    )
+
     @Test
-    fun `initial state is success with loading flag`() = runTest {
-        viewModel = HomeViewModel(habitRepository, dailyLogRepository, updateHabitProgressUseCase, streakCalculator, savedStateHandle, testDispatcher)
+    fun `initial state is loading success`() {
+        val viewModel = createViewModel()
         val state = viewModel.uiState.value
-        assertTrue(state is HomeUiState.Success && state.isLoading,
-            "Initial state should be Success with isLoading=true, but was $state")
+        assertTrue(state is HomeUiState.Success && state.isLoading)
     }
 
     @Test
-    fun `uiState emits habits correctly when repository has data`() = runTest {
-        val today = LocalDate.now()
-        val habits = listOf(
-            Habit(
-                id = 1,
-                name = "Test Habit",
-                type = HabitType.BUILD,
-                durationInMinutes = 30,
-                selectedDays = persistentListOf(true, true, true, true, true, true, true),
-                iconCode = "🔥",
-                isCompleted = false,
-                createdAt = today.minusDays(10).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
-                accentColorHex = "#77DD77",
-                reminderTime = null,
-                motivation = null
-            )
-        )
-        
-        viewModel = HomeViewModel(habitRepository, dailyLogRepository, updateHabitProgressUseCase, streakCalculator, savedStateHandle, testDispatcher)
-        
+    fun `projection lists scheduled habits for the selected date`() = runTest {
+        habitsFlow.value = listOf(habit())
+        val viewModel = createViewModel()
+
         viewModel.uiState.test {
             var state = awaitItem() as HomeUiState.Success
-            
-            settingsFlow.emit(Settings(totalXP = 500))
-            habitsFlow.emit(habits)
+            while (state.isLoading) state = awaitItem() as HomeUiState.Success
 
-            while (state.isLoading || state.levelInfo.currentXP != 500 || state.habits.isEmpty()) {
-                state = awaitItem() as HomeUiState.Success
-            }
-            
-            assertFalse(state.isLoading)
-            assertEquals(500, state.levelInfo.currentXP)
-            assertEquals(1, state.habits.size)
-            assertEquals("Test Habit", state.habits[0].name)
-            assertEquals(5, state.habits[0].currentStreak)
+            assertTrue(state.hasAnyHabits)
+            val cards = viewModel.project(clock.today())
+            assertEquals(1, cards.size)
+            assertEquals("Read", cards.first().name)
         }
     }
 
     @Test
-    fun `onDateSelected updates selectedDate and habits`() = runTest {
-        val today = LocalDate.now()
-        val tomorrow = today.plusDays(1)
-        
-        viewModel = HomeViewModel(habitRepository, dailyLogRepository, updateHabitProgressUseCase, streakCalculator, savedStateHandle, testDispatcher)
-        
+    fun `selecting a date updates selected date`() = runTest {
+        val viewModel = createViewModel()
+        val tomorrow = clock.today().plusDays(1)
+
         viewModel.uiState.test {
             var state = awaitItem() as HomeUiState.Success
-            while (state.isLoading) {
-                state = awaitItem() as HomeUiState.Success
-            }
-            
             viewModel.onEvent(HomeUiEvent.OnDateSelected(tomorrow))
-            selectedDateFlow.value = tomorrow
-            
-            while (state.selectedDate != tomorrow) {
-                state = awaitItem() as HomeUiState.Success
-            }
-            
-            assertEquals(tomorrow, state.selectedDate)
-        }
-    }
-
-    @Test
-    fun `onResume triggers date refresh and shifts to new today if old today was selected`() = runTest {
-        val baseDate = LocalDate.of(2024, 1, 1)
-        mockkStatic(LocalDate::class)
-        every { LocalDate.now() } returns baseDate
-        
-        selectedDateFlow.value = baseDate
-        
-        viewModel = HomeViewModel(habitRepository, dailyLogRepository, updateHabitProgressUseCase, streakCalculator, savedStateHandle, testDispatcher)
-        
-        viewModel.uiState.test {
-            var state = awaitItem() as HomeUiState.Success
-            while (state.isLoading) state = awaitItem() as HomeUiState.Success
-            
-            assertEquals(baseDate, state.selectedDate)
-            
-            // Advance time to next day
-            val nextDay = baseDate.plusDays(1)
-            every { LocalDate.now() } returns nextDay
-            
-            viewModel.onEvent(HomeUiEvent.OnResume)
-            selectedDateFlow.value = nextDay // ViewModel updates SavedStateHandle which updates flow
-            
-            while (state.selectedDate != nextDay) {
-                state = awaitItem() as HomeUiState.Success
-            }
-            
-            assertEquals(nextDay, state.selectedDate)
-            assertTrue(state.isSelectedDateToday)
-        }
-        unmockkStatic(LocalDate::class)
-    }
-
-    @Test
-    fun `onResume does not shift date if a specific past date was selected`() = runTest {
-        val pastDate = LocalDate.of(2023, 12, 25)
-        val baseDate = LocalDate.of(2024, 1, 1)
-        mockkStatic(LocalDate::class)
-        every { LocalDate.now() } returns baseDate
-        
-        selectedDateFlow.value = pastDate
-        
-        viewModel = HomeViewModel(habitRepository, dailyLogRepository, updateHabitProgressUseCase, streakCalculator, savedStateHandle, testDispatcher)
-        
-        viewModel.uiState.test {
-            var state = awaitItem() as HomeUiState.Success
-            while (state.isLoading) state = awaitItem() as HomeUiState.Success
-            
-            assertEquals(pastDate, state.selectedDate)
-            
-            // Advance time
-            every { LocalDate.now() } returns baseDate.plusDays(1)
-            
-            viewModel.onEvent(HomeUiEvent.OnResume)
-            
-            // Should still show pastDate
-            assertEquals(pastDate, state.selectedDate)
+            while (state.selectedDate != tomorrow) state = awaitItem() as HomeUiState.Success
             assertFalse(state.isSelectedDateToday)
         }
-        unmockkStatic(LocalDate::class)
+    }
+
+    @Test
+    fun `resume after midnight moves today selection to the new day`() = runTest {
+        val viewModel = createViewModel()
+        val start = clock.today()
+
+        viewModel.uiState.test {
+            var state = awaitItem() as HomeUiState.Success
+            assertEquals(start, state.selectedDate)
+
+            clock.setLocal(start.plusDays(1))
+            viewModel.onEvent(HomeUiEvent.OnResume)
+
+            while (state.selectedDate != start.plusDays(1)) state = awaitItem() as HomeUiState.Success
+            assertTrue(state.isSelectedDateToday)
+        }
+    }
+
+    @Test
+    fun `resume after midnight keeps an explicitly selected past date`() = runTest {
+        val past = clock.today().minusDays(3)
+        val viewModel = createViewModel(SavedStateHandle(mapOf("selected_date" to past)))
+
+        viewModel.uiState.test {
+            var state = awaitItem() as HomeUiState.Success
+            while (state.isLoading) state = awaitItem() as HomeUiState.Success
+
+            clock.setLocal(clock.today().plusDays(1))
+            viewModel.onEvent(HomeUiEvent.OnResume)
+
+            state = viewModel.uiState.value as HomeUiState.Success
+            assertEquals(past, state.selectedDate)
+            cancelAndIgnoreRemainingEvents()
+            assertFalse(state.isSelectedDateToday)
+        }
     }
 }

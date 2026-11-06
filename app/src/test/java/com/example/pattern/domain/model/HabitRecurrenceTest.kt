@@ -1,9 +1,9 @@
 package com.example.pattern.domain.model
 
 import kotlinx.collections.immutable.persistentListOf
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 class HabitRecurrenceTest {
@@ -56,13 +56,13 @@ class HabitRecurrenceTest {
             daysOfWeekBitmask = 21
         )
         
-        assertTrue("Monday", habit.isScheduledOn(LocalDate.of(2024, 1, 1)))
-        assertFalse("Tuesday", habit.isScheduledOn(LocalDate.of(2024, 1, 2)))
-        assertTrue("Wednesday", habit.isScheduledOn(LocalDate.of(2024, 1, 3)))
-        assertFalse("Thursday", habit.isScheduledOn(LocalDate.of(2024, 1, 4)))
-        assertTrue("Friday", habit.isScheduledOn(LocalDate.of(2024, 1, 5)))
-        assertFalse("Saturday", habit.isScheduledOn(LocalDate.of(2024, 1, 6)))
-        assertFalse("Sunday", habit.isScheduledOn(LocalDate.of(2024, 1, 7)))
+        assertTrue(habit.isScheduledOn(LocalDate.of(2024, 1, 1)), "Monday")
+        assertFalse(habit.isScheduledOn(LocalDate.of(2024, 1, 2)), "Tuesday")
+        assertTrue(habit.isScheduledOn(LocalDate.of(2024, 1, 3)), "Wednesday")
+        assertFalse(habit.isScheduledOn(LocalDate.of(2024, 1, 4)), "Thursday")
+        assertTrue(habit.isScheduledOn(LocalDate.of(2024, 1, 5)), "Friday")
+        assertFalse(habit.isScheduledOn(LocalDate.of(2024, 1, 6)), "Saturday")
+        assertFalse(habit.isScheduledOn(LocalDate.of(2024, 1, 7)), "Sunday")
     }
 
     @Test
