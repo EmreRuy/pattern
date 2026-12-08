@@ -20,7 +20,7 @@ interface AppClock {
     fun elapsedRealtimeMs(): Long
 
     fun nowMillis(): Long = instant().toEpochMilli()
-    fun today(): LocalDate = LocalDate.ofInstant(instant(), zone())
+    fun today(): LocalDate = instant().atZone(zone()).toLocalDate()
     fun now(): ZonedDateTime = ZonedDateTime.ofInstant(instant(), zone())
     fun localDateTime(): LocalDateTime = LocalDateTime.ofInstant(instant(), zone())
     fun asJavaClock(): Clock = Clock.fixed(instant(), zone())

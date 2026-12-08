@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -23,7 +24,7 @@ import kotlin.math.sin
 fun SuccessInstrumentGauge(
     percentage: Float,
     modifier: Modifier = Modifier,
-    primaryColor: Color = Color(0xFF588157),
+    primaryColor: Color = MaterialTheme.colorScheme.primary,
     animDuration: Int = 2000,
 ) {
     var animationTarget by remember { mutableFloatStateOf(0f) }
@@ -37,6 +38,7 @@ fun SuccessInstrumentGauge(
         animationTarget = percentage.coerceIn(0f, 1f)
     }
     val tickCount = 20
+    val tipColor = MaterialTheme.colorScheme.onPrimary
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -121,7 +123,7 @@ fun SuccessInstrumentGauge(
             val tipY = center.y + radius * sin(tipAngleRad)
             
             drawCircle(
-                color = Color.White,
+                color = tipColor,
                 radius = 3.dp.toPx(),
                 center = Offset(tipX, tipY)
             )

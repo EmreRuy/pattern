@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material.icons.filled.ChangeCircle
@@ -29,29 +28,35 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.collections.immutable.ImmutableList
+import com.example.pattern.domain.model.HabitType
+import com.example.pattern.ui.theme.AppTheme
+import com.example.pattern.ui.theme.Sizes
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.color
+import com.example.pattern.ui.theme.emphasized
+import com.example.pattern.ui.theme.rememberAccentTones
+import com.example.pattern.ui.theme.supportingText
+import com.example.pattern.ui.utils.labelRes
 import java.time.DayOfWeek
+import kotlinx.collections.immutable.ImmutableList
 
-
-data class HabitTypeData(
-    val label: String,
-    val icon: ImageVector,
-    val color: Color
-)
+internal val HabitType.icon: ImageVector
+    get() = when (this) {
+        HabitType.BUILD -> Icons.Default.AutoGraph
+        HabitType.QUIT -> Icons.Default.RemoveCircleOutline
+        HabitType.TASK -> Icons.Default.ChangeCircle
+    }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HabitTypeSelectorModern(
-    selectedType: String,
-    onTypeChange: (String) -> Unit,
+    selectedType: HabitType,
+    onTypeChange: (HabitType) -> Unit,
     selectedDays: ImmutableList<DayOfWeek>,
     onDaysChange: (List<DayOfWeek>) -> Unit,
     durationHours: Int,
@@ -60,57 +65,48 @@ fun HabitTypeSelectorModern(
     taskCount: Int,
     onTaskCountChange: (Int) -> Unit
 ) {
-    val habitTypes = remember {
-        listOf(
-            HabitTypeData("Grow", Icons.Default.AutoGraph, Color(0xFF22C55E)),
-            HabitTypeData("Drop", Icons.Default.RemoveCircleOutline, Color(0xFFFB7185)),
-            HabitTypeData("Task", Icons.Default.ChangeCircle, Color(0xFF6366F1))
-        )
-    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+            .padding(horizontal = Spacing.cardGap, vertical = Spacing.small),
+        verticalArrangement = Arrangement.spacedBy(Spacing.extraLarge)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.cardGap)
         ) {
-            habitTypes.forEach { typeData ->
-                val isSelected = selectedType == typeData.label
+            HabitType.entries.forEach { type ->
+                val isSelected = selectedType == type
+                val tones = rememberAccentTones(type.color)
 
                 Surface(
-                    onClick = { onTypeChange(typeData.label) },
-                    shape = RoundedCornerShape(16.dp),
+                    onClick = { onTypeChange(type) },
+                    shape = MaterialTheme.shapes.extraLarge,
                     border = BorderStroke(
                         width = 1.dp,
-                        color = if (isSelected) typeData.color
+                        color = if (isSelected) tones.base
                         else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
                     ),
-                    color = if (isSelected) typeData.color.copy(alpha = 0.08f)
-                    else MaterialTheme.colorScheme.surfaceContainerLowest,
+                    color = if (isSelected) tones.container
+                    else AppTheme.extendedColors.card,
                     modifier = Modifier.weight(1f)
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(vertical = 16.dp)
+                        modifier = Modifier.padding(vertical = Spacing.large)
                     ) {
                         Icon(
-                            imageVector = typeData.icon,
+                            imageVector = type.icon,
                             contentDescription = null,
-                            tint = if (isSelected) typeData.color
-                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            modifier = Modifier.size(26.dp)
+                            tint = if (isSelected) tones.content
+                            else MaterialTheme.colorScheme.supportingText,
+                            modifier = Modifier.size(Sizes.icon)
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(Spacing.small))
                         Text(
-                            text = typeData.label,
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                letterSpacing = 0.5.sp
-                            ),
-                            color = if (isSelected) typeData.color
+                            text = stringResource(type.labelRes),
+                            style = MaterialTheme.typography.labelLarge.emphasized(isSelected),
+                            color = if (isSelected) tones.content
                             else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -131,25 +127,20 @@ fun HabitTypeSelectorModern(
                 label = "PremiumHabitTransition"
             ) { targetType ->
                 when (targetType) {
-                "Grow" -> {
-                    GrowTypeOfHabit(
+                    HabitType.BUILD -> GrowTypeOfHabit(
                         selectedDays = selectedDays,
                         onDaysChange = onDaysChange,
                         durationHours = durationHours,
                         durationMinutes = durationMinutes,
                         onDurationChange = onDurationChange
                     )
-                }
 
-                "Drop" -> {
-                    DropTypeOfHabit(
+                    HabitType.QUIT -> DaySelector(
                         selectedDays = selectedDays,
                         onDaysChange = onDaysChange
                     )
-                }
 
-                "Task" -> {
-                    TaskTypeOfHabits(
+                    HabitType.TASK -> TaskTypeOfHabits(
                         selectedDays = selectedDays,
                         onDaysChange = onDaysChange,
                         taskCount = taskCount,
@@ -159,7 +150,4 @@ fun HabitTypeSelectorModern(
             }
         }
     }
-    }
-    }
-
-
+}

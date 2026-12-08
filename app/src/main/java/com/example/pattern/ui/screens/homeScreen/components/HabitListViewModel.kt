@@ -1,8 +1,10 @@
 package com.example.pattern.ui.screens.homeScreen.components
 
+import android.util.Log
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pattern.di.DefaultDispatcher
 import com.example.pattern.domain.usecase.GetHabitListWithStatusUseCase
 import com.example.pattern.domain.usecase.HabitStatusModel
 import com.example.pattern.domain.usecase.HabitSummary
@@ -11,12 +13,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
-import java.time.LocalDate
+import java.text.Collator
 import javax.inject.Inject
 
 @Immutable
@@ -24,7 +26,7 @@ data class HabitListUiState(
     val habits: ImmutableList<HabitStatusModel> = persistentListOf(),
     val summary: HabitSummary = HabitSummary(),
     val isLoading: Boolean = true,
-    val error: String? = null
+    val hasError: Boolean = false
 )
 
 /**
@@ -39,7 +41,8 @@ data class HabitListUiState(
 @HiltViewModel
 class HabitListViewModel @Inject constructor(
     private val getHabitListWithStatusUseCase: GetHabitListWithStatusUseCase,
-    private val clock: AppClock
+    private val clock: AppClock,
+    @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -69,10 +72,11 @@ class HabitListViewModel @Inject constructor(
             val filtered = if (query.isBlank()) {
                 habits
             } else {
-                habits.filter { it.habit.name.contains(query, ignoreCase = true) }
+                habits.filter { it.habit.name.contains(query.trim(), ignoreCase = true) }
             }
             
-            val sorted = filtered.sortedBy { it.habit.name }
+            // Sorts like a dictionary in the user's language, regardless of case.
+            val sorted = filtered.sortedWith(compareBy(Collator.getInstance()) { it.habit.name.trim() })
 
             HabitListUiState(
                 habits = sorted.toImmutableList(),
@@ -81,9 +85,10 @@ class HabitListViewModel @Inject constructor(
             )
         }
         .distinctUntilChanged()
-        .flowOn(Dispatchers.Default)
+        .flowOn(defaultDispatcher)
         .catch { e ->
-            emit(HabitListUiState(error = e.message ?: "Unknown error", isLoading = false))
+            Log.e("HabitListViewModel", "Failed to load habits", e)
+            emit(HabitListUiState(hasError = true, isLoading = false))
         }
         .stateIn(
             scope = viewModelScope,

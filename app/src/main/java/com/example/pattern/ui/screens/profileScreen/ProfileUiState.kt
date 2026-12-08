@@ -17,7 +17,7 @@ data class ProfileUiState(
     val totalHabits: Int = 0,
     val successRate: Float = 0f,
     val bestStreaks: ImmutableList<StreakStat> = persistentListOf(),
-    val streakInsight: InsightData? = null,
+    val streakInsight: StreakInsightUi? = null,
     val activeDaysAnalysis: ActiveDaysAnalysis = ActiveDaysAnalysis(persistentListOf()),
     val isLoading: Boolean = false
 )

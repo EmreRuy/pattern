@@ -2,7 +2,6 @@ package com.example.pattern.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -13,13 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.pattern.R
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.supportingText
 
 @Composable
 fun PatternEmojiInputDialog(
@@ -40,25 +40,21 @@ fun PatternEmojiInputDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(
                 modifier = Modifier
-                    .padding(24.dp)
+                    .padding(Spacing.extraLarge)
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.large)
             ) {
                 Text(
-                    text = "Custom Icon",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
+                    text = stringResource(R.string.icon_custom),
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
@@ -67,23 +63,22 @@ fun PatternEmojiInputDialog(
                         .size(80.dp)
                         .background(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            shape = RoundedCornerShape(20.dp)
+                            shape = MaterialTheme.shapes.medium
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     BasicTextField(
                         value = emojiText,
-                        onValueChange = { 
+                        onValueChange = {
                             // Only allow complex emojis (flags/combined) while preventing long strings
-                            if (it.length <= 8) { 
-                                emojiText = it 
+                            if (it.length <= 8) {
+                                emojiText = it
                             }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(focusRequester),
-                        textStyle = TextStyle(
-                            fontSize = 40.sp,
+                        textStyle = MaterialTheme.typography.displaySmall.copy(
                             textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurface
                         ),
@@ -102,10 +97,9 @@ fun PatternEmojiInputDialog(
                             if (emojiText.isEmpty()) {
                                 Text(
                                     text = "☺︎",
-                                    style = TextStyle(
-                                        fontSize = 40.sp,
+                                    style = MaterialTheme.typography.displaySmall.copy(
                                         textAlign = TextAlign.Center,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                                        color = MaterialTheme.colorScheme.supportingText
                                     )
                                 )
                             }
@@ -115,7 +109,7 @@ fun PatternEmojiInputDialog(
                 }
 
                 Text(
-                    text = "Type or paste any emoji from your keyboard.",
+                    text = stringResource(R.string.icon_custom_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -123,13 +117,13 @@ fun PatternEmojiInputDialog(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.medium)
                 ) {
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.cancel))
                     }
                     Button(
                         onClick = {
@@ -139,10 +133,9 @@ fun PatternEmojiInputDialog(
                             }
                         },
                         enabled = emojiText.isNotEmpty(),
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(16.dp)
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Text("Add")
+                        Text(stringResource(R.string.add))
                     }
                 }
             }

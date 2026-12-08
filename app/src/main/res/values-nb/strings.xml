@@ -1,37 +1,331 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Language of this file, used to format text in the language it is written in -->
+    <string name="language_tag">nb</string>
+
     <!-- General -->
     <string name="app_name">Pattern</string>
     <string name="back">Tilbake</string>
     <string name="cancel">Avbryt</string>
     <string name="confirm">Bekreft</string>
-    <string name="delete">Slett</string>
-    <string name="edit">Rediger</string>
+    <string name="save">Lagre</string>
+    <string name="done">Ferdig</string>
+    <string name="add">Legg til</string>
+    <string name="clear">Tøm</string>
+    <string name="search">Søk</string>
+    <string name="xp">XP</string>
+    <string name="xp_value">%1$d XP</string>
+    <string name="percent">%1$d %%</string>
+    <string name="error_generic">Noe gikk galt. Prøv igjen.</string>
 
-    <!-- Settings Screen -->
-    <string name="settings_title">INNSTILLINGER</string>
-    <string name="settings_section_preferences">App-innstillinger</string>
+    <!-- Durations -->
+    <string name="duration_hours">%1$d t</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours_minutes">%1$d t %2$d min</string>
+    <string name="duration_unit_hours">t</string>
+    <string name="duration_unit_minutes">min</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_habits">Vaner</string>
+    <string name="nav_insights">Innsikt</string>
+
+    <!-- Home screen -->
+    <string name="home_empty_scheduled">Ingen vaner planlagt denne dagen!</string>
+    <string name="home_empty_no_habits">Start med å legge til din første vane!</string>
+    <string name="home_menu_desc">Meny</string>
+    <string name="home_settings_desc">Innstillinger</string>
+    <string name="home_completed">fullført</string>
+    <string name="home_completed_desc">%1$d av %2$d fullført</string>
+    <string name="home_timer_start">Start tidtaker</string>
+    <string name="home_timer_pause">Sett tidtaker på pause</string>
+    <string name="date_today">I dag</string>
+    <string name="date_yesterday">I går</string>
+    <string name="date_tomorrow">I morgen</string>
+    <string name="time_period_morning">Morgen</string>
+    <string name="time_period_afternoon">Ettermiddag</string>
+    <string name="time_period_evening">Kveld</string>
+    <string name="time_period_night">Natt</string>
+
+    <!-- All habits screen -->
+    <string name="habit_list_title">Alle vaner</string>
+    <string name="habit_list_search">Søk i vaner…</string>
+    <string name="habit_list_total">Totalt</string>
+    <string name="habit_list_done_today">Fullført i dag</string>
+    <string name="habit_list_xp_today">XP i dag</string>
+    <string name="habit_list_session">Økt på %1$d min</string>
+    <string name="habit_list_no_results">Ingen vaner samsvarer</string>
+    <string name="habit_list_empty_title">Ingen vaner ennå</string>
+    <string name="habit_list_empty_message">Vanene dine vises her når du oppretter en.</string>
+
+    <!-- Habit detail screen -->
+    <plurals name="detail_day_streak">
+        <item quantity="one">dag på rad</item>
+        <item quantity="other">dager på rad</item>
+    </plurals>
+    <string name="detail_timeline_day">D%1$d</string>
+    <string name="detail_timeline_day_achieved">Dag %1$d, oppnådd</string>
+    <string name="detail_timeline_day_next">Dag %1$d, neste</string>
+    <string name="detail_timeline_day_upcoming">Dag %1$d, kommende</string>
+    <string name="detail_section_activity">Aktivitetspuls</string>
+    <plurals name="detail_activity_summary">
+        <item quantity="one">%1$d fullført dag det siste året</item>
+        <item quantity="other">%1$d fullførte dager det siste året</item>
+    </plurals>
+    <string name="detail_section_motivation">Motivasjon</string>
+    <string name="detail_section_management">Administrasjon</string>
+    <string name="detail_mastery_progress">Mestringsnivå</string>
+    <string name="detail_level_only">Nivå %1$d</string>
+    <string name="detail_xp_to_next_level">%1$d\u00A0XP til %2$s</string>
+    <string name="detail_highest_level">Høyeste nivå nådd</string>
+    <string name="detail_label_goal">Mål</string>
+    <string name="detail_label_frequency">Hyppighet</string>
+    <string name="detail_label_reminder">Påminnelse</string>
+    <string name="detail_no_reminder">Ingen påminnelse</string>
+    <string name="detail_label_created">Opprettet</string>
+    <string name="detail_delete_title">Slette vanen?</string>
+    <string name="detail_delete_warning">Dette fjerner rekken, fremgangen og historikken din permanent. Handlingen kan ikke angres.</string>
+    <string name="detail_delete_confirm">Slett permanent</string>
+    <string name="detail_delete_keep">Behold vanen</string>
+    <string name="detail_edit_desc">Rediger vanen</string>
+    <string name="detail_delete_desc">Slett denne vanen</string>
+    <string name="detail_load_error">Kunne ikke laste inn vanen</string>
+
+    <!-- Streak motivations -->
+    <string name="streak_motivation_0">Start forvandlingen din</string>
+    <string name="streak_motivation_1">Reisen har begynt</string>
+    <string name="streak_motivation_2_3">Grunnmuren styrkes</string>
+    <string name="streak_motivation_4_6">Du får opp farten</string>
+    <string name="streak_motivation_7_13">En uke med dedikasjon</string>
+    <string name="streak_motivation_14_20">Stabilitet er din styrke</string>
+    <string name="streak_motivation_21_29">En solid vane tar form</string>
+    <string name="streak_motivation_30_49">Du mestrer faget</string>
+    <string name="streak_motivation_50_99">Kraften i disiplin</string>
+    <string name="streak_motivation_100_plus">Mesterverkets arkitekt</string>
+
+    <!-- Levels -->
+    <string name="level_novice">Nykommer</string>
+    <string name="level_beginner">Nybegynner</string>
+    <string name="level_apprentice">Lærling</string>
+    <string name="level_learner">Elev</string>
+    <string name="level_practitioner">Utøver</string>
+    <string name="level_consistent">Stabil</string>
+    <string name="level_skilled">Dyktig</string>
+    <string name="level_advanced">Viderekommen</string>
+    <string name="level_expert">Ekspert</string>
+    <string name="level_elite">Elite</string>
+    <string name="level_master">Mester</string>
+    <string name="level_grandmaster">Stormester</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Innstillinger</string>
+    <string name="settings_section_preferences">Preferanser</string>
     <string name="settings_item_theme">Tema</string>
+    <string name="settings_theme_system">Systemstandard</string>
+    <string name="settings_theme_light">Lyst</string>
+    <string name="settings_theme_dark">Mørkt</string>
     <string name="settings_item_language">Språk</string>
     <string name="settings_section_notifications">Varsler</string>
     <string name="settings_item_quiet_hours">Stille timer</string>
+    <string name="settings_item_quiet_hours_desc">Ingen vanepåminnelser i dette tidsrommet</string>
     <string name="settings_item_starts_at">Starter kl.</string>
     <string name="settings_item_ends_at">Slutter kl.</string>
+    <string name="settings_select_time">Velg tidspunkt</string>
+    <string name="settings_section_about">Om</string>
+    <string name="settings_item_share">Del med vennene dine</string>
+    <string name="settings_rate_us">Vurder oss</string>
+    <string name="settings_item_contact_support">Kontakt kundestøtte</string>
+    <string name="settings_item_licenses">Lisenser for åpen kildekode</string>
+    <string name="licenses_title">Lisenser</string>
 
-    <!-- Backup -->
+    <!-- Backup and restore -->
     <string name="settings_section_backup">Sikkerhetskopiering og gjenoppretting</string>
     <string name="settings_item_export">Eksporter data</string>
     <string name="settings_item_export_desc">Lagre vanene og historikken din i en JSON-fil</string>
     <string name="settings_item_import">Importer data</string>
     <string name="settings_item_import_desc">Gjenopprett data fra en tidligere lagret sikkerhetskopi</string>
-    <string name="settings_backup_success">Sikkerhetskopi eksportert</string>
-    <string name="settings_restore_success">Data gjenopprettet</string>
+    <string name="settings_export_success">Sikkerhetskopi eksportert</string>
+    <string name="settings_export_error">Kunne ikke eksportere sikkerhetskopien</string>
+    <string name="settings_import_success">Data gjenopprettet</string>
+    <string name="settings_import_error">Kunne ikke gjenopprette sikkerhetskopien</string>
     <string name="settings_import_confirm_title">Bekreft importering</string>
     <string name="settings_import_confirm_msg">Dette vil PERMANENT ERSTATTE alle nåværende appdata. Er du sikker på at du vil fortsette?</string>
     <string name="settings_import_action">Gjenopprett</string>
 
-    <!-- About -->
-    <string name="settings_section_about">Om</string>
-    <string name="settings_item_contact_support">Kontakt kundestøtte</string>
-    <string name="settings_rate_us">Vurder oss</string>
+    <!-- Sharing and support -->
+    <string name="share_message">Sjekk ut denne flotte appen: %1$s</string>
+    <string name="share_chooser_title">Del via</string>
+    <string name="support_email_subject">Støtteforespørsel: Pattern-appen</string>
+    <string name="support_chooser_title">Send e-post til kundestøtte…</string>
+    <string name="support_no_email_app">Fant ingen e-postapp</string>
+
+    <!-- Insights screen -->
+    <string name="insights_success_score">Suksesscore</string>
+    <string name="insights_status_elite">Elite</string>
+    <string name="insights_status_optimal">Optimal</string>
+    <string name="insights_status_stable">Stabil</string>
+    <string name="insights_status_gaining">På vei opp</string>
+    <string name="insights_status_starting">I starten</string>
+    <string name="insights_done">Fullført</string>
+    <string name="insights_missed">Glippet</string>
+    <string name="insights_total_xp">Total XP</string>
+    <string name="insights_top_done">Topp 3 fullført</string>
+    <string name="insights_top_done_empty">Fortsett! Ingen vaner er fullført ennå.</string>
+    <string name="insights_top_missed">Topp 3 glippet</string>
+    <string name="insights_top_missed_empty">Perfekt! Ingen glippede vaner.</string>
+    <string name="insights_streak_title">Rekker</string>
+    <string name="insights_streak_best">Personlig rekord</string>
+    <plurals name="insights_streak_days">
+        <item quantity="one">dag</item>
+        <item quantity="other">dager</item>
+    </plurals>
+    <string name="insights_streak_empty">Stabilitet skaper livets rytme.\nStart din første rekke i dag.</string>
+    <string name="insights_automaticity_title">Vanen sitter</string>
+    <string name="insights_automaticity_message">Du har passert grensen på 66 dager for «%1$s». Vanen er nå kodet inn i hjernen.</string>
+    <string name="insights_automaticity_action">Du trenger ikke lenger viljestyrke til dette. Rett fokuset mot din neste store utfordring.</string>
+    <string name="insights_formation_title">Vanen formes</string>
+    <string name="insights_formation_message">21 dager med stabilitet har bygget en sterk nervebane. Motstanden begynner å avta.</string>
+    <string name="insights_formation_action">Ikke bryt rekken nå. Du er i «det skjulte potensialets dal». Stå på videre.</string>
+    <string name="insights_momentum_title">Du er i gang</string>
+    <string name="insights_momentum_message">En hel uke med stabilitet! Du har gått fra å «prøve» til å «gjøre».</string>
+    <string name="insights_momentum_action">Forbered deg på motstand i morgen. Motivasjonen faller ofte i den andre uken.</string>
+    <string name="insights_spark_title">Gnisten er tent</string>
+    <string name="insights_spark_message">Enhver legende starter med noen få dager. Du legger nå grunnlaget for disiplin.</string>
+    <string name="insights_spark_action">Fokuser på å møte opp. Å møte opp betyr mer enn hvor bra du gjør det.</string>
+    <string name="insights_active_days_title">Aktive dager</string>
+    <string name="insights_active_days_message">Det er %1$d %% mer sannsynlig at du glipper vaner på %2$ser.</string>
+    <string name="insights_xp_distribution_title">XP-fordeling</string>
+    <string name="insights_category_growth">Vekst</string>
+    <string name="insights_category_quitting">Slutte</string>
+    <string name="insights_category_tasks">Daglige oppgaver</string>
+    <string name="insights_xp_distribution_message">%1$d %% av XP-en din kommer fra kategorien «%2$s». Reisen din går mot varig forbedring.</string>
+    <string name="insights_xp_chart_title">Total XP opptjent</string>
+    <string name="insights_weekly">Ukentlig</string>
+    <string name="insights_monthly">Månedlig</string>
+    <string name="insights_yearly">Årlig</string>
+    <string name="insights_no_data">Ingen data ennå</string>
+    <string name="insights_xp_peak">Topp: %1$d XP</string>
+
+    <!-- Add and edit habit -->
+    <string name="add_title_new">Ny vane</string>
+    <string name="add_title_edit">Rediger vane</string>
+    <string name="add_title_category">Kategori</string>
+    <string name="add_title_color">Velg farge</string>
+    <string name="add_title_icon">Velg ikon</string>
+    <string name="add_title_motivation">Motivasjon</string>
+    <string name="add_section_basics">Det grunnleggende</string>
+    <string name="add_section_structure">Struktur</string>
+    <string name="add_section_mindset">Tankesett</string>
+    <string name="add_name_hint">Tittel</string>
+    <string name="add_label_icon">Ikon</string>
+    <string name="add_label_color">Farge</string>
+    <string name="add_label_category">Kategori</string>
+    <string name="add_label_reminder">Påminnelse</string>
+    <string name="add_label_motivation">Motivasjon</string>
+    <string name="add_motivation_hint">Legg til en grunn eller et sitat…</string>
+    <string name="add_error_name">Skriv inn et navn på vanen</string>
+    <string name="add_error_days">Velg minst én dag</string>
+    <string name="add_days_label">Velg dagene dine</string>
+    <string name="add_daily_goal">Daglig mål</string>
+    <string name="add_duration_label">Angi varighetsmål</string>
+    <string name="add_duration_title">Angi varighet</string>
+    <string name="add_times_label">Angi antall ganger</string>
+    <string name="add_times_title">Angi antall ganger</string>
+    <plurals name="add_times_value">
+        <item quantity="one">%1$d gang</item>
+        <item quantity="other">%1$d ganger</item>
+    </plurals>
+
+    <!-- Icon picker -->
+    <string name="icon_search">Søk etter ikoner</string>
+    <string name="icon_not_found">Fant ingen ikoner for «%1$s»</string>
+    <string name="icon_custom">Eget ikon</string>
+    <string name="icon_custom_hint">Skriv eller lim inn en emoji fra tastaturet.</string>
+    <string name="icon_category_all">Alle</string>
+    <string name="icon_category_recommended">Anbefalt</string>
+    <string name="icon_category_nutrition">Ernæring</string>
+    <string name="icon_category_fitness">Trening</string>
+    <string name="icon_category_mindset">Tankesett</string>
+    <string name="icon_category_productivity">Produktivitet</string>
+    <string name="icon_category_finance">Økonomi</string>
+    <string name="icon_category_home">Hjem</string>
+    <string name="icon_category_self_care">Egenpleie</string>
+    <string name="icon_category_hobby">Hobby</string>
+    <string name="icon_category_quit">Slutte</string>
+    <string name="icon_category_social">Sosialt</string>
+
+    <!-- Habit types and goals -->
+    <string name="habit_type_grow">Bygg</string>
+    <string name="habit_type_drop">Slutt</string>
+    <string name="habit_type_task">Oppgave</string>
+    <string name="habit_type_quit">Slutte</string>
+    <string name="habit_goal_complete_task">Fullfør oppgaven</string>
+    <string name="habit_goal_drop_habit">Slutt med vanen</string>
+    <plurals name="habit_goal_times_a_day">
+        <item quantity="one">%1$d gang om dagen</item>
+        <item quantity="other">%1$d ganger om dagen</item>
+    </plurals>
+    <plurals name="habit_goal_times">
+        <item quantity="one">%1$d gang</item>
+        <item quantity="other">%1$d ganger</item>
+    </plurals>
+    <string name="habit_label_daily_task">Daglig oppgave</string>
+
+    <!-- Schedule -->
+    <string name="schedule_everyday">Hver dag</string>
+    <string name="schedule_weekends">Helger</string>
+    <string name="schedule_weekdays">Hverdager</string>
+    <string name="schedule_none">Ingen plan</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_1_headline">Form en bedre deg</string>
+    <string name="onboarding_1_support">Bryt den onde sirkelen. Bygg mønstrene som former den du virkelig vil være.</string>
+    <string name="onboarding_2_headline">Mestring i hvert steg</string>
+    <string name="onboarding_2_support">Hver handling gir XP. Se vanene dine utvikle seg fra Nykommer til Stormester.</string>
+    <string name="onboarding_3_headline">Disiplin uten støy</string>
+    <string name="onboarding_3_support">Smarte påminnelser og et rolig grensesnitt. Ikke noe rot, bare fokuset du trenger.</string>
+    <string name="onboarding_btn_next">Neste nivå</string>
+    <string name="onboarding_btn_start">Start forvandlingen</string>
+    <string name="onboarding_btn_skip">Hopp over</string>
+
+    <!-- Notification permission -->
+    <string name="permission_notification_title">Slå på påminnelser</string>
+    <string name="permission_notification_description">Slå på varsler i systeminnstillingene, så hjelper vi deg med å holde deg stabil.</string>
+    <string name="permission_notification_later">Kanskje senere</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_reminders">Vanepåminnelser</string>
+    <string name="notification_channel_reminders_desc">Påminnelser om vanene dine</string>
+    <string name="notification_channel_general">Generelle oppdateringer</string>
+    <string name="notification_channel_general_desc">Tips og oppdateringer av og til</string>
+    <string name="notification_reminder_title">Tid for vanen din!</string>
+    <string name="notification_reminder_message">Hold deg stabil med: %1$s</string>
+    <string name="notification_tip_consistency_title">Stabilitet er nøkkelen. Selv 5 minutter teller!</string>
+    <string name="notification_tip_consistency_message">Ta en titt på vanene dine i dag.</string>
+    <string name="notification_tip_progress_title">Følg fremgangen din</string>
+    <string name="notification_tip_progress_message">Å se rekken vokse er den beste motivasjonen.</string>
+    <string name="notification_tip_small_wins_title">Små seire gir store endringer</string>
+    <string name="notification_tip_small_wins_message">Fortsett, du er kjempeflink!</string>
+    <string name="notification_tip_stacking_title">Vanetips</string>
+    <string name="notification_tip_stacking_message">Prøv «vanestabling» ved å koble en ny vane til en gammel.</string>
+
+    <!-- Premium screen -->
+    <string name="premium_title">Pattern Pro</string>
+    <string name="premium_subtitle">Mestre disiplinen med full kontroll.</string>
+    <string name="premium_lifetime">Livstidstilgang</string>
+    <string name="premium_lifetime_desc">Betal én gang, bruk for alltid</string>
+    <string name="premium_annual">Årsmedlemskap</string>
+    <string name="premium_price_per_month">%1$s / måned</string>
+    <string name="premium_best_value">Best verdi</string>
+    <string name="premium_monthly">Månedstilgang</string>
+    <string name="premium_monthly_desc">Full tilgang, betales månedlig</string>
+    <string name="premium_features">Funksjoner</string>
+    <string name="premium_free">Gratis</string>
+    <string name="premium_pro">Pro</string>
+    <string name="premium_feature_unlimited">Ubegrensede vaner</string>
+    <string name="premium_feature_analysis">AI-analyse av vaner</string>
+    <string name="premium_feature_backup">Lokal sikkerhetskopiering</string>
+    <string name="premium_feature_themes">Egne temaer</string>
+    <string name="premium_unlock">Lås opp</string>
+    <string name="premium_unlock_forever">Lås opp alt for alltid</string>
+    <string name="premium_cancel_anytime">Avslutt når som helst.</string>
 </resources>

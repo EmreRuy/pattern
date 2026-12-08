@@ -3,7 +3,6 @@ package com.example.pattern.domain.repository
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitWithHistory
 import com.example.pattern.domain.model.Settings
-import com.example.pattern.data.model.BackupDto
 import kotlinx.coroutines.flow.Flow
 
 interface HabitRepository {
@@ -18,9 +17,6 @@ interface HabitRepository {
     fun getSettingsStream(): Flow<Settings?>
     suspend fun getSettingsOnce(): Settings?
     suspend fun updateQuietHours(enabled: Boolean, start: String, end: String)
-    
-    suspend fun getBackupData(): BackupDto
-    suspend fun restoreBackupData(backupDto: BackupDto)
     
     suspend fun <R> withTransaction(block: suspend () -> R): R
 }

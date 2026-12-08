@@ -1,6 +1,7 @@
 package com.example.pattern.domain.model
 
 import androidx.compose.runtime.Immutable
+import java.time.LocalDate
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -25,8 +26,9 @@ data class ProfileStats(
 @Immutable
 data class ActiveDaysAnalysis(
     val dailyRates: ImmutableList<DayCompletionRate>,
-    val insightMessage: String? = null,
-    val worstDay: Int? = null // 1..7
+    val worstDay: Int? = null, // 1..7
+    /** How many percentage points the worst day is below average, if that is significant. */
+    val worstDayGapPercent: Int? = null
 )
 
 
@@ -59,16 +61,24 @@ data class XPDistribution(
 @Immutable
 data class LevelInfo(
     val level: Int,
-    val title: String,
+    val title: LevelTitle,
     val currentXP: Int,
-    val nextLevelXP: Int,
-    val progress: Float
+    /** Progress from this level to the next one, between 0 and 1. */
+    val progress: Float,
+    /** Null at the highest level. */
+    val nextLevel: NextLevel?
+)
+
+@Immutable
+data class NextLevel(
+    val title: LevelTitle,
+    val remainingXP: Int
 )
 
 @Immutable
 data class XPDataPoint(
     val dayIndex: Int,
-    val dateLabel: String,
+    val date: LocalDate,
     val xpValue: Float
 )
 

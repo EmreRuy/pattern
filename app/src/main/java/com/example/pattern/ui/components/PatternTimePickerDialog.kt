@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +30,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.pattern.R
 import com.example.pattern.ui.theme.AppTheme
+import com.example.pattern.ui.theme.Spacing
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,22 +55,22 @@ fun PatternTimePickerDialog(
     ) {
         Surface(
             modifier = Modifier
-                .padding(24.dp)
+                .padding(Spacing.extraLarge)
                 .wrapContentSize()
-                .clip(RoundedCornerShape(32.dp)),
-            color = AppTheme.extendedColors.habitCardBackground,
+                .clip(MaterialTheme.shapes.extraLarge),
+            color = AppTheme.extendedColors.card,
             tonalElevation = 6.dp
         ) {
             Column(
-                modifier = Modifier.padding(24.dp),
+                modifier = Modifier.padding(Spacing.extraLarge),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Header
                 Text(
                     text = stringResource(R.string.settings_select_time),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 20.dp)
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(bottom = Spacing.extraLarge)
                 )
                 // The Picker
                 TimePicker(
@@ -90,7 +89,7 @@ fun PatternTimePickerDialog(
                     )
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(Spacing.extraLarge))
 
                 // Action Row
                 Row(
@@ -115,11 +114,9 @@ fun PatternTimePickerDialog(
                                 timePickerState.minute
                             )
                             onTimeSelected(formatted)
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                        shape = RoundedCornerShape(16.dp)
+                        }
                     ) {
-                        Text(stringResource(R.string.confirm), color = Color.White)
+                        Text(stringResource(R.string.confirm))
                     }
                 }
             }

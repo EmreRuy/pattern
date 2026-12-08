@@ -1,5 +1,6 @@
 package com.example.pattern.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.GridView
@@ -7,9 +8,10 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.pattern.R
 
 data class BottomNavigationItem(
-    val label: String,
+    @param:StringRes val label: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
     val route: Any
@@ -17,19 +19,19 @@ data class BottomNavigationItem(
     companion object {
         fun items(): List<BottomNavigationItem> = listOf(
             BottomNavigationItem(
-                label = "Habits",
+                label = R.string.nav_habits,
                 selectedIcon = Icons.Rounded.GridView,
                 unselectedIcon = Icons.Outlined.GridView,
                 route = Destination.Home
             ),
             BottomNavigationItem(
-                label = "Add",
+                label = R.string.add,
                 selectedIcon = Icons.Rounded.Add,
                 unselectedIcon = Icons.Rounded.Add,
                 route = Destination.Add
             ),
             BottomNavigationItem(
-                label = "Insights",
+                label = R.string.nav_insights,
                 selectedIcon = Icons.Rounded.Analytics,
                 unselectedIcon = Icons.Outlined.Analytics,
                 route = Destination.Profile

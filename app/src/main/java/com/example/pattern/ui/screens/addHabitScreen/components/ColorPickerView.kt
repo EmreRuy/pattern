@@ -1,71 +1,76 @@
 package com.example.pattern.ui.screens.addHabitScreen.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.toColorInt
+import com.example.pattern.ui.theme.HabitPalette
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.habitColor
+import com.example.pattern.ui.theme.rememberAccentTones
 
 @Composable
-fun ColorPickerView(
-    selectedColor: String,
-    onColorSelected: (String) -> Unit
-) {
-    val colors = listOf(
-        "#264653", "#2A9D8F", "#E9C46A", "#F4A261",
-        "#E76F51", "#6D597A", "#4A4E69", "#1D3557",
-        "#5A7D9A", "#6A8E7F", "#A67F5B", "#8C5E7A",
-        "#4F6F52", "#8A8F9E", "#B06C5B", "#7C8C4C","#6366F1"
-    )
-    Column(
+fun ColorPickerView(selectedColor: String, onColorSelected: (String) -> Unit) {
+    val selectedPaletteColor = HabitPalette.closestTo(selectedColor)
+
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 48.dp),
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+            .selectableGroup(),
+        contentPadding = PaddingValues(horizontal = Spacing.content, vertical = Spacing.small),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.large),
+        verticalArrangement = Arrangement.spacedBy(Spacing.large)
     ) {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 48.dp),
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            items(colors) { colorHex ->
-                val color = Color(colorHex.toColorInt())
-                val isSelected = selectedColor == colorHex
-                Box(
-                    modifier = Modifier
-                        .aspectRatio(1f)
-                        .clip(CircleShape)
-                        .background(color)
-                        .testTag("color_$colorHex")
-                        .clickable {
-                            onColorSelected(colorHex)
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (isSelected) {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                }
-            }
+        items(HabitPalette.colors) { colorHex ->
+            ColorOption(
+                colorHex = colorHex,
+                isSelected = colorHex == selectedPaletteColor,
+                onClick = { onColorSelected(colorHex) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ColorOption(colorHex: String, isSelected: Boolean, onClick: () -> Unit) {
+    val tones = rememberAccentTones(habitColor(colorHex))
+
+    Box(
+        modifier = Modifier
+            .aspectRatio(1f)
+            .clip(CircleShape)
+            .background(tones.base)
+            .testTag("color_$colorHex")
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        if (isSelected) {
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+                tint = tones.onBase
+            )
         }
     }
 }

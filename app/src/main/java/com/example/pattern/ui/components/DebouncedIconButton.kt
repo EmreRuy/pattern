@@ -1,40 +1,33 @@
 package com.example.pattern.ui.components
 
+import android.os.SystemClock
 import androidx.compose.material3.IconButton
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
+private const val DebounceMillis = 500L
+
+/** Ignores the second tap of an accidental double tap, without looking disabled in the meantime. */
 @Composable
 fun DebouncedIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    debounceTime: Long = 1000L,
     content: @Composable () -> Unit
 ) {
-    var isEnabled by remember { mutableStateOf(enabled) }
-    val scope = rememberCoroutineScope()
-
-    // Sync with external enabled state
-    LaunchedEffect(enabled) {
-        isEnabled = enabled
-    }
+    var lastClickMillis by remember { mutableLongStateOf(-DebounceMillis) }
 
     IconButton(
         onClick = {
-            if (!isEnabled) return@IconButton
-
-            isEnabled = false
-            onClick()
-
-            scope.launch {
-                delay(debounceTime)
-                isEnabled = true
+            val now = SystemClock.uptimeMillis()
+            if (now - lastClickMillis >= DebounceMillis) {
+                lastClickMillis = now
+                onClick()
             }
         },
-        enabled = isEnabled,
         modifier = modifier,
         content = content
     )

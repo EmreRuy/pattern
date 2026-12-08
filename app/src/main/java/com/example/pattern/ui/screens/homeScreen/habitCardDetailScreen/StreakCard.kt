@@ -1,361 +1,282 @@
 package com.example.pattern.ui.screens.homeScreen.habitCardDetailScreen
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.*
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.pattern.R
+import com.example.pattern.ui.components.AppCard
+import com.example.pattern.ui.theme.AccentTones
+import com.example.pattern.ui.theme.AppTheme
+import com.example.pattern.ui.theme.HabitPalette
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.habitColor
+import com.example.pattern.ui.theme.rememberAccentTones
+import com.example.pattern.ui.theme.supportingText
+import kotlinx.collections.immutable.ImmutableList
 
-/**
- * Senior-level Streak Branding Tokens.
- * These centralize the design language for the special Streak experience.
- */
-private object StreakTokens {
-    @Composable
-    fun textPrimary() = MaterialTheme.colorScheme.onSurface
+private const val ELITE_STREAK_THRESHOLD = 30
+private val TimelineNodeSize = 36.dp
+private val TimelineConnectorThickness = 1.5.dp
 
-    @Composable
-    fun textSecondary() = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-
-    @Composable
-    fun inactiveColor() = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-
-    // Animation Specs
-    val DefaultFade = tween<Float>(durationMillis = 400)
-}
-
-/**
- * A production-ready, highly optimized Streak Card.
- * Designed with a focus on zero-recomposition overhead, accessibility, and premium visual polish.
- */
+/** Hero card of the habit details screen: current streak, motivation and upcoming days. */
 @Composable
 fun StreakCard(
     currentStreak: Int,
+    timeline: ImmutableList<StreakDayUi>,
     accentColor: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(32.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest
+    val tones = rememberAccentTones(accentColor)
+
+    AppCard(
+        modifier = modifier,
+        backdrop = Modifier.streakCardBackdrop(tones.base),
+        contentPadding = PaddingValues(horizontal = Spacing.content, vertical = Spacing.extraLarge),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            modifier = Modifier
-                .padding(vertical = 56.dp, horizontal = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            StreakIconCenterpiece(
-                streakCount = currentStreak,
-                accentColor = accentColor
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            StreakCounter(
-                currentStreak = currentStreak,
-                textColor = StreakTokens.textPrimary()
-            )
-            StreakMotivationBadge(
-                currentStreak = currentStreak
-            )
-
-
-            Spacer(Modifier.height(56.dp))
-
-            StreakTimeline(
-                currentStreak = currentStreak,
-                accentColor = accentColor
-            )
-            Spacer(Modifier.height(16.dp))
+        if (currentStreak >= ELITE_STREAK_THRESHOLD) {
+            EliteTrophy(tones)
+        } else {
+            StreakFlame(tones = tones, cardColor = AppTheme.extendedColors.card)
         }
-    }
-}
-
-@Composable
-private fun StreakIconCenterpiece(
-    streakCount: Int,
-    accentColor: Color,
-    modifier: Modifier = Modifier
-) {
-    val isElite = streakCount >= 30
-    // Removed animation to prevent "blinking" on entry
-    val glowAlpha = if (streakCount > 0) 1f else 0f
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(140.dp)
-            .drawWithCache {
-                val brush = Brush.radialGradient(
-                    0.0f to accentColor.copy(alpha = 0.2f * glowAlpha),
-                    0.5f to accentColor.copy(alpha = 0.05f * glowAlpha),
-                    1.0f to Color.Transparent,
-                )
-                onDrawBehind {
-                    drawCircle(
-                        brush = brush,
-                        radius = size.maxDimension / 1.1f
-                    )
-                }
-            }
-    ) {
-        Icon(
-            imageVector = if (isElite) Icons.Rounded.EmojiEvents else Icons.Rounded.LocalFireDepartment,
-            contentDescription = null,
-            modifier = Modifier
-                .size(120.dp),
-            tint = accentColor
+        Spacer(Modifier.height(Spacing.medium))
+        StreakCounter(currentStreak)
+        Spacer(Modifier.height(Spacing.extraSmall))
+        Text(
+            text = stringResource(streakMotivationRes(currentStreak)),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.supportingText,
+            textAlign = TextAlign.Center
         )
+        Spacer(Modifier.height(Spacing.huge))
+        StreakTimeline(timeline = timeline, tones = tones)
+    }
+}
+
+/** Soft overlapping circles bleeding out of the top-left and bottom-right card corners. */
+private fun Modifier.streakCardBackdrop(color: Color): Modifier = drawWithCache {
+    val topInnerCenter = Offset(18.dp.toPx(), (-12).dp.toPx())
+    val topInnerRadius = 85.dp.toPx()
+    val topOuterCenter = Offset(8.dp.toPx(), (-30).dp.toPx())
+    val topOuterRadius = 120.dp.toPx()
+    val bottomInnerCenter = Offset(size.width + 32.dp.toPx(), size.height + 10.dp.toPx())
+    val bottomInnerRadius = 127.dp.toPx()
+    val bottomOuterCenter = Offset(size.width + 24.dp.toPx(), size.height - 26.dp.toPx())
+    val bottomOuterRadius = 118.dp.toPx()
+
+    fun fade(alpha: Float, startY: Float, endY: Float) = Brush.verticalGradient(
+        colors = listOf(color.copy(alpha = alpha), color.copy(alpha = 0f)),
+        startY = startY,
+        endY = endY
+    )
+
+    val topInnerBrush = fade(0.2f, 0f, topInnerCenter.y + topInnerRadius)
+    val topOuterBrush = fade(0.07f, 0f, topOuterCenter.y + topOuterRadius)
+    val bottomInnerBrush = fade(0.08f, bottomInnerCenter.y - bottomInnerRadius, size.height)
+    val bottomOuterBrush = fade(0.07f, bottomOuterCenter.y - bottomOuterRadius, size.height)
+    val outline = Stroke(width = 1.dp.toPx())
+    val outlineColor = color.copy(alpha = 0.08f)
+
+    onDrawBehind {
+        drawCircle(topOuterBrush, topOuterRadius, topOuterCenter)
+        drawCircle(outlineColor, topOuterRadius, topOuterCenter, style = outline)
+        drawCircle(topInnerBrush, topInnerRadius, topInnerCenter)
+        drawCircle(bottomOuterBrush, bottomOuterRadius, bottomOuterCenter)
+        drawCircle(bottomInnerBrush, bottomInnerRadius, bottomInnerCenter)
     }
 }
 
 @Composable
-private fun StreakCounter(
-    currentStreak: Int,
-    textColor: Color,
-    modifier: Modifier = Modifier
-) {
-    val streakText = stringResource(R.string.detail_day_streak).lowercase()
-
-    // Staff-level fix: Using a single Text node with a unified font family (Poppins)
-    // to prevent the "jump" caused by metric mismatches between Lato and Poppins.
-    // LineHeight is locked to reserve vertical space before font swap.
-    val annotatedString = remember(currentStreak, streakText) {
-        buildAnnotatedString {
-            withStyle(style = SpanStyle(fontWeight = FontWeight.Black)) {
-                append(currentStreak.toString())
-            }
-            append(" ")
-            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
-                append(streakText)
-            }
-        }
-    }
-
+private fun EliteTrophy(tones: AccentTones) {
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(48.dp),
+        modifier = Modifier
+            .size(96.dp)
+            .background(tones.container, CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = annotatedString,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                color = textColor,
-                letterSpacing = (-0.2).sp,
-                fontSize = 32.sp,
-                lineHeight = 40.sp,
-                textAlign = TextAlign.Center
-            ),
-            modifier = Modifier.semantics {
-                contentDescription = "$currentStreak $streakText"
-            },
-            maxLines = 1,
-            softWrap = false
+        Icon(
+            imageVector = Icons.Rounded.EmojiEvents,
+            contentDescription = null,
+            modifier = Modifier.size(64.dp),
+            tint = tones.deep
         )
     }
 }
 
 @Composable
-private fun StreakMotivationBadge(
-    currentStreak: Int
-) {
-    val motivationResId = getStreakMotivationResId(currentStreak)
-
+private fun StreakCounter(currentStreak: Int) {
     Text(
-        text = stringResource(motivationResId),
-        style = MaterialTheme.typography.labelSmall.copy(
-            color = StreakTokens.textSecondary().copy(alpha = 0.7f),
-            fontWeight = FontWeight.Bold
-        ),
-        modifier = Modifier.padding(top = 2.dp)
+        text = "$currentStreak ${pluralStringResource(R.plurals.detail_day_streak, currentStreak)}",
+        style = MaterialTheme.typography.headlineLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center
     )
 }
-
-@Immutable
-private data class TimelineDayState(
-    val day: Int,
-    val isAchieved: Boolean,
-    val isTarget: Boolean,
-    val isMilestone: Boolean
-)
 
 @Composable
 private fun StreakTimeline(
-    currentStreak: Int,
-    accentColor: Color
+    timeline: ImmutableList<StreakDayUi>,
+    tones: AccentTones
 ) {
-    val days = remember(currentStreak) {
-        val startDay = (currentStreak - 1).coerceAtLeast(1)
-        List(4) { index ->
-            val day = startDay + index
-            TimelineDayState(
-                day = day,
-                isAchieved = day <= currentStreak,
-                isTarget = day == currentStreak + 1,
-                isMilestone = isMilestoneDay(day)
-            )
-        }
-    }
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.SpaceEvenly
+            .padding(horizontal = Spacing.content)
     ) {
-        days.forEachIndexed { index, state ->
-            TimelineNode(
-                state = state,
-                accentColor = accentColor
-            )
-
-            if (index < days.size - 1) {
+        timeline.forEachIndexed { index, day ->
+            if (index > 0) {
                 TimelineConnector(
-                    isActive = state.isAchieved && days[index + 1].isAchieved,
-                    activeColor = accentColor,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(top = 18.dp)
+                    color = if (day.status == StreakDayStatus.ACHIEVED) {
+                        tones.base
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                    },
+                    modifier = Modifier.weight(1f)
                 )
             }
+            TimelineNode(day = day, tones = tones)
         }
     }
 }
 
 @Composable
-private fun TimelineConnector(
-    isActive: Boolean,
-    activeColor: Color,
-    modifier: Modifier = Modifier
-) {
-    val color = if (isActive) activeColor else StreakTokens.inactiveColor()
+private fun TimelineConnector(color: Color, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .height(2.dp)
-            .background(color = color, shape = CircleShape)
-    )
-}
-
-@Composable
-private fun TimelineNode(
-    state: TimelineDayState,
-    accentColor: Color
-) {
-    val nodeColor = if (state.isAchieved) accentColor else StreakTokens.inactiveColor()
-    val textColor =
-        if (state.isAchieved) accentColor else StreakTokens.textSecondary().copy(alpha = 0.5f)
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(48.dp)
+            .height(TimelineNodeSize)
+            .padding(horizontal = Spacing.small),
+        contentAlignment = Alignment.Center
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(36.dp)) {
-            Surface(
-                modifier = Modifier.size(if (state.isAchieved) 36.dp else 32.dp),
-                shape = CircleShape,
-                color = nodeColor,
-                shadowElevation = if (state.isAchieved) 4.dp else 0.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = getTimelineIcon(state),
-                        contentDescription = null,
-                        modifier = Modifier.size(if (state.isMilestone) 20.dp else 18.dp),
-                        tint = if (state.isAchieved) Color.White else Color.White.copy(alpha = 0.5f)
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            text = "D${state.day}",
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                color = textColor,
-                fontSize = 11.sp
-            )
+        Spacer(
+            Modifier
+                .fillMaxWidth()
+                .height(TimelineConnectorThickness)
+                .background(color, CircleShape)
         )
     }
 }
 
-private fun getTimelineIcon(state: TimelineDayState): ImageVector {
-    return when {
-        state.isMilestone -> Icons.Rounded.EmojiEvents
-        else -> Icons.Rounded.LocalFireDepartment
+@Composable
+private fun TimelineNode(day: StreakDayUi, tones: AccentTones) {
+    val colors = MaterialTheme.colorScheme
+    val (containerColor, iconColor) = when (day.status) {
+        StreakDayStatus.ACHIEVED -> tones.base to tones.onBase
+        StreakDayStatus.NEXT -> tones.container to tones.content
+        StreakDayStatus.UPCOMING ->
+            colors.onSurface.copy(alpha = 0.07f) to colors.onSurface.copy(alpha = 0.35f)
+    }
+    val description = stringResource(day.status.descriptionRes, day.day)
+
+    Column(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.small)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(TimelineNodeSize)
+                .background(containerColor, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = timelineIcon(day),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = iconColor
+            )
+        }
+        Text(
+            text = stringResource(R.string.detail_timeline_day, day.day),
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.supportingText
+        )
     }
 }
 
-private fun isMilestoneDay(day: Int): Boolean {
-    val keyMilestones = setOf(2, 7, 14, 30, 50, 100, 365)
-    return day in keyMilestones || (day > 0 && day % 50 == 0)
+@Composable
+private fun timelineIcon(day: StreakDayUi): Painter = when {
+    day.status == StreakDayStatus.NEXT -> painterResource(R.drawable.ic_streak_next)
+    day.status == StreakDayStatus.ACHIEVED && !day.isMilestone ->
+        rememberVectorPainter(Icons.Rounded.LocalFireDepartment)
+    else -> rememberVectorPainter(Icons.Rounded.EmojiEvents)
 }
+
+@get:StringRes
+private val StreakDayStatus.descriptionRes: Int
+    get() = when (this) {
+        StreakDayStatus.ACHIEVED -> R.string.detail_timeline_day_achieved
+        StreakDayStatus.NEXT -> R.string.detail_timeline_day_next
+        StreakDayStatus.UPCOMING -> R.string.detail_timeline_day_upcoming
+    }
 
 @StringRes
-private fun getStreakMotivationResId(streak: Int): Int {
-    return when {
-        streak <= 0 -> R.string.streak_motivation_0
-        streak == 1 -> R.string.streak_motivation_1
-        streak in 2..3 -> R.string.streak_motivation_2_3
-        streak in 4..6 -> R.string.streak_motivation_4_6
-        streak in 7..13 -> R.string.streak_motivation_7_13
-        streak in 14..20 -> R.string.streak_motivation_14_20
-        streak in 21..29 -> R.string.streak_motivation_21_29
-        streak in 30..49 -> R.string.streak_motivation_30_49
-        streak in 50..99 -> R.string.streak_motivation_50_99
-        else -> R.string.streak_motivation_100_plus
+private fun streakMotivationRes(streak: Int): Int = when {
+    streak <= 0 -> R.string.streak_motivation_0
+    streak == 1 -> R.string.streak_motivation_1
+    streak <= 3 -> R.string.streak_motivation_2_3
+    streak <= 6 -> R.string.streak_motivation_4_6
+    streak <= 13 -> R.string.streak_motivation_7_13
+    streak <= 20 -> R.string.streak_motivation_14_20
+    streak <= 29 -> R.string.streak_motivation_21_29
+    streak <= 49 -> R.string.streak_motivation_30_49
+    streak <= 99 -> R.string.streak_motivation_50_99
+    else -> R.string.streak_motivation_100_plus
+}
+
+@Composable
+private fun StreakCardPreviewContent(streak: Int, darkTheme: Boolean = false) {
+    AppTheme(darkTheme = darkTheme) {
+        StreakCard(
+            currentStreak = streak,
+            timeline = buildStreakTimeline(streak),
+            accentColor = habitColor(HabitPalette.SAGE)
+        )
     }
 }
 
-@Preview(showBackground = true, name = "New Journey")
+@Preview(name = "New habit")
 @Composable
-private fun StreakCardNewPreview() {
-    MaterialTheme {
-        StreakCard(currentStreak = 1, accentColor = Color(0xFF4CAF50))
-    }
-}
+private fun StreakCardNewPreview() = StreakCardPreviewContent(streak = 0)
 
-@Preview(showBackground = true, name = "Active Streak")
+@Preview(name = "Active streak, dark")
 @Composable
-private fun StreakCardActivePreview() {
-    MaterialTheme {
-        StreakCard(currentStreak = 7, accentColor = Color(0xFFFF9800))
-    }
-}
+private fun StreakCardActiveDarkPreview() = StreakCardPreviewContent(streak = 7, darkTheme = true)
 
-@Preview(showBackground = true, name = "Elite Milestone")
+@Preview(name = "Elite streak")
 @Composable
-private fun StreakCardElitePreview() {
-    MaterialTheme {
-        StreakCard(currentStreak = 365, accentColor = Color(0xFFFF5722))
-    }
-}
+private fun StreakCardElitePreview() = StreakCardPreviewContent(streak = 365)

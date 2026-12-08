@@ -10,81 +10,56 @@ import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.scheduler.ReminderScheduler
 import com.example.pattern.utils.ReminderUtils
 import java.time.LocalTime
-import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 
 class AndroidReminderScheduler(
     private val context: Context
 ) : ReminderScheduler {
 
     private val alarmManager = context.getSystemService(AlarmManager::class.java)
-    private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
     override fun schedule(habit: Habit) {
-        val reminderTimeStr = habit.reminderTime ?: return
-        
-        // 1. Parse Time
-        val reminderTime = try {
-            LocalTime.parse(reminderTimeStr, timeFormatter)
-        } catch (e: Exception) {
+        val nextTrigger = nextTrigger(habit)
+        if (nextTrigger == null) {
+            cancel(habit.id)
             return
         }
 
-        // 2. Calculate Next Trigger
-        val nextTrigger = ReminderUtils.calculateNextTrigger(
-            reminderTime, 
-            habit.selectedDays,
-            ZonedDateTime.now(ZoneId.systemDefault())
-        ) ?: return
         val triggerAtMillis = nextTrigger.toInstant().toEpochMilli()
-
-        // 3. Create Intent
-        val intent = Intent(context, AlarmReceiver::class.java).apply {
-            putExtra("HABIT_ID", habit.id)
-            action = "com.example.pattern.ACTION_REMINDER"
-        }
-
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            habit.id,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        // 4. Check Permission for Exact Alarm (Android 12+)
-        val canScheduleExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            alarmManager.canScheduleExactAlarms()
+        val pendingIntent = pendingIntent(habit.id)
+        if (canScheduleExactAlarms()) {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
         } else {
-            true
-        }
-
-        // 5. Schedule
-        if (canScheduleExact) {
-            alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                triggerAtMillis,
-                pendingIntent
-            )
-        } else {
-            alarmManager.setAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                triggerAtMillis,
-                pendingIntent
-            )
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
         }
     }
 
-    override fun cancel(habit: Habit) {
+    override fun cancel(habitId: Int) = alarmManager.cancel(pendingIntent(habitId))
+
+    private fun nextTrigger(habit: Habit): ZonedDateTime? {
+        val reminderTime = try {
+            LocalTime.parse(habit.reminderTime ?: return null)
+        } catch (_: DateTimeParseException) {
+            return null
+        }
+        return ReminderUtils.calculateNextTrigger(reminderTime, habit.selectedDays, ZonedDateTime.now())
+    }
+
+    /** Intents that only differ in their extras are equal, so this also finds the one to cancel. */
+    private fun pendingIntent(habitId: Int): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             action = "com.example.pattern.ACTION_REMINDER"
+            putExtra("HABIT_ID", habitId)
         }
-        val pendingIntent = PendingIntent.getBroadcast(
+        return PendingIntent.getBroadcast(
             context,
-            habit.id,
+            habitId,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        alarmManager.cancel(pendingIntent)
     }
+
+    private fun canScheduleExactAlarms(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
 }

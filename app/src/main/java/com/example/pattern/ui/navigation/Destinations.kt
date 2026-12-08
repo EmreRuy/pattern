@@ -34,5 +34,8 @@ sealed interface Destination {
     data object LanguageSelection : Destination
 
     @Serializable
+    data object Licenses : Destination
+
+    @Serializable
     data object Premium : Destination
 }

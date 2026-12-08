@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Icon
@@ -17,8 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.emphasized
 
 @Composable
 fun LockedProWrapper(
@@ -37,7 +37,7 @@ fun LockedProWrapper(
         if (isLocked) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.small)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Lock,
@@ -46,15 +46,14 @@ fun LockedProWrapper(
                     modifier = Modifier.size(32.dp)
                 )
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.onBackground,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ) {
                     Text(
                         text = "UPGRADE TO PRO",
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.labelSmall.emphasized(),
+                        modifier = Modifier.padding(horizontal = Spacing.small, vertical = Spacing.extraSmall)
                     )
                 }
             }

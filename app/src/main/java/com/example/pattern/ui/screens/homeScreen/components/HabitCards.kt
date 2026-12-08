@@ -3,8 +3,9 @@ package com.example.pattern.ui.screens.homeScreen.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
@@ -15,12 +16,16 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.pattern.R
 import com.example.pattern.domain.model.HabitType
 import com.example.pattern.domain.usecase.HabitProjectionData
 import com.example.pattern.ui.model.HabitCardModel
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.groupItemShape
 import com.example.pattern.utils.CalendarMathProvider
 import java.time.LocalDate
+import kotlinx.coroutines.flow.drop
 
 @Immutable
 data class HabitCardList(val items: List<HabitCardModel>)
@@ -32,6 +37,7 @@ data class HabitCardList(val items: List<HabitCardModel>)
 @Composable
 fun HabitCardsPager(
     pagerState: PagerState,
+    today: LocalDate,
     onProject: (LocalDate) -> List<HabitCardModel>,
     projectionData: HabitProjectionData?,
     hasAnyHabits: Boolean,
@@ -47,11 +53,10 @@ fun HabitCardsPager(
     onResumeTimer: (HabitCardModel, LocalDate) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    val today = remember { LocalDate.now() }
-    
+
     // Haptic feedback when the user settles on a new page
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.currentPage }.collect {
+        snapshotFlow { pagerState.currentPage }.drop(1).collect {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
     }
@@ -65,11 +70,11 @@ fun HabitCardsPager(
         val date = remember(pageIndex) {
             CalendarMathProvider.getDateFromDayIndex(pageIndex)
         }
-        
+
         val habits = remember(pageIndex, projectionData) {
             onProject(date)
         }
-        
+
         val isToday = date == today
 
         HabitListContent(
@@ -110,26 +115,35 @@ private fun HabitListContent(
 ) {
     if (habits.items.isEmpty()) {
         if (!isLoading) {
-            val message = remember(hasAnyHabits) {
-                if (hasAnyHabits) "No habits scheduled for this day!"
-                else "Start by adding your first habit!"
-            }
+            val message = stringResource(
+                if (hasAnyHabits) R.string.home_empty_scheduled else R.string.home_empty_no_habits
+            )
             EmptyStateMessage(paddingValues, message)
         }
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = paddingValues,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            contentPadding = PaddingValues(
+                start = Spacing.cardGap,
+                top = paddingValues.calculateTopPadding(),
+                end = Spacing.cardGap,
+                bottom = paddingValues.calculateBottomPadding() + Spacing.large
+            ),
+            verticalArrangement = Arrangement.spacedBy(Spacing.groupGap)
         ) {
-            items(
+            itemsIndexed(
                 items = habits.items,
-                key = { "${it.id}_${it.type}_${it.durationInMinutes ?: 0}_${it.taskCount ?: 0}" },
-                contentType = { it.type }
-            ) { habit ->
+                key = { _, habit ->
+                    "${habit.id}_${habit.type}_${habit.durationInMinutes ?: 0}_${habit.taskCount ?: 0}"
+                },
+                contentType = { _, habit -> habit.type }
+            ) { index, habit ->
+                val shape = groupItemShape(index, habits.items.size)
+
                 when (habit.type) {
                     HabitType.BUILD -> HabitBuildCard(
                         habit = habit,
+                        shape = shape,
                         isToday = isToday,
                         onTimerFinished = { onTimerFinished(it, date) },
                         onUnfinishTimer = { onUnfinishTimer(it, date) },
@@ -141,6 +155,7 @@ private fun HabitListContent(
 
                     HabitType.TASK -> HabitTaskCard(
                         habit = habit,
+                        shape = shape,
                         isToday = isToday,
                         onTaskCompleted = { id, completed -> onTaskCompleted(id, date, completed) },
                         onTaskIncrement = { id -> onTaskIncrement(id, date) },
@@ -149,6 +164,7 @@ private fun HabitListContent(
 
                     HabitType.QUIT -> HabitQuitCard(
                         habit = habit,
+                        shape = shape,
                         isToday = isToday,
                         onTaskCompleted = { id, completed -> onTaskCompleted(id, date, completed) },
                         onCardClick = onHabitCardClick

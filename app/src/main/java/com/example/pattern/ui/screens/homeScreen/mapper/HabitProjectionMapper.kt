@@ -1,8 +1,6 @@
 package com.example.pattern.ui.screens.homeScreen.mapper
 
-import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.HabitWithStatus
-import com.example.pattern.domain.streak.StreakCalculator
 import com.example.pattern.domain.usecase.HabitProjectionData
 import com.example.pattern.ui.mapper.toCardModel
 import com.example.pattern.ui.model.HabitCardModel
@@ -12,7 +10,7 @@ import javax.inject.Singleton
 
 @Singleton
 class HabitProjectionMapper @Inject constructor() {
-    fun map(data: HabitProjectionData, date: LocalDate, today: LocalDate = LocalDate.now()): List<HabitCardModel> {
+    fun map(data: HabitProjectionData, date: LocalDate, today: LocalDate): List<HabitCardModel> {
         val dailyStatesForDate = data.dailyStates[date] ?: emptyMap()
         val isFuture = date.isAfter(today)
 

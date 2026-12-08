@@ -1,20 +1,19 @@
 package com.example.pattern.ui.navigation
 
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 
 class NavActions(private val navController: NavHostController) {
-    
+
     fun navigateToBottomBarRoute(route: Any) {
         if (route is Destination.Add) {
-            navController.navigate(route)
+            open(route)
             return
         }
 
         navController.navigate(route) {
-            popUpTo(navController.graph.findStartDestination().id) {
-                saveState = true
-            }
+            // Not the start destination, which is the onboarding on the first launch.
+            popUpTo<Destination.Home> { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
@@ -23,38 +22,33 @@ class NavActions(private val navController: NavHostController) {
     fun finishOnboarding() {
         navController.navigate(Destination.Home) {
             popUpTo<Destination.Onboarding> { inclusive = true }
+            launchSingleTop = true
         }
     }
 
-    fun navigateToDetail(habitId: Int) {
-        navController.navigate(Destination.HabitDetail(habitId))
+    fun navigateToDetail(habitId: Int) = open(Destination.HabitDetail(habitId))
+
+    fun navigateToEdit(habitId: Int) = open(Destination.EditHabit(habitId))
+
+    fun navigateToSettings() = open(Destination.Settings)
+
+    fun navigateToThemeSelection() = open(Destination.ThemeSelection)
+
+    fun navigateToLanguageSelection() = open(Destination.LanguageSelection)
+
+    fun navigateToLicenses() = open(Destination.Licenses)
+
+    fun navigateToPremium() = open(Destination.Premium)
+
+    fun navigateToHabitList() = open(Destination.HabitList)
+
+    /** Closes [page] unless it is already closing, so that a second tap never closes the page below. */
+    fun close(page: NavBackStackEntry) {
+        if (navController.currentBackStackEntry?.id == page.id) navController.popBackStack()
     }
 
-    fun navigateToEdit(habitId: Int) {
-        navController.navigate(Destination.EditHabit(habitId))
-    }
-
-    fun navigateToSettings() {
-        navController.navigate(Destination.Settings)
-    }
-
-    fun navigateToThemeSelection() {
-        navController.navigate(Destination.ThemeSelection)
-    }
-
-    fun navigateToLanguageSelection() {
-        navController.navigate(Destination.LanguageSelection)
-    }
-
-    fun navigateToPremium() {
-        navController.navigate(Destination.Premium)
-    }
-    
-    fun navigateToHabitList() {
-        navController.navigate(Destination.HabitList)
-    }
-
-    fun popBackStack() {
-        navController.popBackStack()
+    /** Opens the page once, however often it is tapped. */
+    private fun open(destination: Any) {
+        navController.navigate(destination) { launchSingleTop = true }
     }
 }

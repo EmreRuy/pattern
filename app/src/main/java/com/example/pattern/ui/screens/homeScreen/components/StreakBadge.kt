@@ -4,22 +4,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.dp
+import com.example.pattern.ui.theme.AppTheme
 
+/** Marks a habit with a current streak, which is active once the habit is completed for the day. */
 @Composable
-fun StreakBadge(
-    streak: Int,
-    isStreakActive: Boolean = true
-) {
-    if (streak <= 0) return
+fun StreakBadge(isActive: Boolean, modifier: Modifier = Modifier) {
+    val cardColor = AppTheme.extendedColors.card
 
     Icon(
         imageVector = Icons.Rounded.Whatshot,
         contentDescription = null,
-        modifier = Modifier.size(18.dp),
-        tint = if (isStreakActive) Color(0xFFFF9800) else Color.Gray.copy(alpha = 0.5f)
+        modifier = modifier
+            .size(16.dp)
+            // Cuts the badge out of the habit icon behind it.
+            .drawBehind { drawCircle(cardColor, radius = size.minDimension / 2 + 1.dp.toPx()) },
+        tint = if (isActive) AppTheme.extendedColors.activeStreak else MaterialTheme.colorScheme.outline
     )
 }

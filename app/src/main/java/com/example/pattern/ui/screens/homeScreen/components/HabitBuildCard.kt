@@ -2,19 +2,20 @@ package com.example.pattern.ui.screens.homeScreen.components
 
 import android.os.SystemClock
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import com.example.pattern.R
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import com.example.pattern.ui.model.HabitCardModel
+import com.example.pattern.ui.theme.EmphasizedWeight
+import com.example.pattern.ui.utils.durationText
 import kotlinx.coroutines.delay
 
 /**
  * Staff Engineer Optimized HabitBuildCard.
- * 
+ *
  * Top 1% Refinements:
  * 1. Clock-Jump Protection: Uses SystemClock.elapsedRealtime() for the UI ticker.
  *    This ensures the countdown remains accurate even if the system clock shifts.
@@ -22,6 +23,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun HabitBuildCard(
     habit: HabitCardModel,
+    shape: Shape,
     isToday: Boolean,
     onStartTimer: (HabitCardModel) -> Unit,
     onPauseTimer: (HabitCardModel) -> Unit,
@@ -45,7 +47,8 @@ fun HabitBuildCard(
     val currentElapsedMs = produceState(initialValue = baseTimeState.first, keys = arrayOf(baseTimeState, habit.isTimerRunning)) {
         if (habit.isTimerRunning) {
             while (true) {
-                delay(1000)
+                // Wakes up when the next second begins, so that the timer never skips one.
+                delay(1000 - value % 1000)
                 val nowElapsed = SystemClock.elapsedRealtime()
                 val sessionIncrement = (nowElapsed - baseTimeState.second).coerceAtLeast(0L)
                 value = baseTimeState.first + sessionIncrement
@@ -65,64 +68,39 @@ fun HabitBuildCard(
         else 1f - (remainingMillis.toFloat() / totalMillis.toFloat()).coerceIn(0f, 1f)
     }
 
-    val formattedElapsed = remember(currentElapsedMs.value, totalMillis) {
-        // Cap displayed elapsed time at the goal to prevent UI confusion
-        val displayElapsed = if (habit.isCompleted) totalMillis else currentElapsedMs.value.coerceAtMost(totalMillis)
-        formatDurationFast(displayElapsed)
-    }
-
-    val formattedTotal = remember(totalMillis) {
-        formatDurationFast(totalMillis)
-    }
-
-    val showSuccess = remember { mutableStateOf(false) }
-
     val isTimerFinished = remember(habit.isCompleted, habit.activeSessionStartMs, remainingMillis) {
         !habit.isCompleted && remainingMillis <= 0 && habit.activeSessionStartMs != null
     }
 
     LaunchedEffect(isTimerFinished) {
         if (isTimerFinished) {
-            showSuccess.value = true
             onTimerFinished(habit)
-            delay(1200)
-            showSuccess.value = false
         }
     }
 
+    val goal = durationText(habit.durationInMinutes ?: 0)
+    val isInProgress = !habit.isCompleted && (habit.isTimerRunning || currentElapsedMs.value > 0)
+
     BaseHabitCard(
         habit = habit,
+        shape = shape,
         onCardClick = onCardClick,
         enabled = !habit.isReadOnly,
-        subtitle = {
-            if (totalMillis > 0) {
-                val text = if (habit.isCompleted) {
-                    stringResource(R.string.habit_goal_reached)
-                } else {
-                    "$formattedElapsed / $formattedTotal"
-                }
-                
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontFeatureSettings = "tnum",
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = Color.Gray,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        subtitle = when {
+            totalMillis == 0L -> null
+            isInProgress -> timerText(
+                // Never exceeds the goal, even if the timer is finished a moment late.
+                elapsedMillis = currentElapsedMs.value.coerceAtMost(totalMillis),
+                goal = goal
+            )
+            else -> AnnotatedString(goal)
         },
-        action = { accentColor ->
+        action = {
             if (!habit.isReadOnly) {
                 TimerRing(
                     progress = progress,
                     isCompleted = habit.isCompleted,
                     isRunning = habit.isTimerRunning,
-                    isPaused = !habit.isTimerRunning && habit.accumulatedTimeMs > 0 && !habit.isCompleted,
-                    showSuccess = showSuccess.value,
-                    accentColor = accentColor,
                     enabled = isToday,
                     onClick = {
                         if (habit.isCompleted) {
@@ -140,6 +118,16 @@ fun HabitBuildCard(
             }
         }
     )
+}
+
+/** Emphasizes the elapsed time over the [goal], like the completed count in the date header. */
+@Composable
+private fun timerText(elapsedMillis: Long, goal: String): AnnotatedString {
+    val elapsedStyle = SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = EmphasizedWeight)
+    return buildAnnotatedString {
+        withStyle(elapsedStyle) { append(formatDurationFast(elapsedMillis)) }
+        append(" / $goal")
+    }
 }
 
 /**

@@ -63,7 +63,6 @@ class HomeViewModelTest {
 
     private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = HomeViewModel(
         habitRepository = habitRepository,
-        dailyLogRepository = dailyLogRepository,
         getHabitProjectionDataUseCase = GetHabitProjectionDataUseCase(
             habitRepository, dailyLogRepository, StreakCalculatorImpl()
         ),
@@ -138,6 +137,7 @@ class HomeViewModelTest {
             viewModel.onEvent(HomeUiEvent.OnResume)
 
             while (state.selectedDate != start.plusDays(1)) state = awaitItem() as HomeUiState.Success
+            assertEquals(start.plusDays(1), state.today)
             assertTrue(state.isSelectedDateToday)
         }
     }

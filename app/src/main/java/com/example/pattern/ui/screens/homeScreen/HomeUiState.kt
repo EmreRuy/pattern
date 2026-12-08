@@ -1,15 +1,11 @@
 package com.example.pattern.ui.screens.homeScreen
 
 import androidx.compose.runtime.Immutable
-import com.example.pattern.ui.model.HabitCardModel
-import com.example.pattern.utils.CalendarDayModel
 import com.example.pattern.utils.TimePeriod
-import com.example.pattern.utils.TimeUtils
+import com.example.pattern.domain.model.DayCompletion
 import com.example.pattern.domain.model.LevelInfo
 import com.example.pattern.domain.usecase.HabitProjectionData
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import java.time.LocalDate
 
@@ -18,17 +14,19 @@ sealed interface HomeUiState {
     
     @Immutable
     data class Success(
-        val selectedDate: LocalDate = LocalDate.now(),
-        val isSelectedDateToday: Boolean = true,
+        val selectedDate: LocalDate,
+        val today: LocalDate,
         val projectionData: HabitProjectionData? = null,
+        val completions: ImmutableMap<LocalDate, DayCompletion> = persistentMapOf(),
         val hasAnyHabits: Boolean = false,
         val levelInfo: LevelInfo,
         val timePeriod: TimePeriod = TimePeriod.MORNING,
         val isLoading: Boolean = false
-    ) : HomeUiState
+    ) : HomeUiState {
+        val isSelectedDateToday: Boolean get() = selectedDate == today
+    }
 
-    @Immutable
-    data class Error(val message: String) : HomeUiState
+    data object Error : HomeUiState
 }
 
 sealed interface HomeUiEvent {

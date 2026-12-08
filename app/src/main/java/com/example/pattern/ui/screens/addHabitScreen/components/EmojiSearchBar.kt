@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -22,7 +21,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.pattern.R
+import com.example.pattern.ui.theme.AppTheme
+import com.example.pattern.ui.theme.Spacing
 
 @Composable
 fun EmojiSearchBar(
@@ -32,16 +35,16 @@ fun EmojiSearchBar(
 ) {
     Surface(
         modifier = modifier
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = Spacing.cardGap)
             .fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = AppTheme.extendedColors.card,
         tonalElevation = 1.dp
     ) {
         Row(
             modifier = Modifier
                 .height(56.dp)
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = Spacing.content),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -49,7 +52,7 @@ fun EmojiSearchBar(
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Spacing.medium))
             BasicTextField(
                 value = query,
                 onValueChange = onQueryChange,
@@ -63,7 +66,7 @@ fun EmojiSearchBar(
                     Box {
                         if (query.isEmpty()) {
                             Text(
-                                text = "Search icons",
+                                text = stringResource(R.string.icon_search),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                     .copy(alpha = 0.65f)
@@ -74,10 +77,10 @@ fun EmojiSearchBar(
                 }
             )
             if (query.isNotEmpty()) {
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Spacing.small))
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Clear",
+                    contentDescription = stringResource(R.string.clear),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(22.dp)
@@ -87,8 +90,3 @@ fun EmojiSearchBar(
         }
     }
 }
-
-
-
-
-

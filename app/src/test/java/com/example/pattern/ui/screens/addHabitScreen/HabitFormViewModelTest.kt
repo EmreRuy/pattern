@@ -1,0 +1,175 @@
+package com.example.pattern.ui.screens.addHabitScreen
+
+import androidx.lifecycle.SavedStateHandle
+import com.example.pattern.R
+import com.example.pattern.domain.model.EmojiCategory
+import com.example.pattern.domain.model.HabitDraft
+import com.example.pattern.domain.model.HabitEmoji
+import com.example.pattern.domain.model.HabitType
+import com.example.pattern.domain.repository.EmojiRepository
+import com.example.pattern.domain.repository.HabitRepository
+import com.example.pattern.domain.usecase.CreateHabitUseCase
+import com.example.pattern.domain.usecase.UpdateHabitUseCase
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import java.io.IOException
+import java.time.DayOfWeek
+import java.time.LocalDate
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class HabitFormViewModelTest {
+
+    private val water = HabitEmoji("💧", EmojiCategory.entries[1], listOf("water"))
+    private val run = HabitEmoji("🏃", EmojiCategory.entries[2], listOf("run"))
+    private val draft = HabitDraft(
+        name = "Read",
+        type = HabitType.BUILD,
+        iconCode = "📚",
+        accentColorHex = "#264653",
+        scheduledDays = listOf(DayOfWeek.TUESDAY),
+        durationInMinutes = 90,
+        taskCount = 1,
+        reminderTime = "07:30",
+        motivation = "Grow"
+    )
+
+    private val habitRepository = mockk<HabitRepository>()
+    private val createHabit = mockk<CreateHabitUseCase>(relaxUnitFun = true)
+    private val updateHabit = mockk<UpdateHabitUseCase>(relaxUnitFun = true)
+    private val emojiRepository = mockk<EmojiRepository> {
+        every { getAllEmojis() } returns flowOf(listOf(water, run))
+        every { getCategories() } returns flowOf(EmojiCategory.entries)
+    }
+
+    @BeforeEach
+    fun setup() = Dispatchers.setMain(StandardTestDispatcher())
+
+    @AfterEach
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun viewModel(habitId: Int? = null) = HabitFormViewModel(
+        habitRepository,
+        emojiRepository,
+        createHabit,
+        updateHabit,
+        SavedStateHandle(if (habitId == null) emptyMap() else mapOf("habitId" to habitId))
+    )
+
+    private val HabitFormViewModel.state get() = uiState.value
+
+    @Test
+    fun `typed text is available immediately`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onNameChange("Run")
+        assertEquals("Run", viewModel.state.habitName)
+    }
+
+    @Test
+    fun `emojis are filtered by query and category`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onEmojiSearchQueryChange("WAT")
+        advanceUntilIdle()
+        assertEquals(listOf(water), viewModel.state.filteredEmojis)
+
+        viewModel.onEmojiSearchQueryChange("")
+        viewModel.onEmojiCategoryChange(run.category)
+        advanceUntilIdle()
+        assertEquals(listOf(run), viewModel.state.filteredEmojis)
+    }
+
+    @Test
+    fun `missing input is reported instead of saved`() = runTest {
+        val viewModel = viewModel()
+        viewModel.save()
+        assertEquals(R.string.add_error_name, viewModel.state.message)
+
+        viewModel.onNameChange("Run")
+        viewModel.onDaysChange(emptyList())
+        viewModel.save()
+        assertEquals(R.string.add_error_days, viewModel.state.message)
+
+        advanceUntilIdle()
+        coVerify(exactly = 0) { createHabit(any()) }
+    }
+
+    @Test
+    fun `saving repeatedly creates one habit`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onNameChange("Run")
+        viewModel.save()
+        viewModel.save()
+        advanceUntilIdle()
+        viewModel.save()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { createHabit(any()) }
+        assertTrue(viewModel.state.isFinished)
+    }
+
+    @Test
+    fun `saving can be retried after a failure`() = runTest {
+        coEvery { createHabit(any()) } throws IOException() andThen Unit
+        val viewModel = viewModel()
+        viewModel.onNameChange("Run")
+        viewModel.save()
+        advanceUntilIdle()
+        assertEquals(R.string.error_generic, viewModel.state.message)
+        assertFalse(viewModel.state.isFinished)
+
+        viewModel.save()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.isFinished)
+    }
+
+    @Test
+    fun `editing starts with the habit and changes only the input`() = runTest {
+        coEvery { habitRepository.getHabitOnce(7) } returns draft.toHabit(7, 0, LocalDate.of(2026, 1, 5))
+        val viewModel = viewModel(habitId = 7)
+        assertTrue(viewModel.state.isLoading)
+        advanceUntilIdle()
+        assertFalse(viewModel.state.isLoading)
+
+        viewModel.onNameChange("Read more")
+        viewModel.save()
+        advanceUntilIdle()
+
+        coVerify { updateHabit(7, draft.copy(name = "Read more")) }
+        assertTrue(viewModel.state.isFinished)
+    }
+
+    @Test
+    fun `editing a deleted habit closes the page`() = runTest {
+        coEvery { habitRepository.getHabitOnce(7) } returns null
+        val viewModel = viewModel(habitId = 7)
+        advanceUntilIdle()
+        assertTrue(viewModel.state.isFinished)
+    }
+
+    @Test
+    fun `a reminder is turned on once notifications are allowed`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onReminderEnabledChange(enabled = true, canNotify = false)
+        assertFalse(viewModel.state.reminderEnabled)
+        assertTrue(viewModel.state.showPermissionDialog)
+
+        viewModel.onResume(canNotify = true)
+        assertTrue(viewModel.state.reminderEnabled)
+        assertFalse(viewModel.state.showPermissionDialog)
+    }
+}

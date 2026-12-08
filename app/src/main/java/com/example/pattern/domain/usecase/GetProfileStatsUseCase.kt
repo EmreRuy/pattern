@@ -1,18 +1,18 @@
 package com.example.pattern.domain.usecase
 
+import com.example.pattern.di.DefaultDispatcher
 import com.example.pattern.domain.model.*
 import com.example.pattern.domain.repository.DailyLogRepository
 import com.example.pattern.domain.repository.HabitRepository
-import com.example.pattern.utils.ExperienceUtils
+import com.example.pattern.domain.experience.ExperienceUtils
 import com.example.pattern.domain.streak.StreakCalculator
 import com.example.pattern.domain.time.AppClock
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
@@ -20,13 +20,14 @@ import javax.inject.Inject
  * 1. Zero-Allocation Dates: Uses Set<LocalDate> directly from the repository.
  * 2. Reference Performance: Uses pre-calculated habit.createdAtLocalDate.
  * 3. Single-pass XP distribution and ranking generation.
- * 4. Offloads all computations to Dispatchers.Default.
+ * 4. Offloads all computations to the default dispatcher.
  */
 class GetProfileStatsUseCase @Inject constructor(
     private val habitRepository: HabitRepository,
     private val dailyLogRepository: DailyLogRepository,
     private val streakCalculator: StreakCalculator,
-    private val clock: AppClock
+    private val clock: AppClock,
+    @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher
 ) {
     operator fun invoke(): Flow<ProfileStats> {
         return combine(
@@ -55,7 +56,7 @@ class GetProfileStatsUseCase @Inject constructor(
                 val habitDone = completionDates.size
                 totalDone += habitDone
 
-                val habitXpPerCompletion = getXPForHabit(habit)
+                val habitXpPerCompletion = ExperienceUtils.calculateMaxXP(habit)
                 val totalHabitXp = habitDone * habitXpPerCompletion
                 totalXP += totalHabitXp
 
@@ -134,15 +135,7 @@ class GetProfileStatsUseCase @Inject constructor(
                 ),
                 activeDaysAnalysis = activeDaysAnalysis
             )
-        }.flowOn(Dispatchers.Default)
-    }
-
-    private fun getXPForHabit(habit: Habit): Int {
-        return when (habit.type) {
-            HabitType.TASK -> 15
-            HabitType.QUIT -> 20
-            HabitType.BUILD -> 10 + ((habit.durationInMinutes ?: 0) / 15) * 5
-        }
+        }.flowOn(defaultDispatcher)
     }
 
     private fun countScheduledDays(startDate: LocalDate, endDate: LocalDate, selectedDays: List<Boolean>): Int {
@@ -195,17 +188,20 @@ class GetProfileStatsUseCase @Inject constructor(
             .filter { scheduledCounts[it] > 0 }
             .minByOrNull { i -> completedCounts[i].toFloat() / scheduledCounts[i] }
 
-        val insight = worstDayIndex?.let { idx ->
+        val worstDayGapPercent = worstDayIndex?.let { idx ->
             val rate = if (scheduledCounts[idx] > 0) completedCounts[idx].toFloat() / scheduledCounts[idx] else 1f
             if (rate < 0.9f) {
-                val dayName = today.with(java.time.DayOfWeek.of(idx + 1)).format(DateTimeFormatter.ofPattern("EEEE"))
                 val avgRate = dailyRates.map { it.rate }.average().toFloat()
                 val diff = (avgRate - rate) * 100
-                if (diff > 10) "You are ${diff.toInt()}% more likely to miss habits on ${dayName}s." else null
+                if (diff > 10) diff.toInt() else null
             } else null
         }
 
-        return ActiveDaysAnalysis(dailyRates.toImmutableList(), insight, worstDayIndex?.plus(1))
+        return ActiveDaysAnalysis(
+            dailyRates = dailyRates.toImmutableList(),
+            worstDay = worstDayIndex?.plus(1),
+            worstDayGapPercent = worstDayGapPercent
+        )
     }
 
     private fun countOccurrencesOfDayOfWeek(start: LocalDate, end: LocalDate, dayOfWeek: Int): Int {
@@ -234,8 +230,6 @@ class GetProfileStatsUseCase @Inject constructor(
         isMonthly: Boolean,
         today: LocalDate
     ): List<XPDataPoint> {
-        val formatter = DateTimeFormatter.ofPattern(if (isMonthly) "MMM" else "MMM dd")
-        
         // Calculate baseline XP earned before the window starts - optimized O(history)
         var runningTotal = 0f
         dailyXpGains.forEach { (date, xp) ->
@@ -261,7 +255,7 @@ class GetProfileStatsUseCase @Inject constructor(
             }
             
             runningTotal += periodGains
-            XPDataPoint(i + 1, date.format(formatter), runningTotal)
+            XPDataPoint(i + 1, date, runningTotal)
         }
     }
 }

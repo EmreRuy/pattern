@@ -1,11 +1,14 @@
 package com.example.pattern.domain.usecase
 
+import com.example.pattern.domain.model.DayCompletion
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.StreakInfo
 import com.example.pattern.domain.repository.DailyLogRepository
 import com.example.pattern.domain.repository.HabitRepository
 import com.example.pattern.domain.streak.StreakCalculator
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import java.time.LocalDate
@@ -14,7 +17,9 @@ import javax.inject.Inject
 data class HabitProjectionData(
     val allHabits: List<Habit>,
     val streaks: Map<Int, StreakInfo>,
-    val dailyStates: Map<LocalDate, Map<Int, HabitDailyState>>
+    val dailyStates: Map<LocalDate, Map<Int, HabitDailyState>>,
+    /** Progress of every loaded day, including days without scheduled habits. */
+    val completions: ImmutableMap<LocalDate, DayCompletion>
 )
 
 class GetHabitProjectionDataUseCase @Inject constructor(
@@ -47,8 +52,28 @@ class GetHabitProjectionDataUseCase @Inject constructor(
             HabitProjectionData(
                 allHabits = allHabits,
                 streaks = streaks,
-                dailyStates = dailyStatesMap
+                dailyStates = dailyStatesMap,
+                completions = completionsBetween(rangeStart, rangeEnd, allHabits, dailyStatesMap)
             )
         }
     }
+
+    private fun completionsBetween(
+        start: LocalDate,
+        end: LocalDate,
+        habits: List<Habit>,
+        dailyStates: Map<LocalDate, Map<Int, HabitDailyState>>
+    ): ImmutableMap<LocalDate, DayCompletion> =
+        generateSequence(start) { it.plusDays(1) }
+            .takeWhile { it <= end }
+            .associateWith { date ->
+                completionOf(habits.filter { it.isScheduledOn(date) }, dailyStates[date].orEmpty())
+            }
+            .toImmutableMap()
+
+    private fun completionOf(scheduled: List<Habit>, states: Map<Int, HabitDailyState>) =
+        DayCompletion(
+            completed = scheduled.count { states[it.id]?.isCompleted == true },
+            scheduled = scheduled.size
+        )
 }

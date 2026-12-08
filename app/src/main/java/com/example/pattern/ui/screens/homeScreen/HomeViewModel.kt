@@ -1,9 +1,9 @@
 package com.example.pattern.ui.screens.homeScreen
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.pattern.domain.repository.DailyLogRepository
 import com.example.pattern.domain.repository.HabitRepository
 import com.example.pattern.domain.usecase.GetHabitProjectionDataUseCase
 import com.example.pattern.domain.usecase.UpdateHabitProgressUseCase
@@ -11,7 +11,7 @@ import com.example.pattern.di.DefaultDispatcher
 import com.example.pattern.domain.time.AppClock
 import com.example.pattern.ui.model.HabitCardModel
 import com.example.pattern.ui.screens.homeScreen.mapper.HabitProjectionMapper
-import com.example.pattern.utils.ExperienceUtils
+import com.example.pattern.domain.experience.ExperienceUtils
 import com.example.pattern.utils.TimePeriod
 import com.example.pattern.utils.TimeUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,7 +33,6 @@ Optimization:
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     habitRepository: HabitRepository,
-    dailyLogRepository: DailyLogRepository,
     private val getHabitProjectionDataUseCase: GetHabitProjectionDataUseCase,
     private val updateHabitProgressUseCase: UpdateHabitProgressUseCase,
     private val projectionMapper: HabitProjectionMapper,
@@ -52,7 +51,7 @@ class HomeViewModel @Inject constructor(
 
     private val timePeriodFlow = flow {
         while (true) {
-            emit(TimeUtils.getCurrentTimePeriod())
+            emit(currentTimePeriod())
             delay(60_000) // Update every minute
         }
     }.distinctUntilChanged()
@@ -68,8 +67,9 @@ class HomeViewModel @Inject constructor(
         
         HomeUiState.Success(
             selectedDate = date,
-            isSelectedDateToday = date == today,
+            today = today,
             projectionData = projectionData,
+            completions = projectionData.completions,
             hasAnyHabits = hasHabits,
             levelInfo = level,
             timePeriod = timePeriod,
@@ -77,7 +77,8 @@ class HomeViewModel @Inject constructor(
         ) as HomeUiState
     }
     .catch { e ->
-        emit(HomeUiState.Error(e.message ?: "An unexpected error occurred"))
+        Log.e("HomeViewModel", "Failed to load habits", e)
+        emit(HomeUiState.Error)
     }
     .flowOn(defaultDispatcher)
     .stateIn(
@@ -85,8 +86,9 @@ class HomeViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = HomeUiState.Success(
             selectedDate = _selectedDate.value,
+            today = _todayFlow.value,
             levelInfo = ExperienceUtils.getLevelInfo(0),
-            timePeriod = TimeUtils.getCurrentTimePeriod(),
+            timePeriod = currentTimePeriod(),
             isLoading = true
         )
     )
@@ -94,7 +96,7 @@ class HomeViewModel @Inject constructor(
     fun project(date: LocalDate): List<HabitCardModel> {
         val state = uiState.value
         return if (state is HomeUiState.Success && state.projectionData != null) {
-            projectionMapper.map(state.projectionData, date)
+            projectionMapper.map(state.projectionData, date, state.today)
         } else {
             emptyList()
         }
@@ -120,6 +122,9 @@ class HomeViewModel @Inject constructor(
             is HomeUiEvent.OnTaskIncrement -> viewModelScope.launch { updateHabitProgressUseCase.incrementTask(event.habitId, event.date) }
         }
     }
+
+    private fun currentTimePeriod(): TimePeriod =
+        TimeUtils.getCurrentTimePeriod(clock.now().toLocalTime())
 
     private fun refreshDateIfStale() {
         val currentToday = clock.today()

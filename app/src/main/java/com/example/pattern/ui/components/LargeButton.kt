@@ -1,0 +1,23 @@
+package com.example.pattern.ui.components
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.example.pattern.ui.theme.Sizes
+
+/** The main action of a page or sheet. */
+@Composable
+fun LargeButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.largeButton)
+    ) {
+        Text(text = text, style = MaterialTheme.typography.titleSmall)
+    }
+}

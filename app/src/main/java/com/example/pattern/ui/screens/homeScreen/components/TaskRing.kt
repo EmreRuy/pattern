@@ -1,147 +1,54 @@
 package com.example.pattern.ui.screens.homeScreen.components
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.example.pattern.R
+import com.example.pattern.ui.theme.emphasized
 
+/** Checks off a habit, in several steps if its [taskCount] is greater than one. */
 @Composable
 fun TaskRing(
     checked: Boolean,
     onToggle: () -> Unit,
-    accentColor: Color,
     taskCount: Int = 1,
     completedCount: Int = 0,
     enabled: Boolean = true
 ) {
-    val ringSize = 32.dp
-    val iconSize = 18.dp
-    val strokeWidthDp = 4.0.dp
-
     val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val contentAlpha = if (enabled) 1f else 0.4f
+    val description = stringResource(R.string.home_completed)
+    val isMultiStep = taskCount > 1
 
-    // High-performance progress animation
-    val progress by animateFloatAsState(
-        targetValue = when {
-            checked -> 1f
-            taskCount > 1 -> (completedCount.toFloat() / taskCount.toFloat()).coerceIn(0f, 1f)
-            else -> 0f
-        },
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
-        label = "taskProgress"
-    )
-
-    // Interactive scale feedback
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.88f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "taskScale"
-    )
-    val standardColor = if (checked) accentColor else MaterialTheme.colorScheme.onSurface
-    val trackColor = accentColor.copy(alpha = 0.12f)
-    Box(
+    HabitRing(
+        progress = if (isMultiStep) completedCount.toFloat() / taskCount else 0f,
+        isCompleted = checked,
+        isInProgress = completedCount > 0,
+        enabled = enabled,
+        interactionSource = interactionSource,
         modifier = Modifier
-            .size(ringSize)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                alpha = contentAlpha
-            }
-            .clip(CircleShape)
-            .clickable(
+            .toggleable(
+                value = checked,
                 interactionSource = interactionSource,
                 indication = null,
-                enabled = enabled
-            ) { onToggle() },
-        contentAlignment = Alignment.Center
+                enabled = enabled,
+                role = Role.Checkbox,
+                onValueChange = { onToggle() }
+            )
+            .semantics { contentDescription = description }
     ) {
-        // Optimization: Use drawWithCache to avoid re-calculating Stroke and Paths
-        Spacer(
-            Modifier
-                .matchParentSize()
-                .drawWithCache {
-                    val stroke = Stroke(
-                        width = strokeWidthDp.toPx(),
-                        cap = StrokeCap.Round
-                    )
-                    onDrawBehind {
-                        // Draw Background Track
-                        drawArc(
-                            color = trackColor,
-                            startAngle = 0f,
-                            sweepAngle = 360f,
-                            useCenter = false,
-                            style = stroke
-                        )
-                        // Draw Active Progress
-                        drawArc(
-                            color = standardColor,
-                            startAngle = 270f,
-                            sweepAngle = progress * 360f,
-                            useCenter = false,
-                            style = stroke
-                        )
-                    }
-                }
-        )
-
-        // Seamless transition between number and checkmark
-        AnimatedContent(
-            targetState = checked,
-            transitionSpec = {
-                if (targetState) {
-                    (scaleIn(animationSpec = spring(Spring.DampingRatioMediumBouncy)) + fadeIn())
-                        .togetherWith(scaleOut() + fadeOut())
-                } else {
-                    fadeIn() togetherWith fadeOut()
-                }
-            },
-            label = "TaskContentTransition"
-        ) { isChecked ->
-            if (isChecked) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = standardColor,
-                    modifier = Modifier.size(iconSize)
-                )
-            } else if (taskCount > 1) {
-                Text(
-                    text = completedCount.toString(),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Black,
-                        fontSize = 11.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                )
-            }
+        if (isMultiStep) {
+            Text(
+                text = completedCount.toString(),
+                style = MaterialTheme.typography.labelMedium.emphasized()
+            )
         }
     }
 }
-

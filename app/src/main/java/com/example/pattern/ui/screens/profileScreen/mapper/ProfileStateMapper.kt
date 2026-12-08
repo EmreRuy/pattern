@@ -1,7 +1,9 @@
 package com.example.pattern.ui.screens.profileScreen.mapper
 
+import com.example.pattern.R
 import com.example.pattern.domain.model.*
 import com.example.pattern.ui.screens.profileScreen.ProfileUiState
+import com.example.pattern.ui.screens.profileScreen.StreakInsightUi
 import com.example.pattern.ui.screens.profileScreen.components.dashboard.SuccessDashboardUiState
 import kotlinx.collections.immutable.toImmutableList
 
@@ -32,55 +34,34 @@ object ProfileStateMapper {
             doneCount.toFloat() / (doneCount + missedCount)
         } else 0f
 
-        val statusText = when {
-            successRate >= 0.9f -> "ELITE"
-            successRate >= 0.75f -> "OPTIMAL"
-            successRate >= 0.5f -> "STABLE"
-            successRate >= 0.25f -> "GAINING"
-            else -> "STARTING"
+        val status = when {
+            successRate >= 0.9f -> R.string.insights_status_elite
+            successRate >= 0.75f -> R.string.insights_status_optimal
+            successRate >= 0.5f -> R.string.insights_status_stable
+            successRate >= 0.25f -> R.string.insights_status_gaining
+            else -> R.string.insights_status_starting
         }
 
         return SuccessDashboardUiState(
-            title = "Success Score",
             doneCount = doneCount,
             missedCount = missedCount,
             successRate = successRate,
-            statusText = statusText,
+            status = status,
             xpPoints = stats.totalXp,
             topDoneHabits = stats.topDoneHabits,
             topMissedHabits = stats.topMissedHabits
         )
     }
 
-    private fun calculateStreakInsight(bestStreaks: List<StreakStat>): InsightData? {
+    private fun calculateStreakInsight(bestStreaks: List<StreakStat>): StreakInsightUi? {
         val topStreak = bestStreaks.firstOrNull()?.streakCount ?: 0
-        if (topStreak == 0) return null
 
         return when {
-            topStreak >= 66 -> InsightData(
-                title = "AUTOMATICITY REACHED",
-                message = "You've surpassed the 66-day threshold for '${bestStreaks.first().name}'. This habit is now neurologically encoded.",
-                action = "You no longer need willpower for this. Redirect that focus to your next big challenge.",
-                emoji = "🧬"
-            )
-            topStreak >= 21 -> InsightData(
-                title = "HABIT FORMATION",
-                message = "Your 21-day consistency has built a strong neural pathway. Resistance is starting to fade.",
-                action = "Don't break the chain now. You're in the 'Valley of Latent Potential'. Keep pushing.",
-                emoji = "🏗️"
-            )
-            topStreak >= 7 -> InsightData(
-                title = "MOMENTUM GAINED",
-                message = "A full week of consistency! You've successfully transitioned from 'trying' to 'doing'.",
-                action = "Prepare for tomorrow's friction. The second week is often where motivation dips.",
-                emoji = "🔥"
-            )
-            else -> InsightData(
-                title = "SPARK IGNITED",
-                message = "Every legend starts with a few days. You are currently building the foundation of discipline.",
-                action = "Focus on just showing up. The quality of work matters less than the act of showing up.",
-                emoji = "🌱"
-            )
+            topStreak >= 66 -> StreakInsightUi.AUTOMATICITY
+            topStreak >= 21 -> StreakInsightUi.FORMATION
+            topStreak >= 7 -> StreakInsightUi.MOMENTUM
+            topStreak > 0 -> StreakInsightUi.SPARK
+            else -> null
         }
     }
 }

@@ -7,7 +7,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.*
@@ -17,17 +16,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.pattern.R
+import com.example.pattern.ui.components.LargeButton
+import com.example.pattern.ui.theme.AppTheme
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.supportingText
 
-/**
- * Lead Expert Design: Premium Permission Request UI
- * Follows the onboarding aesthetic with high-end typography and subtle gradients.
- */
+/** Explains that reminders need a permission, which can only be granted in the system settings. */
 @Composable
 fun NotificationPermissionDialog(
     isVisible: Boolean,
@@ -48,18 +46,18 @@ fun NotificationPermissionDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(32.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                .padding(Spacing.cardGap),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = AppTheme.extendedColors.card,
             tonalElevation = 8.dp,
             shadowElevation = 12.dp
         ) {
             Column(
                 modifier = Modifier
-                    .padding(24.dp)
+                    .padding(Spacing.extraLarge)
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.extraLarge)
             ) {
                 // Icon Header with Gradient Ring
                 Box(
@@ -87,63 +85,36 @@ fun NotificationPermissionDialog(
                 // Text Content
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.small)
                 ) {
                     Text(
-                        text = stringResource(R.string.permission_notification_title).uppercase(),
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp,
-                            fontSize = 16.sp
-                        ),
+                        text = stringResource(R.string.permission_notification_title),
+                        style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center
                     )
-                    
+
                     Text(
                         text = stringResource(R.string.permission_notification_description),
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            lineHeight = 24.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        ),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 8.dp)
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                 }
 
                 // Action Buttons
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.small)
                 ) {
-                    Button(
-                        onClick = onOpenSettings,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        )
-                    ) {
-                        Text(
-                            text = "SETTINGS",
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp
-                            )
-                        )
-                    }
-
+                    LargeButton(text = stringResource(R.string.settings_title), onClick = onOpenSettings)
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = stringResource(R.string.permission_notification_later),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                            )
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.supportingText
                         )
                     }
                 }
@@ -151,10 +122,11 @@ fun NotificationPermissionDialog(
         }
     }
 }
+
 @Preview(name = "Notification Permission Dialog - Light Theme", showBackground = true)
 @Composable
-fun NotificationPermissionDialogPreview() {
-    MaterialTheme {
+private fun NotificationPermissionDialogPreview() {
+    AppTheme {
         // A surface container using the current theme's background color
         Surface(
             color = MaterialTheme.colorScheme.background

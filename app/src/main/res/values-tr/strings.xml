@@ -1,16 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Genel -->
+    <!-- Language of this file, used to format text in the language it is written in -->
+    <string name="language_tag">tr</string>
+
+    <!-- General -->
     <string name="app_name">Pattern</string>
     <string name="back">Geri</string>
     <string name="cancel">İptal</string>
     <string name="confirm">Onayla</string>
-    <string name="delete">Sil</string>
-    <string name="edit">Düzenle</string>
+    <string name="save">Kaydet</string>
+    <string name="done">Tamam</string>
+    <string name="add">Ekle</string>
+    <string name="clear">Temizle</string>
+    <string name="search">Ara</string>
+    <string name="xp">XP</string>
+    <string name="xp_value">%1$d XP</string>
+    <string name="percent">%%%1$d</string>
+    <string name="error_generic">Bir sorun oluştu. Lütfen tekrar dene.</string>
 
-    <!-- Ayarlar Ekranı -->
-    <string name="settings_title">AYARLAR</string>
-    <string name="settings_section_preferences">Uygulama Tercihleri</string>
+    <!-- Durations -->
+    <string name="duration_hours">%1$d sa</string>
+    <string name="duration_minutes">%1$d dk</string>
+    <string name="duration_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="duration_unit_hours">sa</string>
+    <string name="duration_unit_minutes">dk</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_habits">Alışkanlıklar</string>
+    <string name="nav_insights">Analiz</string>
+
+    <!-- Home screen -->
+    <string name="home_empty_scheduled">Bu gün için planlanmış alışkanlık yok!</string>
+    <string name="home_empty_no_habits">İlk alışkanlığını ekleyerek başla!</string>
+    <string name="home_menu_desc">Menü</string>
+    <string name="home_settings_desc">Ayarlar</string>
+    <string name="home_completed">tamamlandı</string>
+    <string name="home_completed_desc">%2$d alışkanlıktan %1$d tanesi tamamlandı</string>
+    <string name="home_timer_start">Sayacı başlat</string>
+    <string name="home_timer_pause">Sayacı duraklat</string>
+    <string name="date_today">Bugün</string>
+    <string name="date_yesterday">Dün</string>
+    <string name="date_tomorrow">Yarın</string>
+    <string name="time_period_morning">Sabah</string>
+    <string name="time_period_afternoon">Öğleden sonra</string>
+    <string name="time_period_evening">Akşam</string>
+    <string name="time_period_night">Gece</string>
+
+    <!-- All habits screen -->
+    <string name="habit_list_title">Tüm alışkanlıklar</string>
+    <string name="habit_list_search">Alışkanlık ara…</string>
+    <string name="habit_list_total">Toplam</string>
+    <string name="habit_list_done_today">Bugün biten</string>
+    <string name="habit_list_xp_today">Bugünkü XP</string>
+    <string name="habit_list_session">%1$d dk seans</string>
+    <string name="habit_list_no_results">Eşleşen alışkanlık yok</string>
+    <string name="habit_list_empty_title">Henüz alışkanlık yok</string>
+    <string name="habit_list_empty_message">Bir alışkanlık oluşturduğunda burada görünecek.</string>
+
+    <!-- Habit detail screen -->
+    <plurals name="detail_day_streak">
+        <item quantity="one">günlük seri</item>
+        <item quantity="other">günlük seri</item>
+    </plurals>
+    <string name="detail_timeline_day">G%1$d</string>
+    <string name="detail_timeline_day_achieved">%1$d. gün, tamamlandı</string>
+    <string name="detail_timeline_day_next">%1$d. gün, sıradaki</string>
+    <string name="detail_timeline_day_upcoming">%1$d. gün, yaklaşan</string>
+    <string name="detail_section_activity">Aktivite nabzı</string>
+    <plurals name="detail_activity_summary">
+        <item quantity="one">Son bir yılda %1$d gün tamamlandı</item>
+        <item quantity="other">Son bir yılda %1$d gün tamamlandı</item>
+    </plurals>
+    <string name="detail_section_motivation">Motivasyon</string>
+    <string name="detail_section_management">Yönetim</string>
+    <string name="detail_mastery_progress">Ustalık ilerlemesi</string>
+    <string name="detail_level_only">Seviye %1$d</string>
+    <string name="detail_xp_to_next_level">%2$s seviyesine %1$d\u00A0XP</string>
+    <string name="detail_highest_level">En yüksek seviyedesin</string>
+    <string name="detail_label_goal">Hedef</string>
+    <string name="detail_label_frequency">Sıklık</string>
+    <string name="detail_label_reminder">Hatırlatıcı</string>
+    <string name="detail_no_reminder">Hatırlatıcı ayarlanmadı</string>
+    <string name="detail_label_created">Oluşturulma tarihi</string>
+    <string name="detail_delete_title">Alışkanlık silinsin mi?</string>
+    <string name="detail_delete_warning">Serin, ilerlemen ve geçmişin kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="detail_delete_confirm">Kalıcı olarak sil</string>
+    <string name="detail_delete_keep">Alışkanlığı koru</string>
+    <string name="detail_edit_desc">Alışkanlığı düzenle</string>
+    <string name="detail_delete_desc">Bu alışkanlığı sil</string>
+    <string name="detail_load_error">Alışkanlık yüklenemedi</string>
+
+    <!-- Streak motivations -->
+    <string name="streak_motivation_0">Dönüşümüne başla</string>
+    <string name="streak_motivation_1">Yolculuk başladı</string>
+    <string name="streak_motivation_2_3">Temeller güçleniyor</string>
+    <string name="streak_motivation_4_6">İvme kazanıyorsun</string>
+    <string name="streak_motivation_7_13">Bir haftalık adanmışlık</string>
+    <string name="streak_motivation_14_20">İstikrar senin gücün</string>
+    <string name="streak_motivation_21_29">Güçlü bir alışkanlık doğuyor</string>
+    <string name="streak_motivation_30_49">İşinin ustası oldun</string>
+    <string name="streak_motivation_50_99">Disiplinin gücü</string>
+    <string name="streak_motivation_100_plus">Mükemmelliğin mimarı</string>
+
+    <!-- Levels -->
+    <string name="level_novice">Acemi</string>
+    <string name="level_beginner">Yeni Başlayan</string>
+    <string name="level_apprentice">Çırak</string>
+    <string name="level_learner">Öğrenen</string>
+    <string name="level_practitioner">Uygulayıcı</string>
+    <string name="level_consistent">İstikrarlı</string>
+    <string name="level_skilled">Yetenekli</string>
+    <string name="level_advanced">İleri Düzey</string>
+    <string name="level_expert">Uzman</string>
+    <string name="level_elite">Elit</string>
+    <string name="level_master">Usta</string>
+    <string name="level_grandmaster">Büyük Usta</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_section_preferences">Tercihler</string>
     <string name="settings_item_theme">Tema</string>
     <string name="settings_theme_system">Sistem varsayılanı</string>
     <string name="settings_theme_light">Açık</string>
@@ -18,23 +126,206 @@
     <string name="settings_item_language">Dil</string>
     <string name="settings_section_notifications">Bildirimler</string>
     <string name="settings_item_quiet_hours">Sessiz saatler</string>
+    <string name="settings_item_quiet_hours_desc">Bu saatlerde hatırlatıcı gönderilmez</string>
     <string name="settings_item_starts_at">Başlangıç</string>
     <string name="settings_item_ends_at">Bitiş</string>
-
-    <!-- Yedekleme -->
-    <string name="settings_section_backup">Yedekle ve Geri Yükle</string>
-    <string name="settings_item_export">Verileri Dışa Aktar</string>
-    <string name="settings_item_export_desc">Alışkanlıklarını ve geçmişini JSON dosyası olarak kaydet</string>
-    <string name="settings_item_import">Verileri İçe Aktar</string>
-    <string name="settings_item_import_desc">Daha önce kaydedilmiş bir yedekten verileri geri yükle</string>
-    <string name="settings_backup_success">Yedek başarıyla dışa aktarıldı</string>
-    <string name="settings_restore_success">Veriler başarıyla geri yüklendi</string>
-    <string name="settings_import_confirm_title">İçe Aktarmayı Onayla</string>
-    <string name="settings_import_confirm_msg">Bu işlem mevcut tüm verilerin üzerine YAZACAKTIR. Devam etmek istediğine emin misin?</string>
-    <string name="settings_import_action">Geri Yükle</string>
-
-    <!-- Hakkında -->
+    <string name="settings_select_time">Saat seç</string>
     <string name="settings_section_about">Hakkında</string>
-    <string name="settings_item_contact_support">Destekle iletişime geç</string>
+    <string name="settings_item_share">Arkadaşlarınla paylaş</string>
     <string name="settings_rate_us">Bizi oyla</string>
+    <string name="settings_item_contact_support">Destekle iletişime geç</string>
+    <string name="settings_item_licenses">Açık kaynak lisansları</string>
+    <string name="licenses_title">Lisanslar</string>
+
+    <!-- Backup and restore -->
+    <string name="settings_section_backup">Yedekle ve geri yükle</string>
+    <string name="settings_item_export">Verileri dışa aktar</string>
+    <string name="settings_item_export_desc">Alışkanlıklarını ve geçmişini JSON dosyası olarak kaydet</string>
+    <string name="settings_item_import">Verileri içe aktar</string>
+    <string name="settings_item_import_desc">Daha önce kaydedilmiş bir yedekten verileri geri yükle</string>
+    <string name="settings_export_success">Yedek başarıyla dışa aktarıldı</string>
+    <string name="settings_export_error">Yedek dışa aktarılamadı</string>
+    <string name="settings_import_success">Veriler başarıyla geri yüklendi</string>
+    <string name="settings_import_error">Yedek geri yüklenemedi</string>
+    <string name="settings_import_confirm_title">İçe aktarmayı onayla</string>
+    <string name="settings_import_confirm_msg">Bu işlem mevcut tüm verilerin üzerine YAZACAKTIR. Devam etmek istediğine emin misin?</string>
+    <string name="settings_import_action">Geri yükle</string>
+
+    <!-- Sharing and support -->
+    <string name="share_message">Bu harika uygulamaya göz at: %1$s</string>
+    <string name="share_chooser_title">Şununla paylaş</string>
+    <string name="support_email_subject">Destek Talebi: Pattern Uygulaması</string>
+    <string name="support_chooser_title">Destek e-postası gönder…</string>
+    <string name="support_no_email_app">E-posta uygulaması bulunamadı</string>
+
+    <!-- Insights screen -->
+    <string name="insights_success_score">Başarı puanı</string>
+    <string name="insights_status_elite">Elit</string>
+    <string name="insights_status_optimal">Çok iyi</string>
+    <string name="insights_status_stable">Dengeli</string>
+    <string name="insights_status_gaining">Gelişiyor</string>
+    <string name="insights_status_starting">Başlangıç</string>
+    <string name="insights_done">Tamamlanan</string>
+    <string name="insights_missed">Kaçırılan</string>
+    <string name="insights_total_xp">Toplam XP</string>
+    <string name="insights_top_done">En çok tamamlanan 3</string>
+    <string name="insights_top_done_empty">Devam et! Henüz tamamlanan alışkanlık yok.</string>
+    <string name="insights_top_missed">En çok kaçırılan 3</string>
+    <string name="insights_top_missed_empty">Mükemmel! Kaçırılan alışkanlık yok.</string>
+    <string name="insights_streak_title">Seri performansı</string>
+    <string name="insights_streak_best">Kişisel rekor</string>
+    <plurals name="insights_streak_days">
+        <item quantity="one">gün</item>
+        <item quantity="other">gün</item>
+    </plurals>
+    <string name="insights_streak_empty">İstikrar hayatın ritmini yaratır.\nİlk serine bugün başla.</string>
+    <string name="insights_automaticity_title">Artık otomatik</string>
+    <string name="insights_automaticity_message">“%1$s” için 66 gün eşiğini aştın. Bu alışkanlık artık beynine işlendi.</string>
+    <string name="insights_automaticity_action">Bunun için artık iradeye ihtiyacın yok. Odağını bir sonraki büyük hedefine yönelt.</string>
+    <string name="insights_formation_title">Alışkanlık oluşuyor</string>
+    <string name="insights_formation_message">21 günlük istikrarın güçlü bir sinir yolu oluşturdu. Direnç azalmaya başlıyor.</string>
+    <string name="insights_formation_action">Zinciri şimdi kırma. “Gizli Potansiyel Vadisi”ndesin. Devam et.</string>
+    <string name="insights_momentum_title">İvme kazanıldı</string>
+    <string name="insights_momentum_message">Tam bir hafta istikrar! “Denemekten” “yapmaya” başarıyla geçtin.</string>
+    <string name="insights_momentum_action">Yarının zorluğuna hazırlan. Motivasyon çoğunlukla ikinci haftada düşer.</string>
+    <string name="insights_spark_title">Kıvılcım çaktı</string>
+    <string name="insights_spark_message">Her efsane birkaç günle başlar. Şu anda disiplinin temelini atıyorsun.</string>
+    <string name="insights_spark_action">Sadece başlamaya odaklan. Ne kadar iyi yaptığından çok, yapıyor olman önemli.</string>
+    <string name="insights_active_days_title">Aktif günler</string>
+    <string name="insights_active_days_message">%2$s günleri alışkanlıklarını kaçırma olasılığın %%%1$d daha yüksek.</string>
+    <string name="insights_xp_distribution_title">XP dağılımı</string>
+    <string name="insights_category_growth">Gelişim</string>
+    <string name="insights_category_quitting">Bırakma</string>
+    <string name="insights_category_tasks">Günlük görevler</string>
+    <string name="insights_xp_distribution_message">XP’nin %%%1$d kadarı “%2$s” kategorisinden geliyor. Yolculuğun kalıcı bir gelişime doğru ilerliyor.</string>
+    <string name="insights_xp_chart_title">Kazanılan toplam XP</string>
+    <string name="insights_weekly">Haftalık</string>
+    <string name="insights_monthly">Aylık</string>
+    <string name="insights_yearly">Yıllık</string>
+    <string name="insights_no_data">Henüz veri yok</string>
+    <string name="insights_xp_peak">En yüksek: %1$d XP</string>
+
+    <!-- Add and edit habit -->
+    <string name="add_title_new">Yeni alışkanlık</string>
+    <string name="add_title_edit">Alışkanlığı düzenle</string>
+    <string name="add_title_category">Kategori</string>
+    <string name="add_title_color">Renk seç</string>
+    <string name="add_title_icon">Simge seç</string>
+    <string name="add_title_motivation">Motivasyon</string>
+    <string name="add_section_basics">Temel bilgiler</string>
+    <string name="add_section_structure">Yapı</string>
+    <string name="add_section_mindset">Zihniyet</string>
+    <string name="add_name_hint">Başlık</string>
+    <string name="add_label_icon">Simge</string>
+    <string name="add_label_color">Renk</string>
+    <string name="add_label_category">Kategori</string>
+    <string name="add_label_reminder">Hatırlatıcı</string>
+    <string name="add_label_motivation">Motivasyon</string>
+    <string name="add_motivation_hint">Bir neden veya söz ekle…</string>
+    <string name="add_error_name">Lütfen alışkanlığa bir ad ver</string>
+    <string name="add_error_days">Lütfen en az bir gün seç</string>
+    <string name="add_days_label">Günlerini seç</string>
+    <string name="add_daily_goal">Günlük hedef</string>
+    <string name="add_duration_label">Süre hedefi belirle</string>
+    <string name="add_duration_title">Süreyi ayarla</string>
+    <string name="add_times_label">Tekrar hedefi belirle</string>
+    <string name="add_times_title">Tekrar hedefi belirle</string>
+    <plurals name="add_times_value">
+        <item quantity="one">%1$d kez</item>
+        <item quantity="other">%1$d kez</item>
+    </plurals>
+
+    <!-- Icon picker -->
+    <string name="icon_search">Simge ara</string>
+    <string name="icon_not_found">“%1$s” için simge bulunamadı</string>
+    <string name="icon_custom">Özel simge</string>
+    <string name="icon_custom_hint">Klavyenden bir emoji yaz veya yapıştır.</string>
+    <string name="icon_category_all">Tümü</string>
+    <string name="icon_category_recommended">Önerilen</string>
+    <string name="icon_category_nutrition">Beslenme</string>
+    <string name="icon_category_fitness">Spor</string>
+    <string name="icon_category_mindset">Zihniyet</string>
+    <string name="icon_category_productivity">Verimlilik</string>
+    <string name="icon_category_finance">Finans</string>
+    <string name="icon_category_home">Ev</string>
+    <string name="icon_category_self_care">Kişisel bakım</string>
+    <string name="icon_category_hobby">Hobi</string>
+    <string name="icon_category_quit">Bırakma</string>
+    <string name="icon_category_social">Sosyal</string>
+
+    <!-- Habit types and goals -->
+    <string name="habit_type_grow">Geliştir</string>
+    <string name="habit_type_drop">Bırak</string>
+    <string name="habit_type_task">Görev</string>
+    <string name="habit_type_quit">Bırakma</string>
+    <string name="habit_goal_complete_task">Görevi tamamla</string>
+    <string name="habit_goal_drop_habit">Alışkanlığı bırak</string>
+    <plurals name="habit_goal_times_a_day">
+        <item quantity="one">Günde %1$d kez</item>
+        <item quantity="other">Günde %1$d kez</item>
+    </plurals>
+    <plurals name="habit_goal_times">
+        <item quantity="one">%1$d kez</item>
+        <item quantity="other">%1$d kez</item>
+    </plurals>
+    <string name="habit_label_daily_task">Günlük görev</string>
+
+    <!-- Schedule -->
+    <string name="schedule_everyday">Her gün</string>
+    <string name="schedule_weekends">Hafta sonu</string>
+    <string name="schedule_weekdays">Hafta içi</string>
+    <string name="schedule_none">Plan yok</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_1_headline">Daha iyi seni tasarla</string>
+    <string name="onboarding_1_support">İstikrarsızlık döngüsünü kır. Olmak istediğin kişiyi tanımlayan alışkanlıklar kur.</string>
+    <string name="onboarding_2_headline">Her adımda ustalık</string>
+    <string name="onboarding_2_support">Her eylem XP kazandırır. İvme kazandıkça alışkanlıklarının Acemi’den Büyük Usta’ya yükselişini izle.</string>
+    <string name="onboarding_3_headline">Gürültüsüz disiplin</string>
+    <string name="onboarding_3_support">Akıllı hatırlatıcılar ve sakin bir arayüz. Karmaşa yok, yalnızca yolda kalman için gereken odak.</string>
+    <string name="onboarding_btn_next">Seviye atla</string>
+    <string name="onboarding_btn_start">Dönüşüme başla</string>
+    <string name="onboarding_btn_skip">Atla</string>
+
+    <!-- Notification permission -->
+    <string name="permission_notification_title">Hatırlatıcıları aç</string>
+    <string name="permission_notification_description">İstikrarını korumana yardımcı olabilmemiz için sistem ayarlarından bildirimlere izin ver.</string>
+    <string name="permission_notification_later">Belki sonra</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_reminders">Alışkanlık Hatırlatıcıları</string>
+    <string name="notification_channel_reminders_desc">Alışkanlıkların için hatırlatıcılar</string>
+    <string name="notification_channel_general">Genel Bildirimler</string>
+    <string name="notification_channel_general_desc">Ara sıra ipuçları ve güncellemeler</string>
+    <string name="notification_reminder_title">Alışkanlık zamanı!</string>
+    <string name="notification_reminder_message">İstikrarını koru: %1$s</string>
+    <string name="notification_tip_consistency_title">Önemli olan istikrar. 5 dakika bile değerli!</string>
+    <string name="notification_tip_consistency_message">Bugün alışkanlıklarına bir göz at.</string>
+    <string name="notification_tip_progress_title">İlerlemeni takip et</string>
+    <string name="notification_tip_progress_message">Serinin büyüdüğünü görmek en iyi motivasyondur.</string>
+    <string name="notification_tip_small_wins_title">Küçük kazanımlar büyük değişimler getirir</string>
+    <string name="notification_tip_small_wins_message">Devam et, harika gidiyorsun!</string>
+    <string name="notification_tip_stacking_title">Alışkanlık İpucu</string>
+    <string name="notification_tip_stacking_message">Yeni bir alışkanlığı eskisine bağlayarak “alışkanlık zinciri” oluşturmayı dene.</string>
+
+    <!-- Premium screen -->
+    <string name="premium_title">Pattern Pro</string>
+    <string name="premium_subtitle">Tam kontrolle disiplininde ustalaş.</string>
+    <string name="premium_lifetime">Ömür boyu erişim</string>
+    <string name="premium_lifetime_desc">Bir kez öde, hep kullan</string>
+    <string name="premium_annual">Yıllık üyelik</string>
+    <string name="premium_price_per_month">%1$s / ay</string>
+    <string name="premium_best_value">En avantajlı</string>
+    <string name="premium_monthly">Aylık erişim</string>
+    <string name="premium_monthly_desc">Tam erişim, aylık ödeme</string>
+    <string name="premium_features">Özellikler</string>
+    <string name="premium_free">Ücretsiz</string>
+    <string name="premium_pro">Pro</string>
+    <string name="premium_feature_unlimited">Sınırsız alışkanlık</string>
+    <string name="premium_feature_analysis">Yapay zekâ ile alışkanlık analizi</string>
+    <string name="premium_feature_backup">Cihazda yedekleme</string>
+    <string name="premium_feature_themes">Özel temalar</string>
+    <string name="premium_unlock">Kilidi aç</string>
+    <string name="premium_unlock_forever">Her şeyin kilidini sonsuza dek aç</string>
+    <string name="premium_cancel_anytime">İstediğin zaman iptal et.</string>
 </resources>

@@ -18,6 +18,6 @@ interface StreakCalculator {
     fun calculate(
         habit: Habit,
         history: List<HabitDailyState>,
-        today: LocalDate = LocalDate.now()
+        today: LocalDate
     ): StreakInfo
 }

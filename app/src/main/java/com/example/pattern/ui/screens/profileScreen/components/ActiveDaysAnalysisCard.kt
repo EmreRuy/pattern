@@ -5,78 +5,58 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.pattern.R
 import com.example.pattern.domain.model.ActiveDaysAnalysis
 import com.example.pattern.domain.model.DayCompletionRate
+import com.example.pattern.ui.components.AppCard
+import com.example.pattern.ui.components.CardHeader
+import com.example.pattern.ui.components.CardNote
+import com.example.pattern.ui.components.CardNoteText
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.emphasized
+import com.example.pattern.ui.theme.supportingText
+import com.example.pattern.ui.utils.currentLocale
+import com.example.pattern.ui.utils.resourceLocale
+import java.time.DayOfWeek
+import java.time.format.TextStyle
 
-/**
- * Staff-engineered Active Days Analysis Card.
- * High-performance UI that visualizes behavioral patterns through a minimalist bar chart.
- */
+/** How reliably habits are completed on each day of the week, with a note on the weakest day. */
 @Composable
 fun ActiveDaysAnalysisCard(
-    modifier: Modifier = Modifier,
-    analysis: ActiveDaysAnalysis
+    analysis: ActiveDaysAnalysis,
+    modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(32.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        tonalElevation = 2.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(24.dp)
-        ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.BarChart,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
-                    modifier = Modifier.size(16.dp)
+    AppCard(modifier = modifier) {
+        CardHeader(
+            icon = rememberVectorPainter(Icons.Rounded.BarChart),
+            title = stringResource(R.string.insights_active_days_title)
+        )
+        Spacer(Modifier.height(Spacing.extraLarge))
+        ActiveDaysBarChart(dailyRates = analysis.dailyRates, worstDay = analysis.worstDay)
+
+        if (analysis.worstDay != null && analysis.worstDayGapPercent != null) {
+            val dayName = DayOfWeek.of(analysis.worstDay)
+                .getDisplayName(TextStyle.FULL, resourceLocale())
+            Spacer(Modifier.height(Spacing.extraLarge))
+            CardNote {
+                CardNoteText(
+                    stringResource(
+                        R.string.insights_active_days_message,
+                        analysis.worstDayGapPercent,
+                        dayName
+                    )
                 )
-                Text(
-                    text = "ACTIVE DAYS ANALYSIS",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.5.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            // Bar Chart
-            ActiveDaysBarChart(
-                dailyRates = analysis.dailyRates,
-                worstDay = analysis.worstDay
-            )
-
-            // Insight Section
-            analysis.insightMessage?.let { message ->
-                Spacer(modifier = Modifier.height(32.dp))
-                BehavioralInsightBlock(message = message)
             }
         }
     }
@@ -87,8 +67,8 @@ private fun ActiveDaysBarChart(
     dailyRates: List<DayCompletionRate>,
     worstDay: Int?
 ) {
-    val dayLabels = remember { listOf("M", "T", "W", "T", "F", "S", "S") }
-    
+    val locale = currentLocale()
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -96,12 +76,11 @@ private fun ActiveDaysBarChart(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom
     ) {
-        dailyRates.forEachIndexed { index, data ->
-            val dayLabel = dayLabels.getOrNull(index) ?: ""
+        dailyRates.forEach { data ->
             val isWorst = data.dayOfWeek == worstDay
-            
+
             BarItem(
-                label = dayLabel,
+                label = DayOfWeek.of(data.dayOfWeek).getDisplayName(TextStyle.NARROW, locale),
                 rate = data.rate,
                 isWorst = isWorst,
                 modifier = Modifier.weight(1f)
@@ -142,11 +121,11 @@ private fun BarItem(
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
             )
-            
+
             // Progress Bar
-            val barColor = if (isWorst && rate < 0.6f) 
-                MaterialTheme.colorScheme.error 
-            else 
+            val barColor = if (isWorst && rate < 0.6f)
+                MaterialTheme.colorScheme.error
+            else
                 MaterialTheme.colorScheme.primary
 
             val barBrush = remember(barColor) {
@@ -166,61 +145,18 @@ private fun BarItem(
                     .background(barBrush)
             )
         }
-        
-        Spacer(modifier = Modifier.height(12.dp))
-        
+
+        Spacer(modifier = Modifier.height(Spacing.medium))
+
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = if (isWorst) FontWeight.Black else FontWeight.Bold,
-                fontSize = 11.sp
-            ),
-            color = if (isWorst && rate < 0.6f) 
-                MaterialTheme.colorScheme.error 
+            style = MaterialTheme.typography.labelMedium.emphasized(isWorst),
+            color = if (isWorst && rate < 0.6f)
+                MaterialTheme.colorScheme.error
             else if (isWorst)
                 MaterialTheme.colorScheme.onSurface
-            else 
-                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+            else
+                MaterialTheme.colorScheme.supportingText
         )
-    }
-}
-
-@Composable
-private fun BehavioralInsightBlock(message: String) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Info,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodySmall.copy(
-                    lineHeight = 18.sp,
-                    fontWeight = FontWeight.Medium
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f)
-            )
-        }
     }
 }

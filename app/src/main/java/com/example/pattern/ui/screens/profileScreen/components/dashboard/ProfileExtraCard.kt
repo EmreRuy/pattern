@@ -1,104 +1,71 @@
 package com.example.pattern.ui.screens.profileScreen.components.dashboard
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.pattern.R
+import com.example.pattern.ui.components.AppCard
+import com.example.pattern.ui.components.PageIndicator
+import com.example.pattern.ui.theme.Spacing
 
+private const val PageCount = 3
+
+/** The overall success rate, followed by the habits completed and missed most. */
 @Composable
-fun ProfileExtraCard(
-    uiState: SuccessDashboardUiState,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLowest,
-) {
-    val pagerState = rememberPagerState(pageCount = { 3 })
+fun ProfileExtraCard(uiState: SuccessDashboardUiState, modifier: Modifier = Modifier) {
+    val pagerState = rememberPagerState(pageCount = { PageCount })
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(32.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    // The pages have their own side padding, so that they can be swiped up to the card's edges.
+    AppCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(vertical = Spacing.content),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(280.dp),
-                verticalAlignment = Alignment.Top
-            ) { page ->
-                when (page) {
-                    0 -> SuccessScoreOverview(
-                        title = uiState.title,
-                        percentage = uiState.successRate,
-                        statusText = uiState.statusText,
-                        doneCount = uiState.doneCount,
-                        missedCount = uiState.missedCount,
-                        xpPoints = uiState.xpPoints
-                    )
+        HorizontalPager(
+            state = pagerState,
+            contentPadding = PaddingValues(horizontal = Spacing.content),
+            pageSpacing = Spacing.content * 2,
+            // With all pages composed, the card is as high as the highest one and keeps its size.
+            beyondViewportPageCount = PageCount - 1,
+            verticalAlignment = Alignment.Top
+        ) { page ->
+            when (page) {
+                0 -> SuccessScoreOverview(
+                    percentage = uiState.successRate,
+                    statusText = stringResource(uiState.status),
+                    doneCount = uiState.doneCount,
+                    missedCount = uiState.missedCount,
+                    xpPoints = uiState.xpPoints
+                )
 
-                    1 -> TopHabitsList(
-                        title = "TOP 3 DONE",
-                        habits = uiState.topDoneHabits,
-                        emptyMessage = "Keep going! No habits done yet."
-                    )
+                1 -> TopHabitsList(
+                    title = stringResource(R.string.insights_top_done),
+                    icon = Icons.Rounded.EmojiEvents,
+                    color = MaterialTheme.colorScheme.primary,
+                    habits = uiState.topDoneHabits,
+                    emptyMessage = stringResource(R.string.insights_top_done_empty)
+                )
 
-                    2 -> TopHabitsList(
-                        title = "TOP 3 MISSED",
-                        habits = uiState.topMissedHabits,
-                        emptyMessage = "Perfect! No missed habits."
-                    )
-                }
-            }
-
-            // Pager Indicator
-            Row(
-                Modifier
-                    .padding(top = 4.dp)
-                    .height(4.dp)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                repeat(3) { iteration ->
-                    val isSelected = pagerState.currentPage == iteration
-                    val width by animateFloatAsState(
-                        targetValue = if (isSelected) 18f else 6f,
-                        animationSpec = tween(durationMillis = 300),
-                        label = "width"
-                    )
-                    Box(
-                        modifier = Modifier
-                            .padding(horizontal = 3.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (isSelected) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-                            )
-                            .size(width = width.dp, height = 4.dp)
-                    )
-                }
+                2 -> TopHabitsList(
+                    title = stringResource(R.string.insights_top_missed),
+                    icon = Icons.Rounded.Block,
+                    color = MaterialTheme.colorScheme.error,
+                    habits = uiState.topMissedHabits,
+                    emptyMessage = stringResource(R.string.insights_top_missed_empty)
+                )
             }
         }
+        Spacer(Modifier.height(Spacing.large))
+        PageIndicator(pageCount = pagerState.pageCount, currentPage = pagerState.currentPage)
     }
 }

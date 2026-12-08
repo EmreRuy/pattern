@@ -1,51 +1,54 @@
 package com.example.pattern
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.pattern.data.local.preferences.UserPreferences
+import com.example.pattern.domain.repository.UserPreferencesRepository
 import com.example.pattern.domain.model.ThemeConfig
 import com.example.pattern.ui.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@Immutable
+data class MainUiState(
+    val startDestination: Destination,
+    val themeConfig: ThemeConfig
+)
+
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val userPreferences: UserPreferences
+    private val userPreferences: UserPreferencesRepository
 ) : ViewModel() {
 
-    private val _startDestination = MutableStateFlow<Any?>(null)
-    val startDestination: StateFlow<Any?> = _startDestination.asStateFlow()
+    /** Decided once per launch: changing it later would rebuild the navigation and restart the page. */
+    private val startDestination = userPreferences.isFirstRun
+        .take(1)
+        .map { isFirstRun -> if (isFirstRun) Destination.Onboarding else Destination.Home }
 
-    val themeConfig: StateFlow<ThemeConfig> = userPreferences.themeConfig
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThemeConfig.FOLLOW_SYSTEM)
+    /** Null until the preferences are loaded, so that the app never starts in the wrong theme. */
+    val uiState: StateFlow<MainUiState?> =
+        combine(startDestination, userPreferences.themeConfig, ::MainUiState)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val _isUiReady = MutableStateFlow(false)
-    
-    val isSplashReady: StateFlow<Boolean> = combine(_startDestination, _isUiReady) { dest, uiReady ->
-        when (dest) {
-            is Destination.Onboarding -> true
-            is Destination.Home -> uiReady
-            else -> false
+    private var isHomeReady = false
+
+    /** Whether there is something to show once the splash screen disappears. */
+    val isContentReady: Boolean
+        get() = when (uiState.value?.startDestination) {
+            null -> false
+            Destination.Home -> isHomeReady
+            else -> true
         }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    init {
-        // Destination Logic
-        userPreferences.isFirstRun
-            .onEach { isFirstRun ->
-                _startDestination.value = if (isFirstRun) {
-                    Destination.Onboarding
-                } else {
-                    Destination.Home
-                }
-            }
-            .launchIn(viewModelScope)
-    }
-
-    fun onUiReady() {
-        _isUiReady.value = true
+    fun onHomeReady() {
+        isHomeReady = true
     }
 
     fun completeOnboarding() {

@@ -2,6 +2,7 @@ package com.example.pattern
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import com.example.pattern.ui.theme.HabitPalette
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Before
@@ -35,7 +36,7 @@ class HabitE2ETest {
         
         // Select Color (Step navigation)
         composeTestRule.onNodeWithText("Color").performClick()
-        composeTestRule.onNodeWithTag("color_#264653").performClick()
+        composeTestRule.onNodeWithTag("color_${HabitPalette.SAGE}").performClick()
 
         // 3. The 'Immediate Back' Test: Click Save and verify immediate presence on Home Screen
         // This ensures the ViewModel's state update is fast enough.

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.example.pattern.R
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 
@@ -21,10 +22,10 @@ class DailyEngagementWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         val tips = listOf(
-            "Consistency is key. Even 5 minutes counts!" to "Check in on your habits today.",
-            "Track your progress" to "Seeing your streak grow is the best motivation.",
-            "Small wins lead to big changes" to "Keep going, you're doing great!",
-            "Habit Tip" to "Try 'Habit Stacking' by linking a new habit to an old one."
+            R.string.notification_tip_consistency_title to R.string.notification_tip_consistency_message,
+            R.string.notification_tip_progress_title to R.string.notification_tip_progress_message,
+            R.string.notification_tip_small_wins_title to R.string.notification_tip_small_wins_message,
+            R.string.notification_tip_stacking_title to R.string.notification_tip_stacking_message
         )
 
         val randomTip = tips.random()

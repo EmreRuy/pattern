@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.rounded.SettingsSuggest
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,12 +16,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.pattern.R
 import com.example.pattern.ui.components.DebouncedIconButton
+import com.example.pattern.ui.theme.Spacing
+
+private val IconSize = 28.dp
+
+/** Aligns the icons with the content below, which starts at [Spacing.content]. */
+private val SidePadding = 6.dp
 
 @Composable
 fun HomeTopBar(
@@ -35,20 +39,20 @@ fun HomeTopBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 0.dp),
+            .padding(start = SidePadding, top = Spacing.extraSmall, end = SidePadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .weight(1f)
-                .padding(end = 8.dp),
+                .padding(end = Spacing.small),
             contentAlignment = Alignment.CenterStart
         ) {
             DebouncedIconButton(onClick = onMenuClick) {
                 Icon(
                     imageVector = Icons.Default.Menu,
-                    contentDescription = "Menu",
-                    modifier = Modifier.size(30.dp),
+                    contentDescription = stringResource(R.string.home_menu_desc),
+                    modifier = Modifier.size(IconSize),
                     tint = MaterialTheme.colorScheme.onBackground
                 )
             }
@@ -56,8 +60,7 @@ fun HomeTopBar(
 
         Text(
             text = stringResource(id = R.string.app_name),
-            fontSize = 22.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.clickable(
                 interactionSource = interactionSource,
                 indication = null
@@ -68,14 +71,14 @@ fun HomeTopBar(
         Box(
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 8.dp),
+                .padding(start = Spacing.small),
             contentAlignment = Alignment.CenterEnd
         ) {
             DebouncedIconButton(onClick = onSettingsClick) {
                 Icon(
-                    imageVector = Icons.Rounded.SettingsSuggest,
-                    contentDescription = "Settings",
-                    modifier = Modifier.size(32.dp),
+                    painter = painterResource(R.drawable.ic_settings_sliders),
+                    contentDescription = stringResource(R.string.home_settings_desc),
+                    modifier = Modifier.size(IconSize),
                     tint = MaterialTheme.colorScheme.onBackground
                 )
             }

@@ -1,32 +1,31 @@
 package com.example.pattern.ui.screens.addHabitScreen.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoGraph
-import androidx.compose.material.icons.filled.ChangeCircle
-import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.core.graphics.toColorInt
+import androidx.compose.ui.res.stringResource
+import com.example.pattern.R
+import com.example.pattern.domain.model.HabitType
+import com.example.pattern.ui.components.IconContainer
 import com.example.pattern.ui.components.PatternIcon
+import com.example.pattern.ui.theme.AppTheme
+import com.example.pattern.ui.theme.Sizes
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.color
+import com.example.pattern.ui.theme.habitColor
+import com.example.pattern.ui.theme.itemTitle
+import com.example.pattern.ui.theme.rememberAccentTones
+import com.example.pattern.ui.theme.supportingText
 
+/** The current choice is as round as the options it was picked from. */
+private val SelectionShape = CircleShape
+
+/** An item of a [CardGroup] that opens a choice and shows the current one as its [content]. */
 @Composable
 fun HabitSelectionCard(
     label: String,
@@ -34,43 +33,26 @@ fun HabitSelectionCard(
     onClick: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    
-    // Optimization: Use graphicsLayer for animations to avoid recomposition
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.98f else 1f,
-        label = "pressScale"
-    )
-
     Surface(
-        modifier = modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick
-            ),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest
+        onClick = onClick,
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraSmall,
+        color = AppTheme.extendedColors.card
     ) {
         Row(
             modifier = Modifier
-                .padding(horizontal = 24.dp, vertical = 14.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .fillMaxWidth()
+                .heightIn(min = Sizes.listItemMinHeight)
+                .padding(start = Spacing.content, end = Spacing.medium)
+                .padding(vertical = Spacing.medium),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.titleSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.5.sp,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.itemTitle,
+                color = MaterialTheme.colorScheme.onSurface
             )
             content()
         }
@@ -78,116 +60,76 @@ fun HabitSelectionCard(
 }
 
 @Composable
-fun ColorSelector(
-    selectedColor: String,
-    onOpen: () -> Unit
-) {
-    val color = remember(selectedColor) {
-        if (selectedColor.isBlank()) {
-            Color(0xFF6366F1)
-        } else {
-            try {
-                Color(selectedColor.toColorInt())
-            } catch (_: Exception) {
-                Color(0xFF6366F1)
-            }
-        }
-    }
+fun ColorSelector(selectedColor: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val color = remember(selectedColor) { habitColor(selectedColor) }
     HabitSelectionCard(
-        label = "Color",
+        label = stringResource(R.string.add_label_color),
+        modifier = modifier,
         onClick = onOpen
     ) {
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(color)
-        )
+        IconContainer(color = color, shape = SelectionShape)
     }
 }
 
 @Composable
-fun EmojiSelector(
-    selectedEmoji: String,
-    onOpen: () -> Unit
-) {
+fun EmojiSelector(selectedEmoji: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     HabitSelectionCard(
-        label = "Icon",
+        label = stringResource(R.string.add_label_icon),
+        modifier = modifier,
         onClick = onOpen
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-            contentAlignment = Alignment.Center
-        ) {
-            PatternIcon(
-                iconCode = selectedEmoji,
-                size = 20.sp
-            )
-        }
+        EmojiContainer(selectedEmoji)
     }
 }
 
 @Composable
-fun MotivationCard(
-    onOpen: () -> Unit
-) {
+fun MotivationCard(onOpen: () -> Unit) {
     HabitSelectionCard(
-        label = "Motivation",
+        label = stringResource(R.string.add_label_motivation),
         onClick = onOpen
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "🎯",
-                fontSize = 18.sp
-            )
-        }
+        EmojiContainer("🎯")
     }
 }
 
 @Composable
-fun HabitNameCard(
-    name: String,
-    onNameChange: (String) -> Unit
-) {
+private fun EmojiContainer(emoji: String) {
+    IconContainer(shape = SelectionShape) {
+        PatternIcon(iconCode = emoji, size = Sizes.icon)
+    }
+}
+
+@Composable
+fun HabitNameCard(name: String, onNameChange: (String) -> Unit) {
     Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraSmall,
+        color = AppTheme.extendedColors.card
     ) {
         BasicTextField(
             value = name,
             onValueChange = onNameChange,
             singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium
-            ),
+            modifier = Modifier.fillMaxWidth(),
+            textStyle = MaterialTheme.typography.itemTitle.copy(color = MaterialTheme.colorScheme.onSurface),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             decorationBox = { innerTextField ->
-                if (name.isEmpty()) {
-                    Text(
-                        text = "Title",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Medium,
-                            letterSpacing = 0.5.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                // Part of the text field, so that tapping anywhere on the card starts typing.
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = Sizes.listItemMinHeight)
+                        .padding(horizontal = Spacing.content, vertical = Spacing.medium),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    if (name.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.add_name_hint),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.supportingText
                         )
-                    )
+                    }
+                    innerTextField()
                 }
-                innerTextField()
             }
         )
     }
@@ -195,35 +137,21 @@ fun HabitNameCard(
 
 @Composable
 fun HabitTypeSelectorCard(
-    selectedType: String,
+    selectedType: HabitType,
     onOpen: () -> Unit
 ) {
-    // Optimization: Memoize the configuration to avoid re-calculation during recomposition
-    val config = remember(selectedType) {
-        when (selectedType) {
-            "Grow" -> Icons.Default.AutoGraph to Color(0xFF22C55E)
-            "Drop" -> Icons.Default.RemoveCircleOutline to Color(0xFFFB7185)
-            else -> Icons.Default.ChangeCircle to Color(0xFF6366F1)
-        }
-    }
-    val (categoryIcon, categoryIconColor) = config
+    val tones = rememberAccentTones(selectedType.color)
 
     HabitSelectionCard(
-        label = "Category",
+        label = stringResource(R.string.add_label_category),
         onClick = onOpen
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(categoryIconColor.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center
-        ) {
+        IconContainer(color = tones.container, shape = SelectionShape) {
             Icon(
-                imageVector = categoryIcon,
+                imageVector = selectedType.icon,
                 contentDescription = null,
-                tint = categoryIconColor,
-                modifier = Modifier.size(22.dp)
+                tint = tones.content,
+                modifier = Modifier.size(Sizes.icon)
             )
         }
     }

@@ -5,8 +5,11 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.example.pattern.MainActivity
+import com.example.pattern.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,10 +28,8 @@ class NotificationHelper @Inject constructor(
 
     companion object {
         const val HABIT_REMINDER_CHANNEL_ID = "habit_reminder_channel"
-        const val HABIT_REMINDER_CHANNEL_NAME = "Habit Reminders"
         
         const val GENERAL_CHANNEL_ID = "general_channel"
-        const val GENERAL_CHANNEL_NAME = "General Updates"
         
         const val GENERAL_NOTIFICATION_ID = 9999
     }
@@ -37,23 +38,27 @@ class NotificationHelper @Inject constructor(
         createNotificationChannels()
     }
 
+    /** Resolves text in the language chosen in the app, which the application context ignores before Android 13. */
+    private fun localizedString(@StringRes id: Int, vararg args: Any): String =
+        ContextCompat.getContextForLanguage(context).getString(id, *args)
+
     private fun createNotificationChannels() {
         val habitChannel = NotificationChannel(
             HABIT_REMINDER_CHANNEL_ID,
-            HABIT_REMINDER_CHANNEL_NAME,
+            localizedString(R.string.notification_channel_reminders),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Reminders for your habits"
+            description = localizedString(R.string.notification_channel_reminders_desc)
             enableLights(true)
             enableVibration(true)
         }
 
         val generalChannel = NotificationChannel(
             GENERAL_CHANNEL_ID,
-            GENERAL_CHANNEL_NAME,
+            localizedString(R.string.notification_channel_general),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Occasional tips and updates"
+            description = localizedString(R.string.notification_channel_general_desc)
         }
 
         notificationManager.createNotificationChannels(listOf(habitChannel, generalChannel))
@@ -77,8 +82,8 @@ class NotificationHelper @Inject constructor(
 
         val notification = NotificationCompat.Builder(context, HABIT_REMINDER_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("Time for your habit!")
-            .setContentText(motivation ?: "Stay consistent with: $habitName")
+            .setContentTitle(localizedString(R.string.notification_reminder_title))
+            .setContentText(motivation ?: localizedString(R.string.notification_reminder_message, habitName))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
@@ -91,7 +96,7 @@ class NotificationHelper @Inject constructor(
     /**
      * Shows a general purpose notification for tips or streaks.
      */
-    fun showGeneralNotification(title: String, message: String) {
+    fun showGeneralNotification(@StringRes title: Int, @StringRes message: Int) {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
@@ -105,8 +110,8 @@ class NotificationHelper @Inject constructor(
 
         val notification = NotificationCompat.Builder(context, GENERAL_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(title)
-            .setContentText(message)
+            .setContentTitle(localizedString(title))
+            .setContentText(localizedString(message))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)

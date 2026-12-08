@@ -16,16 +16,15 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.example.pattern.R
 import com.example.pattern.ui.model.HabitCardModel
 import com.example.pattern.ui.navigation.LocalNavActions
 import com.example.pattern.ui.screens.homeScreen.components.HabitCardsPager
@@ -33,8 +32,9 @@ import com.example.pattern.ui.screens.homeScreen.components.HomeCalendarSelector
 import com.example.pattern.ui.screens.homeScreen.components.HomeTopBar
 import com.example.pattern.ui.screens.homeScreen.components.CustomBottomBar
 import com.example.pattern.utils.CalendarMathProvider
-import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 
 @Composable
 fun HomeScreen(
@@ -47,22 +47,15 @@ fun HomeScreen(
     onHomeReady: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val lifecycleOwner = LocalLifecycleOwner.current
+    val isReady = (uiState as? HomeUiState.Success)?.isLoading != true
 
-    LaunchedEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.onEvent(HomeUiEvent.OnResume)
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onEvent(HomeUiEvent.OnResume)
+        onPauseOrDispose { }
     }
 
-    LaunchedEffect(uiState) {
-        val state = uiState
-        if (state is HomeUiState.Success && !state.isLoading) {
-            onHomeReady()
-        }
+    LaunchedEffect(isReady) {
+        if (isReady) onHomeReady()
     }
 
     when (val state = uiState) {
@@ -76,8 +69,7 @@ fun HomeScreen(
             onHabitClick = onHabitClick,
             onPremiumClick = onPremiumClick
         )
-        is HomeUiState.Error -> ErrorScreen(state.message)
-        else -> {} // Should not happen with exhaustive sealed interface
+        HomeUiState.Error -> ErrorScreen()
     }
 }
 
@@ -93,7 +85,6 @@ private fun HomeContent(
     onPremiumClick: () -> Unit
 ) {
     val actions = LocalNavActions.current
-    val scope = rememberCoroutineScope()
 
     // Safety: Capture latest event handler and state to avoid stale references in LaunchedEffects
     val currentOnEvent by rememberUpdatedState(onEvent)
@@ -129,16 +120,17 @@ private fun HomeContent(
         }
     }
 
-    // 2. Habit Pager -> ViewModel & Calendar Pager Sync
+    // 2. Habit Pager -> Calendar Pager Sync: slides to the week of the visible day
     LaunchedEffect(habitPagerState, calendarPagerState) {
+        snapshotFlow { habitPagerState.currentPage / 7 }
+            .drop(1) // Both pagers start at the same week.
+            .collectLatest { calendarPagerState.animateScrollToPage(it) }
+    }
+
+    // 3. Habit Pager -> ViewModel Sync
+    LaunchedEffect(habitPagerState) {
         snapshotFlow { habitPagerState.currentPage to habitPagerState.isScrollInProgress }
             .collect { (currentPage, isScrolling) ->
-                // Keep Calendar Pager (Week) in sync with Habit Pager (Day) during scroll
-                val targetWeekPage = currentPage / 7
-                if (calendarPagerState.currentPage != targetWeekPage) {
-                    calendarPagerState.scrollToPage(targetWeekPage)
-                }
-
                 if (!isScrolling) {
                     val dateAtPage = CalendarMathProvider.getDateFromDayIndex(currentPage)
                     if (dateAtPage != currentSelectedDate) {
@@ -164,13 +156,9 @@ private fun HomeContent(
                 HomeCalendarSelector(
                     pagerState = calendarPagerState,
                     selectedDate = visuallySelectedDate,
+                    today = state.today,
                     timePeriod = state.timePeriod,
-                    onTodayClick = {
-                        scope.launch {
-                            val targetPage = CalendarMathProvider.getDayPageIndex(LocalDate.now())
-                            habitPagerState.animateScrollToPage(targetPage)
-                        }
-                    }
+                    completions = state.completions
                 )
             }
         },
@@ -183,6 +171,7 @@ private fun HomeContent(
     ) { paddingValues ->
         HabitCardsPager(
             pagerState = habitPagerState,
+            today = state.today,
             onProject = onProject,
             projectionData = state.projectionData,
             hasAnyHabits = state.hasAnyHabits,
@@ -201,8 +190,13 @@ private fun HomeContent(
 }
 
 @Composable
-private fun ErrorScreen(message: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = message, color = MaterialTheme.colorScheme.error)
+private fun ErrorScreen() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text = stringResource(R.string.error_generic), color = MaterialTheme.colorScheme.error)
     }
 }

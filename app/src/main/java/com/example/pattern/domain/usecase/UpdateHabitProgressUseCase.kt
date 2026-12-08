@@ -4,7 +4,7 @@ import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.repository.DailyLogRepository
 import com.example.pattern.domain.repository.HabitRepository
 import com.example.pattern.domain.time.AppClock
-import com.example.pattern.utils.ExperienceUtils
+import com.example.pattern.domain.experience.ExperienceUtils
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate

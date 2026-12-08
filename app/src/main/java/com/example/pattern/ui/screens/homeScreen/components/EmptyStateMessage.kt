@@ -9,6 +9,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import com.example.pattern.ui.theme.Spacing
 
 @Composable
 fun EmptyStateMessage(
@@ -22,10 +24,11 @@ fun EmptyStateMessage(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            message,
-            style = MaterialTheme.typography.titleMedium.copy(
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            text = message,
+            modifier = Modifier.padding(horizontal = Spacing.extraLarge),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
         )
     }
 }

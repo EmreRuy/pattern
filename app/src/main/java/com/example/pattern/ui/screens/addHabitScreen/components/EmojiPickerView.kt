@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.FilterChip
@@ -21,11 +20,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.pattern.R
+import com.example.pattern.domain.model.EmojiCategory
 import com.example.pattern.domain.model.HabitEmoji
 import com.example.pattern.ui.components.PatternIcon
+import com.example.pattern.ui.theme.AppTheme
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.utils.labelRes
 
 @Composable
 fun EmojiPickerView(
@@ -33,17 +36,17 @@ fun EmojiPickerView(
     onEmojiSelected: (String) -> Unit,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    selectedCategory: String,
-    onCategorySelected: (String) -> Unit,
-    categories: List<String>,
+    selectedCategory: EmojiCategory,
+    onCategorySelected: (EmojiCategory) -> Unit,
+    categories: List<EmojiCategory>,
     emojis: List<HabitEmoji>,
     onCustomEmojiClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(top = Spacing.small),
+        verticalArrangement = Arrangement.spacedBy(Spacing.medium)
     ) {
         EmojiSearchBar(
             query = searchQuery,
@@ -52,8 +55,8 @@ fun EmojiPickerView(
 
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = Spacing.content),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.small),
             verticalAlignment = Alignment.CenterVertically
         ) {
             items(categories) { category ->
@@ -61,18 +64,16 @@ fun EmojiPickerView(
                 FilterChip(
                     selected = isSelected,
                     onClick = { onCategorySelected(category) },
-                    label = { 
+                    label = {
                         Text(
-                            text = category,
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                            )
-                        ) 
+                            text = stringResource(category.labelRes),
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     },
-                    shape = RoundedCornerShape(20.dp),
+                    shape = MaterialTheme.shapes.medium,
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
                         labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ),
@@ -86,9 +87,9 @@ fun EmojiPickerView(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = Spacing.content, vertical = Spacing.small),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             if (searchQuery.isBlank()) {
                 item(key = "custom_icon_tile") {
@@ -96,13 +97,13 @@ fun EmojiPickerView(
                         modifier = Modifier
                             .aspectRatio(1f)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                            .background(AppTheme.extendedColors.card)
                             .clickable { onCustomEmojiClick() },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Add,
-                            contentDescription = "Custom Icon",
+                            contentDescription = stringResource(R.string.icon_custom),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(28.dp)
                         )
@@ -118,16 +119,16 @@ fun EmojiPickerView(
                         .clip(CircleShape)
                         .background(
                             if (isSelected)
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                                MaterialTheme.colorScheme.primaryContainer
                             else
-                                MaterialTheme.colorScheme.surfaceContainerLowest
+                                AppTheme.extendedColors.card
                         )
                         .clickable { onEmojiSelected(emoji.value) },
                     contentAlignment = Alignment.Center
                 ) {
                     PatternIcon(
                         iconCode = emoji.value,
-                        size = 26.sp,
+                        size = 30.dp,
                         color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -138,11 +139,11 @@ fun EmojiPickerView(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 40.dp),
+                    .padding(vertical = Spacing.huge),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "No icons found for \"$searchQuery\"",
+                    text = stringResource(R.string.icon_not_found, searchQuery),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

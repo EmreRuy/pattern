@@ -2,10 +2,11 @@ package com.example.pattern.ui.screens.homeScreen.habitCardDetailScreen
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import com.example.pattern.domain.model.HabitType
+import com.example.pattern.domain.model.LevelInfo
+import java.time.DayOfWeek
 import java.time.LocalDate
-
-@Immutable
-data class CompletedDates(val dates: Set<String>)
+import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 data class HabitDetailsUi(
@@ -14,13 +15,15 @@ data class HabitDetailsUi(
     val icon: String?,
     val accentColor: Color,
     val currentStreak: Int,
+    val streakTimeline: ImmutableList<StreakDayUi>,
     val totalCompletions: Int,
-    val goal: String,
-    val frequency: String,
-    val createdOn: String,
-    val createdAtLocalDate: LocalDate,
-    val totalXP: Int,
+    val type: HabitType,
+    val durationInMinutes: Int,
+    val taskCount: Int,
+    val scheduledDays: ImmutableList<DayOfWeek>,
+    val createdOn: LocalDate,
+    val levelInfo: LevelInfo,
+    val activity: ActivityPulseUi,
     val reminderTime: String? = null,
-    val motivation: String? = null,
-    val completedDates: CompletedDates = CompletedDates(emptySet())
+    val motivation: String? = null
 )

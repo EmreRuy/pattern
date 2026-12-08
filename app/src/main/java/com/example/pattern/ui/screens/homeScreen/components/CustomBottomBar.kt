@@ -1,7 +1,6 @@
 package com.example.pattern.ui.screens.homeScreen.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,13 +16,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.pattern.ui.navigation.BottomNavigationItem
+import com.example.pattern.ui.theme.emphasized
 
 @Composable
 fun CustomBottomBar(
@@ -34,17 +33,17 @@ fun CustomBottomBar(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    // Senior Developer Optimization: 
+    // Senior Developer Optimization:
     // We "sticky" the selection state to the last valid bottom bar route.
     // This prevents the icon from flickering to gray during transitions to detail screens.
     val selectedRoute by remember(currentDestination) {
         derivedStateOf {
-            items.find { item -> 
-                currentDestination?.hasRoute(item.route::class) == true 
+            items.find { item ->
+                currentDestination?.hasRoute(item.route::class) == true
             }?.route
         }
     }
-    
+
     // Fallback to a persistent state to handle the "transitioning out" phase
     var lastValidRoute by remember { mutableStateOf<Any?>(null) }
     LaunchedEffect(selectedRoute) {
@@ -54,16 +53,16 @@ fun CustomBottomBar(
     }
 
     NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.background,
         tonalElevation = 0.dp, // Minimalistic look: no elevation shadow
         windowInsets = androidx.compose.material3.NavigationBarDefaults.windowInsets
     ) {
         items.forEach { item ->
             // Use the "sticky" route to keep the icon highlighted during detail transitions
-            val isSelected = (selectedRoute ?: lastValidRoute)?.let { 
-                it::class == item.route::class 
+            val isSelected = (selectedRoute ?: lastValidRoute)?.let {
+                it::class == item.route::class
             } ?: false
-            
+
             StandardNavigationBarItem(
                 item = item,
                 isSelected = isSelected,
@@ -79,11 +78,8 @@ private fun RowScope.StandardNavigationBarItem(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val iconColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-        animationSpec = tween(durationMillis = 300),
-        label = "IconColor"
-    )
+    val selectedColor = MaterialTheme.colorScheme.primary
+    val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     NavigationBarItem(
         selected = isSelected,
@@ -91,24 +87,20 @@ private fun RowScope.StandardNavigationBarItem(
         icon = {
             Icon(
                 imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
-                contentDescription = item.label,
-                tint = iconColor
+                contentDescription = null // The label names the item.
             )
         },
         label = {
             Text(
-                text = item.label,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    letterSpacing = 0.5.sp
-                )
+                text = stringResource(item.label),
+                style = MaterialTheme.typography.labelSmall.emphasized(isSelected)
             )
         },
         colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-            selectedTextColor = MaterialTheme.colorScheme.primary,
-            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            selectedIconColor = selectedColor,
+            unselectedIconColor = unselectedColor,
+            selectedTextColor = selectedColor,
+            unselectedTextColor = unselectedColor,
             indicatorColor = Color.Transparent // Minimalistic: no pill indicator
         )
     )

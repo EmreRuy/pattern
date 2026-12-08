@@ -22,9 +22,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.pattern.ui.theme.tabularNumbers
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,12 +84,7 @@ fun WheelPicker(
                 ) {
                     Text(
                         text = item,
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Light,
-                            fontFeatureSettings = "number",
-                            letterSpacing = (-1).sp
-                        ),
+                        style = MaterialTheme.typography.titleLarge.tabularNumbers(),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -98,4 +92,3 @@ fun WheelPicker(
         }
     }
 }
-

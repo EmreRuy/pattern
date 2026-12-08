@@ -2,6 +2,7 @@ package com.example.pattern.utils
 
 import android.content.Context
 import android.content.Intent
+import com.example.pattern.R
 
 object ShareUtils {
     fun shareApp(context: Context) {
@@ -10,12 +11,15 @@ object ShareUtils {
             action = Intent.ACTION_SEND
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Check out this awesome app: https://play.google.com/store/apps/details?id=$appPackageName"
+                context.getString(
+                    R.string.share_message,
+                    "https://play.google.com/store/apps/details?id=$appPackageName"
+                )
             )
             type = "text/plain"
         }
 
-        val shareIntent = Intent.createChooser(sendIntent, "Share via")
+        val shareIntent = Intent.createChooser(sendIntent, context.getString(R.string.share_chooser_title))
         context.startActivity(shareIntent)
     }
 }

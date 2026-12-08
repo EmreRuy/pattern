@@ -3,11 +3,8 @@ package com.example.pattern.ui.screens.profileScreen.components
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material3.*
@@ -16,202 +13,161 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.pattern.R
+import com.example.pattern.domain.model.HabitType
 import com.example.pattern.domain.model.XPDistribution
+import com.example.pattern.ui.components.AppCard
+import com.example.pattern.ui.components.CardHeader
+import com.example.pattern.ui.components.CardNote
+import com.example.pattern.ui.components.CardNoteText
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.color
+import com.example.pattern.ui.theme.supportingText
+import com.example.pattern.ui.theme.valueCaption
+import com.example.pattern.ui.utils.percentText
 
+/** Which types of habits the XP come from. */
 @Composable
 fun XPDistributionCard(
-    modifier: Modifier = Modifier,
     distribution: XPDistribution,
-    title: String = "XP DISTRIBUTION"
+    modifier: Modifier = Modifier
 ) {
-    val buildColor = Color(0xFF22C55E)
-    val quitColor = Color(0xFFFB7185)
-    val taskColor = Color(0xFF6366F1)
+    val buildColor = HabitType.BUILD.color
+    val quitColor = HabitType.QUIT.color
+    val taskColor = HabitType.TASK.color
+    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
 
     // Sequential animation states for high-fidelity entry
     val buildProgress = remember { Animatable(0f) }
     val quitProgress = remember { Animatable(0f) }
     val taskProgress = remember { Animatable(0f) }
 
-    // Tap interaction for premium micro-interaction
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 1.02f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
-        label = "scale"
-    )
-
     LaunchedEffect(distribution) {
         buildProgress.snapTo(0f)
         quitProgress.snapTo(0f)
         taskProgress.snapTo(0f)
-        
+
         buildProgress.animateTo(
-            distribution.buildPercentage, 
+            distribution.buildPercentage,
             tween(durationMillis = 700, easing = FastOutSlowInEasing)
         )
         quitProgress.animateTo(
-            distribution.quitPercentage, 
+            distribution.quitPercentage,
             tween(durationMillis = 500, easing = FastOutSlowInEasing)
         )
         taskProgress.animateTo(
-            distribution.taskPercentage, 
+            distribution.taskPercentage,
             tween(durationMillis = 500, easing = FastOutSlowInEasing)
         )
     }
 
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .scale(scale),
-        shape = RoundedCornerShape(32.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        tonalElevation = 2.dp,
-        shadowElevation = 0.dp,
-        onClick = { /* Action on tap */ },
-        interactionSource = interactionSource
-    ) {
-        Column(
-            modifier = Modifier.padding(24.dp)
+    AppCard(modifier = modifier) {
+        CardHeader(
+            icon = rememberVectorPainter(Icons.Rounded.PieChart),
+            title = stringResource(R.string.insights_xp_distribution_title)
+        )
+        Spacer(Modifier.height(Spacing.extraLarge))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.PieChart,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
-                    modifier = Modifier.size(16.dp)
-                )
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.5.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                )
-            }
-            
-            Spacer(modifier = Modifier.height(32.dp))
+            // Optimized Ring Chart using drawWithCache
+            Box(
+                modifier = Modifier
+                    .size(140.dp)
+                    .drawWithCache {
+                        val strokeWidth = 14.dp.toPx()
+                        val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+                        val topLeft = Offset(strokeWidth / 2, strokeWidth / 2)
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Optimized Ring Chart using drawWithCache
-                Box(
-                    modifier = Modifier
-                        .size(140.dp)
-                        .drawWithCache {
-                            val strokeWidth = 14.dp.toPx()
-                            val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
-                            val topLeft = Offset(strokeWidth / 2, strokeWidth / 2)
-
-                            onDrawBehind {
-                                drawCircle(
-                                    color = Color.Black.copy(alpha = 0.03f),
-                                    radius = (size.minDimension - strokeWidth) / 2,
-                                    center = center,
-                                    style = Stroke(width = strokeWidth)
-                                )
-
-                                var currentStartAngle = -90f
-                                
-                                val buildSweep = 360f * buildProgress.value
-                                if (buildSweep > 0) {
-                                    drawArc(
-                                        color = buildColor,
-                                        startAngle = currentStartAngle,
-                                        sweepAngle = buildSweep,
-                                        useCenter = false,
-                                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
-                                        size = arcSize,
-                                        topLeft = topLeft
-                                    )
-                                }
-                                currentStartAngle += 360f * distribution.buildPercentage
-
-                                val quitSweep = 360f * quitProgress.value
-                                if (quitSweep > 0) {
-                                    drawArc(
-                                        color = quitColor,
-                                        startAngle = currentStartAngle,
-                                        sweepAngle = quitSweep,
-                                        useCenter = false,
-                                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
-                                        size = arcSize,
-                                        topLeft = topLeft
-                                    )
-                                }
-                                currentStartAngle += 360f * distribution.quitPercentage
-
-                                val taskSweep = 360f * taskProgress.value
-                                if (taskSweep > 0) {
-                                    drawArc(
-                                        color = taskColor,
-                                        startAngle = currentStartAngle,
-                                        sweepAngle = taskSweep,
-                                        useCenter = false,
-                                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
-                                        size = arcSize,
-                                        topLeft = topLeft
-                                    )
-                                }
-                            }
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        RollingNumberTicker(
-                            value = distribution.totalXP,
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Black
+                        onDrawBehind {
+                            drawCircle(
+                                color = trackColor,
+                                radius = (size.minDimension - strokeWidth) / 2,
+                                center = center,
+                                style = Stroke(width = strokeWidth)
                             )
-                        )
-                        Text(
-                            text = "XP",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 1.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                        )
-                    }
-                }
 
-                Spacer(modifier = Modifier.width(32.dp))
+                            var currentStartAngle = -90f
 
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    LegendItem(color = buildColor, label = "Growth", percentage = distribution.buildPercentage)
-                    LegendItem(color = quitColor, label = "Quitting", percentage = distribution.quitPercentage)
-                    LegendItem(color = taskColor, label = "Daily Tasks", percentage = distribution.taskPercentage)
+                            val buildSweep = 360f * buildProgress.value
+                            if (buildSweep > 0) {
+                                drawArc(
+                                    color = buildColor,
+                                    startAngle = currentStartAngle,
+                                    sweepAngle = buildSweep,
+                                    useCenter = false,
+                                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                                    size = arcSize,
+                                    topLeft = topLeft
+                                )
+                            }
+                            currentStartAngle += 360f * distribution.buildPercentage
+
+                            val quitSweep = 360f * quitProgress.value
+                            if (quitSweep > 0) {
+                                drawArc(
+                                    color = quitColor,
+                                    startAngle = currentStartAngle,
+                                    sweepAngle = quitSweep,
+                                    useCenter = false,
+                                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                                    size = arcSize,
+                                    topLeft = topLeft
+                                )
+                            }
+                            currentStartAngle += 360f * distribution.quitPercentage
+
+                            val taskSweep = 360f * taskProgress.value
+                            if (taskSweep > 0) {
+                                drawArc(
+                                    color = taskColor,
+                                    startAngle = currentStartAngle,
+                                    sweepAngle = taskSweep,
+                                    useCenter = false,
+                                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                                    size = arcSize,
+                                    topLeft = topLeft
+                                )
+                            }
+                        }
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    RollingNumberTicker(
+                        value = distribution.totalXP,
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                    Text(
+                        text = stringResource(R.string.xp),
+                        style = MaterialTheme.typography.valueCaption,
+                        color = MaterialTheme.colorScheme.supportingText
+                    )
                 }
             }
-            
-            Spacer(modifier = Modifier.height(32.dp))
-            
-            InsightBanner(distribution)
+
+            Spacer(modifier = Modifier.width(Spacing.extraLarge))
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Spacing.large),
+                modifier = Modifier.weight(1f)
+            ) {
+                LegendItem(color = buildColor, label = stringResource(R.string.insights_category_growth), percentage = distribution.buildPercentage)
+                LegendItem(color = quitColor, label = stringResource(R.string.insights_category_quitting), percentage = distribution.quitPercentage)
+                LegendItem(color = taskColor, label = stringResource(R.string.insights_category_tasks), percentage = distribution.taskPercentage)
+            }
         }
+        Spacer(Modifier.height(Spacing.extraLarge))
+        CardNote { CardNoteText(distributionText(distribution)) }
     }
 }
 
@@ -239,42 +195,17 @@ private fun RollingNumberTicker(value: Int, style: TextStyle) {
 }
 
 @Composable
-private fun InsightBanner(distribution: XPDistribution) {
-    val insight = remember(distribution) {
-        val topCategory = when {
-            distribution.buildPercentage >= distribution.quitPercentage &&
-                    distribution.buildPercentage >= distribution.taskPercentage -> "Growth"
-
-            distribution.quitPercentage >= distribution.buildPercentage &&
-                    distribution.quitPercentage >= distribution.taskPercentage -> "Quitting"
-
-            else -> "Daily Tasks"
-        }
-
-        val topPercent = (maxOf(
-            distribution.buildPercentage,
-            distribution.quitPercentage,
-            distribution.taskPercentage
-        ) * 100).toInt()
-        
-        "$topPercent% of your XP comes from $topCategory habits. Your journey is leaning towards systemic improvement."
-    }
-
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(
-            text = insight,
-            style = MaterialTheme.typography.bodySmall.copy(
-                lineHeight = 18.sp,
-                fontWeight = FontWeight.Medium
-            ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(16.dp)
-        )
-    }
+private fun distributionText(distribution: XPDistribution): String {
+    val (topCategory, topPercentage) = listOf(
+        R.string.insights_category_growth to distribution.buildPercentage,
+        R.string.insights_category_quitting to distribution.quitPercentage,
+        R.string.insights_category_tasks to distribution.taskPercentage
+    ).maxBy { (_, percentage) -> percentage }
+    return stringResource(
+        R.string.insights_xp_distribution_message,
+        (topPercentage * 100).toInt(),
+        stringResource(topCategory)
+    )
 }
 
 @Composable
@@ -286,21 +217,17 @@ private fun LegendItem(color: Color, label: String, percentage: Float) {
                 .clip(CircleShape)
                 .background(color)
         )
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(Spacing.medium))
         Column {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold
-                ),
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "${(percentage * 100).toInt()}%",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Medium
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                text = percentText(percentage),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.supportingText
             )
         }
     }

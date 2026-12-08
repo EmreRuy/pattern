@@ -1,64 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Language of this file, used to format text in the language it is written in -->
+    <string name="language_tag">en</string>
+
     <!-- General -->
     <string name="app_name">Pattern</string>
     <string name="back">Back</string>
     <string name="cancel">Cancel</string>
     <string name="confirm">Confirm</string>
-    <string name="delete">Delete</string>
-    <string name="edit">Edit</string>
+    <string name="save">Save</string>
+    <string name="done">Done</string>
+    <string name="add">Add</string>
     <string name="clear">Clear</string>
+    <string name="search">Search</string>
     <string name="xp">XP</string>
+    <string name="xp_value">%1$d XP</string>
+    <string name="percent">%1$d%%</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
 
-    <!-- Home Screen -->
-    <string name="home_title">My Schedule</string>
-    <string name="home_all_habits">ALL HABITS</string>
+    <!-- Durations -->
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_minutes">%1$d m</string>
+    <string name="duration_hours_minutes">%1$d h %2$d m</string>
+    <string name="duration_unit_hours">h</string>
+    <string name="duration_unit_minutes">m</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_habits">Habits</string>
+    <string name="nav_insights">Insights</string>
+
+    <!-- Home screen -->
     <string name="home_empty_scheduled">No habits scheduled for this day!</string>
     <string name="home_empty_no_habits">Start by adding your first habit!</string>
-    <string name="home_menu_desc">Open navigation menu</string>
-    <string name="home_settings_desc">Open settings</string>
-    <string name="home_premium_desc">View premium features</string>
+    <string name="home_menu_desc">Menu</string>
+    <string name="home_settings_desc">Settings</string>
+    <string name="home_completed">completed</string>
+    <string name="home_completed_desc">%1$d of %2$d completed</string>
+    <string name="home_timer_start">Start timer</string>
+    <string name="home_timer_pause">Pause timer</string>
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+    <string name="date_tomorrow">Tomorrow</string>
+    <string name="time_period_morning">Morning</string>
+    <string name="time_period_afternoon">Afternoon</string>
+    <string name="time_period_evening">Evening</string>
+    <string name="time_period_night">Night</string>
 
-    <!-- Habit Detail Screen -->
-    <string name="detail_day_streak">DAY STREAK</string>
-    <string name="detail_heatmap_title">Activity Heatmap</string>
-    <string name="detail_section_activity">ACTIVITY PULSE</string>
-    <string name="detail_section_motivation">MOTIVATION</string>
-    <string name="detail_section_management">MANAGEMENT</string>
-    <string name="detail_mastery_progress">MASTERY PROGRESS</string>
-    <string name="detail_level_label">Level %1$d: %2$s</string>
+    <!-- All habits screen -->
+    <string name="habit_list_title">All habits</string>
+    <string name="habit_list_search">Search habits…</string>
+    <string name="habit_list_total">Total</string>
+    <string name="habit_list_done_today">Done today</string>
+    <string name="habit_list_xp_today">XP today</string>
+    <string name="habit_list_session">%1$d min session</string>
+    <string name="habit_list_no_results">No matching habits</string>
+    <string name="habit_list_empty_title">No habits yet</string>
+    <string name="habit_list_empty_message">Your habits will appear here when you create one.</string>
+
+    <!-- Habit detail screen -->
+    <plurals name="detail_day_streak">
+        <item quantity="one">day streak</item>
+        <item quantity="other">day streak</item>
+    </plurals>
+    <string name="detail_timeline_day">D%1$d</string>
+    <string name="detail_timeline_day_achieved">Day %1$d, achieved</string>
+    <string name="detail_timeline_day_next">Day %1$d, up next</string>
+    <string name="detail_timeline_day_upcoming">Day %1$d, upcoming</string>
+    <string name="detail_section_activity">Activity pulse</string>
+    <plurals name="detail_activity_summary">
+        <item quantity="one">%1$d completed day in the past year</item>
+        <item quantity="other">%1$d completed days in the past year</item>
+    </plurals>
+    <string name="detail_section_motivation">Motivation</string>
+    <string name="detail_section_management">Management</string>
+    <string name="detail_mastery_progress">Mastery progress</string>
     <string name="detail_level_only">Level %1$d</string>
-    <string name="detail_xp_value">%1$d XP</string>
-    <string name="detail_total_xp">TOTAL XP</string>
-    <string name="detail_xp_for_level">%1$d XP FOR LEVEL %2$d</string>
+    <string name="detail_xp_to_next_level">%1$d\u00A0XP to %2$s</string>
+    <string name="detail_highest_level">Highest level reached</string>
     <string name="detail_label_goal">Goal</string>
     <string name="detail_label_frequency">Frequency</string>
     <string name="detail_label_reminder">Reminder</string>
     <string name="detail_no_reminder">No reminder set</string>
-    <string name="detail_label_total">Total Completions</string>
     <string name="detail_label_created">Created on</string>
-    <string name="detail_delete_title">DELETE HABIT?</string>
+    <string name="detail_delete_title">Delete habit?</string>
     <string name="detail_delete_warning">This will remove your streak, progress, and history permanently. This action cannot be undone.</string>
-    <string name="detail_delete_confirm">Delete Permanently</string>
-    <string name="detail_delete_keep">Keep Habit</string>
+    <string name="detail_delete_confirm">Delete permanently</string>
+    <string name="detail_delete_keep">Keep habit</string>
     <string name="detail_edit_desc">Edit habit details</string>
     <string name="detail_delete_desc">Delete this habit</string>
+    <string name="detail_load_error">Error loading habit</string>
 
-    <!-- Streak Motivations -->
-    <string name="streak_motivation_0">BEGIN YOUR TRANSFORMATION</string>
-    <string name="streak_motivation_1">THE JOURNEY HAS BEGUN</string>
-    <string name="streak_motivation_2_3">STRENGTHENING THE FOUNDATION</string>
-    <string name="streak_motivation_4_6">MOMENTUM IS BUILDING</string>
-    <string name="streak_motivation_7_13">ONE WEEK OF DEDICATION</string>
-    <string name="streak_motivation_14_20">CONSISTENCY IS YOUR STRENGTH</string>
-    <string name="streak_motivation_21_29">ELITE HABIT IN THE MAKING</string>
-    <string name="streak_motivation_30_49">MASTERY OF THE CRAFT</string>
-    <string name="streak_motivation_50_99">THE POWER OF DISCIPLINE</string>
-    <string name="streak_motivation_100_plus">ARCHITECT OF EXCELLENCE</string>
+    <!-- Streak motivations -->
+    <string name="streak_motivation_0">Begin your transformation</string>
+    <string name="streak_motivation_1">The journey has begun</string>
+    <string name="streak_motivation_2_3">Strengthening the foundation</string>
+    <string name="streak_motivation_4_6">Momentum is building</string>
+    <string name="streak_motivation_7_13">One week of dedication</string>
+    <string name="streak_motivation_14_20">Consistency is your strength</string>
+    <string name="streak_motivation_21_29">Elite habit in the making</string>
+    <string name="streak_motivation_30_49">Mastery of the craft</string>
+    <string name="streak_motivation_50_99">The power of discipline</string>
+    <string name="streak_motivation_100_plus">Architect of excellence</string>
 
-    <!-- Settings Screen -->
-    <string name="settings_title">SETTINGS</string>
-    <string name="settings_section_preferences">App Preferences</string>
+    <!-- Levels -->
+    <string name="level_novice">Novice</string>
+    <string name="level_beginner">Beginner</string>
+    <string name="level_apprentice">Apprentice</string>
+    <string name="level_learner">Learner</string>
+    <string name="level_practitioner">Practitioner</string>
+    <string name="level_consistent">Consistent</string>
+    <string name="level_skilled">Skilled</string>
+    <string name="level_advanced">Advanced</string>
+    <string name="level_expert">Expert</string>
+    <string name="level_elite">Elite</string>
+    <string name="level_master">Master</string>
+    <string name="level_grandmaster">Grandmaster</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_preferences">Preferences</string>
     <string name="settings_item_theme">Theme</string>
     <string name="settings_theme_system">System default</string>
     <string name="settings_theme_light">Light</string>
@@ -66,68 +126,206 @@
     <string name="settings_item_language">Language</string>
     <string name="settings_section_notifications">Notifications</string>
     <string name="settings_item_quiet_hours">Quiet hours</string>
+    <string name="settings_item_quiet_hours_desc">No habit reminders during this time</string>
     <string name="settings_item_starts_at">Starts at</string>
     <string name="settings_item_ends_at">Ends at</string>
-    <string name="settings_item_smart_reminders">Smart reminders</string>
+    <string name="settings_select_time">Select time</string>
     <string name="settings_section_about">About</string>
-    <string name="settings_item_contact_support">Contact support</string>
-    <string name="settings_select_time">Select Time</string>
+    <string name="settings_item_share">Share with your friends</string>
     <string name="settings_rate_us">Support our journey (Rate Us)</string>
+    <string name="settings_item_contact_support">Contact support</string>
+    <string name="settings_item_licenses">Open source licenses</string>
+    <string name="licenses_title">Licenses</string>
 
-    <!-- Backup & Restore -->
-    <string name="settings_section_backup">Backup &amp; Restore</string>
-    <string name="settings_item_export">Export Data</string>
+    <!-- Backup and restore -->
+    <string name="settings_section_backup">Backup &amp; restore</string>
+    <string name="settings_item_export">Export data</string>
     <string name="settings_item_export_desc">Save your habits and history to a JSON file</string>
-    <string name="settings_item_import">Import Data</string>
+    <string name="settings_item_import">Import data</string>
     <string name="settings_item_import_desc">Restore data from a previously saved backup</string>
-    <string name="settings_backup_success">Backup exported successfully</string>
-    <string name="settings_restore_success">Data restored successfully</string>
-    <string name="settings_backup_error">Operation failed: %s</string>
-    <string name="settings_import_confirm_title">Confirm Import</string>
+    <string name="settings_export_success">Backup exported successfully</string>
+    <string name="settings_export_error">The backup could not be exported</string>
+    <string name="settings_import_success">Data restored successfully</string>
+    <string name="settings_import_error">The backup could not be restored</string>
+    <string name="settings_import_confirm_title">Confirm import</string>
     <string name="settings_import_confirm_msg">This will PERMANENTLY REPLACE all current app data. Are you sure you want to continue?</string>
     <string name="settings_import_action">Restore</string>
 
-    <!-- Profile Screen -->
-    <string name="profile_progress_score">Progress Score</string>
-    <string name="profile_your_streak">Your Streak</string>
-    <string name="profile_total_habits">Total Habits</string>
-    <string name="profile_success_rate">Success Rate</string>
-    <string name="profile_success_score">Success Score</string>
+    <!-- Sharing and support -->
+    <string name="share_message">Check out this awesome app: %1$s</string>
+    <string name="share_chooser_title">Share via</string>
+    <string name="support_email_subject">Support Request: Pattern App</string>
+    <string name="support_chooser_title">Send support email…</string>
+    <string name="support_no_email_app">No email app found</string>
 
-    <!-- Add/Edit Habit -->
-    <string name="add_search_icons">Search icons…</string>
-    <string name="add_untitled_habit">Untitled habit</string>
-    <string name="add_reminder_label">Reminder</string>
-    <string name="add_reminder_daily">Daily at %s</string>
-    <string name="add_reminder_off">Off</string>
+    <!-- Insights screen -->
+    <string name="insights_success_score">Success score</string>
+    <string name="insights_status_elite">Elite</string>
+    <string name="insights_status_optimal">Optimal</string>
+    <string name="insights_status_stable">Stable</string>
+    <string name="insights_status_gaining">Gaining</string>
+    <string name="insights_status_starting">Starting</string>
+    <string name="insights_done">Done</string>
+    <string name="insights_missed">Missed</string>
+    <string name="insights_total_xp">Total XP</string>
+    <string name="insights_top_done">Top 3 done</string>
+    <string name="insights_top_done_empty">Keep going! No habits done yet.</string>
+    <string name="insights_top_missed">Top 3 missed</string>
+    <string name="insights_top_missed_empty">Perfect! No missed habits.</string>
+    <string name="insights_streak_title">Streak performance</string>
+    <string name="insights_streak_best">Personal best</string>
+    <plurals name="insights_streak_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <string name="insights_streak_empty">Consistency creates the rhythm of life.\nStart your first streak today.</string>
+    <string name="insights_automaticity_title">Automaticity reached</string>
+    <string name="insights_automaticity_message">You’ve surpassed the 66-day threshold for “%1$s”. This habit is now neurologically encoded.</string>
+    <string name="insights_automaticity_action">You no longer need willpower for this. Redirect that focus to your next big challenge.</string>
+    <string name="insights_formation_title">Habit formation</string>
+    <string name="insights_formation_message">Your 21-day consistency has built a strong neural pathway. Resistance is starting to fade.</string>
+    <string name="insights_formation_action">Don’t break the chain now. You’re in the “Valley of Latent Potential”. Keep pushing.</string>
+    <string name="insights_momentum_title">Momentum gained</string>
+    <string name="insights_momentum_message">A full week of consistency! You’ve successfully transitioned from “trying” to “doing”.</string>
+    <string name="insights_momentum_action">Prepare for tomorrow’s friction. The second week is often where motivation dips.</string>
+    <string name="insights_spark_title">Spark ignited</string>
+    <string name="insights_spark_message">Every legend starts with a few days. You are currently building the foundation of discipline.</string>
+    <string name="insights_spark_action">Focus on just showing up. The quality of work matters less than the act of showing up.</string>
+    <string name="insights_active_days_title">Active days</string>
+    <string name="insights_active_days_message">You are %1$d%% more likely to miss habits on %2$ss.</string>
+    <string name="insights_xp_distribution_title">XP distribution</string>
+    <string name="insights_category_growth">Growth</string>
+    <string name="insights_category_quitting">Quitting</string>
+    <string name="insights_category_tasks">Daily tasks</string>
+    <string name="insights_xp_distribution_message">%1$d%% of your XP comes from %2$s habits. Your journey is leaning towards systemic improvement.</string>
+    <string name="insights_xp_chart_title">Total XP gained</string>
+    <string name="insights_weekly">Weekly</string>
+    <string name="insights_monthly">Monthly</string>
+    <string name="insights_yearly">Yearly</string>
+    <string name="insights_no_data">No data available yet</string>
+    <string name="insights_xp_peak">Peak: %1$d XP</string>
 
-    <!-- Habit Types & Labels -->
+    <!-- Add and edit habit -->
+    <string name="add_title_new">New habit</string>
+    <string name="add_title_edit">Edit pattern</string>
+    <string name="add_title_category">Category</string>
+    <string name="add_title_color">Select color</string>
+    <string name="add_title_icon">Choose icon</string>
+    <string name="add_title_motivation">Motivation</string>
+    <string name="add_section_basics">The basics</string>
+    <string name="add_section_structure">Structure</string>
+    <string name="add_section_mindset">Mindset</string>
+    <string name="add_name_hint">Title</string>
+    <string name="add_label_icon">Icon</string>
+    <string name="add_label_color">Color</string>
+    <string name="add_label_category">Category</string>
+    <string name="add_label_reminder">Reminder</string>
+    <string name="add_label_motivation">Motivation</string>
+    <string name="add_motivation_hint">Add a reason or quote…</string>
+    <string name="add_error_name">Please enter a habit name</string>
+    <string name="add_error_days">Please select at least one day</string>
+    <string name="add_days_label">Set your pattern</string>
+    <string name="add_daily_goal">Daily goal</string>
+    <string name="add_duration_label">Set duration goal</string>
+    <string name="add_duration_title">Set duration</string>
+    <string name="add_times_label">Set times goal</string>
+    <string name="add_times_title">Set times goal</string>
+    <plurals name="add_times_value">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+
+    <!-- Icon picker -->
+    <string name="icon_search">Search icons</string>
+    <string name="icon_not_found">No icons found for “%1$s”</string>
+    <string name="icon_custom">Custom icon</string>
+    <string name="icon_custom_hint">Type or paste any emoji from your keyboard.</string>
+    <string name="icon_category_all">All</string>
+    <string name="icon_category_recommended">Recommended</string>
+    <string name="icon_category_nutrition">Nutrition</string>
+    <string name="icon_category_fitness">Fitness</string>
+    <string name="icon_category_mindset">Mindset</string>
+    <string name="icon_category_productivity">Productivity</string>
+    <string name="icon_category_finance">Finance</string>
+    <string name="icon_category_home">Home</string>
+    <string name="icon_category_self_care">Self care</string>
+    <string name="icon_category_hobby">Hobby</string>
+    <string name="icon_category_quit">Quit</string>
+    <string name="icon_category_social">Social</string>
+
+    <!-- Habit types and goals -->
+    <string name="habit_type_grow">Grow</string>
+    <string name="habit_type_drop">Drop</string>
     <string name="habit_type_task">Task</string>
     <string name="habit_type_quit">Quit</string>
     <string name="habit_goal_complete_task">Complete task</string>
     <string name="habit_goal_drop_habit">Drop habit</string>
-    <string name="habit_goal_reached">Goal Reached!</string>
+    <plurals name="habit_goal_times_a_day">
+        <item quantity="one">%1$d time a day</item>
+        <item quantity="other">%1$d times a day</item>
+    </plurals>
+    <plurals name="habit_goal_times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
     <string name="habit_label_daily_task">Daily task</string>
 
-    <!-- Schedule Labels -->
+    <!-- Schedule -->
     <string name="schedule_everyday">Everyday</string>
     <string name="schedule_weekends">Weekends</string>
     <string name="schedule_weekdays">Weekdays</string>
     <string name="schedule_none">No schedule</string>
+
     <!-- Onboarding -->
-    <string name="onboarding_1_headline">Design Your Better Self</string>
+    <string name="onboarding_1_headline">Design your better self</string>
     <string name="onboarding_1_support">Break the cycle of inconsistency. Build the patterns that define who you truly want to become.</string>
-    <string name="onboarding_2_headline">Mastery in Every Step</string>
+    <string name="onboarding_2_headline">Mastery in every step</string>
     <string name="onboarding_2_support">Every action earns XP. Watch your habits evolve from Novice to Grandmaster as you gain momentum.</string>
-    <string name="onboarding_3_headline">Discipline Without Noise</string>
+    <string name="onboarding_3_headline">Discipline without noise</string>
     <string name="onboarding_3_support">Smart reminders and a calm interface. No clutter, just the focus you need to stay on track.</string>
-    <string name="onboarding_btn_next">Level Up</string>
-    <string name="onboarding_btn_start">Begin Transformation</string>
+    <string name="onboarding_btn_next">Level up</string>
+    <string name="onboarding_btn_start">Begin transformation</string>
     <string name="onboarding_btn_skip">Skip</string>
 
-    <!-- Permissions -->
-    <string name="permission_notification_title">Enable Reminders</string>
+    <!-- Notification permission -->
+    <string name="permission_notification_title">Enable reminders</string>
     <string name="permission_notification_description">To help you stay consistent, please enable notification access in system settings.</string>
-    <string name="permission_notification_allow">Allow Reminders</string>
-    <string name="permission_notification_later">Maybe Later</string>
+    <string name="permission_notification_later">Maybe later</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_reminders">Habit Reminders</string>
+    <string name="notification_channel_reminders_desc">Reminders for your habits</string>
+    <string name="notification_channel_general">General Updates</string>
+    <string name="notification_channel_general_desc">Occasional tips and updates</string>
+    <string name="notification_reminder_title">Time for your habit!</string>
+    <string name="notification_reminder_message">Stay consistent with: %1$s</string>
+    <string name="notification_tip_consistency_title">Consistency is key. Even 5 minutes counts!</string>
+    <string name="notification_tip_consistency_message">Check in on your habits today.</string>
+    <string name="notification_tip_progress_title">Track your progress</string>
+    <string name="notification_tip_progress_message">Seeing your streak grow is the best motivation.</string>
+    <string name="notification_tip_small_wins_title">Small wins lead to big changes</string>
+    <string name="notification_tip_small_wins_message">Keep going, you’re doing great!</string>
+    <string name="notification_tip_stacking_title">Habit Tip</string>
+    <string name="notification_tip_stacking_message">Try “Habit Stacking” by linking a new habit to an old one.</string>
+
+    <!-- Premium screen -->
+    <string name="premium_title">Pattern Pro</string>
+    <string name="premium_subtitle">Master your discipline with total control.</string>
+    <string name="premium_lifetime">Lifetime access</string>
+    <string name="premium_lifetime_desc">Pay once, use forever</string>
+    <string name="premium_annual">Annual membership</string>
+    <string name="premium_price_per_month">%1$s / month</string>
+    <string name="premium_best_value">Best value</string>
+    <string name="premium_monthly">Monthly access</string>
+    <string name="premium_monthly_desc">Full access, billed monthly</string>
+    <string name="premium_features">Features</string>
+    <string name="premium_free">Free</string>
+    <string name="premium_pro">Pro</string>
+    <string name="premium_feature_unlimited">Unlimited patterns</string>
+    <string name="premium_feature_analysis">AI pattern analysis</string>
+    <string name="premium_feature_backup">Local-first backup</string>
+    <string name="premium_feature_themes">Custom themes</string>
+    <string name="premium_unlock">Unlock</string>
+    <string name="premium_unlock_forever">Unlock everything forever</string>
+    <string name="premium_cancel_anytime">Cancel anytime.</string>
 </resources>

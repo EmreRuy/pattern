@@ -5,10 +5,11 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.rounded.NightsStay
@@ -21,15 +22,17 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.pattern.R
+import com.example.pattern.domain.experience.ExperienceUtils
 import com.example.pattern.ui.components.HabitProgressCard
-import com.example.pattern.ui.screens.homeScreen.habitCardDetailScreen.HabitDetailsUi
+import com.example.pattern.ui.components.LargeButton
+import com.example.pattern.ui.components.PageIndicator
+import com.example.pattern.ui.theme.AppTheme
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.supportingText
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -47,7 +50,7 @@ fun OnboardingScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // Subtle ambient gradient for premium feel
         Box(
@@ -71,7 +74,7 @@ fun OnboardingScreen(
                     .weight(1f)
                     .fillMaxWidth(),
                 // Snap settings for "snappier" feeling
-                pageSpacing = 16.dp
+                pageSpacing = Spacing.large
             ) { position ->
                 OnboardingPagerItem(page = pages[position], isVisible = pagerState.currentPage == position)
             }
@@ -79,73 +82,31 @@ fun OnboardingScreen(
             // Bottom Navigation
             Column(
                 modifier = Modifier
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = 56.dp),
+                    .navigationBarsPadding()
+                    .padding(Spacing.extraLarge),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.extraLarge)
             ) {
-                // Modern elongated indicators
-                Row(
-                    Modifier.height(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    repeat(pages.size) { iteration ->
-                        val color = if (pagerState.currentPage == iteration) 
-                            MaterialTheme.colorScheme.primary 
-                        else 
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                        
-                        val width by animateDpAsState(
-                            targetValue = if (pagerState.currentPage == iteration) 40.dp else 12.dp,
-                            animationSpec = spring(stiffness = Spring.StiffnessLow),
-                            label = "indicatorWidth"
-                        )
+                PageIndicator(pageCount = pages.size, currentPage = pagerState.currentPage)
 
-                        Box(
-                            modifier = Modifier
-                                .width(width)
-                                .fillMaxHeight()
-                                .clip(CircleShape)
-                                .background(color)
-                        )
-                    }
-                }
-
-                Button(
+                val isLastPage = pagerState.currentPage == pages.lastIndex
+                LargeButton(
+                    text = stringResource(
+                        if (isLastPage) R.string.onboarding_btn_start else R.string.onboarding_btn_next
+                    ),
                     onClick = {
-                        if (pagerState.currentPage < pages.size - 1) {
-                            scope.launch { 
+                        if (isLastPage) {
+                            onFinish()
+                        } else {
+                            scope.launch {
                                 pagerState.animateScrollToPage(
                                     pagerState.currentPage + 1,
                                     animationSpec = tween(500, easing = FastOutSlowInEasing)
-                                ) 
+                                )
                             }
-                        } else {
-                            onFinish()
                         }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(64.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.onSurface,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 4.dp)
-                ) {
-                    Text(
-                        text = if (pagerState.currentPage < pages.size - 1) 
-                            stringResource(R.string.onboarding_btn_next).uppercase() 
-                        else 
-                            stringResource(R.string.onboarding_btn_start).uppercase(),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 2.sp,
-                            fontSize = 14.sp
-                        )
-                    )
-                }
+                    }
+                )
             }
         }
 
@@ -155,14 +116,12 @@ fun OnboardingScreen(
                 onClick = onFinish,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 48.dp, end = 16.dp)
+                    .statusBarsPadding()
+                    .padding(Spacing.small)
             ) {
                 Text(
                     text = stringResource(R.string.onboarding_btn_skip),
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    ),
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                 )
             }
@@ -175,7 +134,7 @@ fun OnboardingPagerItem(page: OnboardingPage, isVisible: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .padding(Spacing.huge),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -207,26 +166,18 @@ fun OnboardingPagerItem(page: OnboardingPage, isVisible: Boolean) {
         ) {
             Text(
                 text = stringResource(page.headline),
-                style = MaterialTheme.typography.displaySmall.copy(
-                    fontWeight = FontWeight.Black,
-                    textAlign = TextAlign.Center,
-                    letterSpacing = (-1.5).sp,
-                    lineHeight = 40.sp
-                ),
+                style = MaterialTheme.typography.displaySmall,
+                textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onBackground
             )
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
+
+            Spacer(modifier = Modifier.height(Spacing.large))
+
             Text(
                 text = stringResource(page.support),
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    textAlign = TextAlign.Center,
-                    lineHeight = 28.sp,
-                    letterSpacing = 0.2.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                modifier = Modifier.padding(horizontal = 12.dp)
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.supportingText
             )
         }
     }
@@ -249,8 +200,8 @@ fun IdentityVisual() {
         modifier = Modifier
             .size(180.dp)
             .scale(scale),
-        shape = RoundedCornerShape(56.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = AppTheme.extendedColors.card,
     ) {
         //Patterns Logo will be here maybe I Don't know yet
         Box(contentAlignment = Alignment.Center) {
@@ -258,7 +209,7 @@ fun IdentityVisual() {
                 imageVector = Icons.Default.LocalFireDepartment,
                 contentDescription = null,
                 modifier = Modifier.size(72.dp),
-                tint =  Color(0xFF246A4B)
+                tint = MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -266,31 +217,16 @@ fun IdentityVisual() {
 
 @Composable
 fun MasteryVisual() {
-    val mockHabit = remember {
-        HabitDetailsUi(
-            id = 0,
-            name = "Meditation",
-            icon = null,
-            accentColor = Color(0xFF246A4B),
-            currentStreak = 12,
-            totalCompletions = 45,
-            goal = "10 mins",
-            frequency = "Daily",
-            createdOn = "2023-01-01",
-            createdAtLocalDate = LocalDate.now(),
-            totalXP = 1250
-        )
-    }
+    val levelInfo = remember { ExperienceUtils.getLevelInfo(totalXP = 1250) }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp)
             .scale(0.9f)
     ) {
         HabitProgressCard(
-            habit = mockHabit,
-            accentColor = Color(0xFF246A4B)
+            levelInfo = levelInfo,
+            accentColor = MaterialTheme.colorScheme.primary
         )
     }
 }
@@ -299,28 +235,28 @@ fun MasteryVisual() {
 fun DisciplineVisual() {
     Surface(
         modifier = Modifier.size(240.dp, 100.dp),
-        shape = RoundedCornerShape(32.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = AppTheme.extendedColors.card,
         shadowElevation = 0.dp,
     ) {
         Row(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.padding(Spacing.content),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(20.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.large)
         ) {
             Surface(
                 modifier = Modifier.size(52.dp),
                 shape = CircleShape,
-                color = Color(0xFF246A4B)
+                color = MaterialTheme.colorScheme.primary
             ) {
                 Icon(
                     Icons.Rounded.NightsStay,
                     contentDescription = null,
-                    modifier = Modifier.padding(14.dp),
-                    tint = MaterialTheme.colorScheme.surfaceContainerLowest
+                    modifier = Modifier.padding(Spacing.medium),
+                    tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                 Box(
                     modifier = Modifier
                         .size(120.dp, 14.dp)

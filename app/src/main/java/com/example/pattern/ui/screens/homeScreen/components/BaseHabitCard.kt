@@ -1,156 +1,140 @@
 package com.example.pattern.ui.screens.homeScreen.components
 
-import androidx.compose.foundation.background
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.core.graphics.ColorUtils
-import androidx.core.graphics.toColorInt
-import com.example.pattern.ui.components.PatternIcon
+import com.example.pattern.ui.components.HabitIcon
 import com.example.pattern.ui.model.HabitCardModel
 import com.example.pattern.ui.theme.AppTheme
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.habitColor
+import com.example.pattern.ui.theme.itemTitle
+import com.example.pattern.ui.theme.supportingText
+import com.example.pattern.ui.theme.tabularNumbers
 
+internal const val DisabledAlpha = 0.4f
+private const val CompletedIconAlpha = 0.5f
+
+/** Shared frame of all habit cards. The [shape] and the spacing around it are up to the list. */
 @Composable
 fun BaseHabitCard(
     habit: HabitCardModel,
+    shape: Shape,
+    subtitle: AnnotatedString?,
     onCardClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    subtitle: @Composable () -> Unit,
-    action: @Composable (Color) -> Unit
+    action: @Composable () -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
-    val surface = MaterialTheme.colorScheme.surface
-    val fallbackColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    val onSurface = MaterialTheme.colorScheme.onSurface
+    val contentModifier = Modifier.alpha(if (enabled) 1f else DisabledAlpha)
 
-    val contentAlpha = if (enabled) 1f else 0.4f
-
-    val accentColor = remember(habit.accentColorHex, isDark, surface, fallbackColor) {
-        runCatching { Color(habit.accentColorHex.toColorInt()) }
-            .getOrDefault(fallbackColor)
-            .let {
-                if (isDark) Color(
-                    ColorUtils.blendARGB(
-                        it.toArgb(),
-                        surface.toArgb(),
-                        0.30f
-                    )
-                ) else it
-            }
-    }
-
-    Card(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp, horizontal = 12.dp)
-            .clip(RoundedCornerShape(28.dp))
+            .clip(shape)
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
                 enabled = enabled
             ) { onCardClick(habit.id) },
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = AppTheme.extendedColors.habitCardBackground
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        shape = shape,
+        color = AppTheme.extendedColors.card
     ) {
         Row(
             modifier = Modifier
-                .padding(start = 8.dp, end = 14.dp, top = 8.dp, bottom = 8.dp)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .padding(Spacing.medium),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.large),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Icon Section
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .graphicsLayer { alpha = contentAlpha }
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            color = accentColor.copy(alpha = if (isDark) 0.20f else 0.12f),
-                            shape = CircleShape
-                        )
-                ) {
-                    PatternIcon(
-                        iconCode = habit.iconEmoji.orEmpty(),
-                        size = 24.sp,
-                        color = accentColor
-                    )
-                }
+            HabitIconWithStreak(habit = habit, modifier = contentModifier)
+            HabitText(
+                name = habit.name,
+                subtitle = subtitle,
+                isCompleted = habit.isCompleted,
+                modifier = contentModifier.weight(1f)
+            )
+            action()
+        }
+    }
+}
 
-                if (habit.currentStreak > 0) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                    ) {
-                        StreakBadge(
-                            streak = habit.currentStreak,
-                            isStreakActive = habit.isCompleted || habit.isTaskChecked
-                        )
-                    }
-                }
-            }
-            
-            Spacer(Modifier.width(16.dp))
-            
-            // Text Section
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .graphicsLayer { alpha = contentAlpha }
-            ) {
-                Text(
-                    text = habit.name.trim().replaceFirstChar { it.uppercase() },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        color = onSurface.copy(alpha = 0.85f),
-                       // fontSize = 16.sp,
-                        letterSpacing = (-0.2).sp,
-                        lineHeight = 24.sp
-                    )
-                )
-                subtitle()
-            }
-            
-            Spacer(Modifier.width(12.dp))
-            
-            // Action Section
-            action(accentColor)
+@Composable
+private fun HabitIconWithStreak(habit: HabitCardModel, modifier: Modifier = Modifier) {
+    val accentColor = remember(habit.accentColorHex) { habitColor(habit.accentColorHex) }
+    // Completed habits step back, except for the streak they keep alive.
+    val iconAlpha by animateFloatAsState(
+        targetValue = if (habit.isCompleted) CompletedIconAlpha else 1f,
+        label = "habitIcon"
+    )
+
+    Box(modifier = modifier) {
+        HabitIcon(
+            iconCode = habit.iconEmoji.orEmpty(),
+            accentColor = accentColor,
+            modifier = Modifier.graphicsLayer { alpha = iconAlpha }
+        )
+        if (habit.currentStreak > 0) {
+            StreakBadge(
+                isActive = habit.isCompleted,
+                modifier = Modifier.align(Alignment.TopEnd)
+            )
+        }
+    }
+}
+
+@Composable
+private fun HabitText(
+    name: String,
+    subtitle: AnnotatedString?,
+    isCompleted: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    // Completed habits step back so that the remaining ones stand out.
+    val nameColor by animateColorAsState(
+        targetValue = if (isCompleted) colors.onSurfaceVariant else colors.onSurface,
+        label = "habitName"
+    )
+
+    Column(modifier = modifier) {
+        Text(
+            text = name.trim(),
+            style = MaterialTheme.typography.itemTitle,
+            color = nameColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                // Keeps a running timer from shifting the text.
+                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
+                color = colors.supportingText,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

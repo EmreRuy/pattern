@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -18,8 +17,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.pattern.R
+import com.example.pattern.ui.theme.AppTheme
+import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.theme.tabularNumbers
+
 @Composable
 fun WheelDurationPicker(
     durationHours: Int,
@@ -28,56 +32,50 @@ fun WheelDurationPicker(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.large)
     ) {
         Row(
             modifier = Modifier
-                .padding(bottom = 16.dp)
                 .background(
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    shape = RoundedCornerShape(16.dp)
+                    color = AppTheme.extendedColors.card,
+                    shape = MaterialTheme.shapes.medium
                 )
-                .padding(horizontal = 24.dp, vertical = 10.dp),
+                .padding(horizontal = Spacing.extraLarge, vertical = Spacing.small),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = durationHours.toString().padStart(2, '0'),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.headlineSmall.tabularNumbers(),
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(Spacing.extraSmall))
             Text(
-                text = "h",
+                text = stringResource(R.string.duration_unit_hours),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
             )
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(Spacing.medium))
             Text(
                 text = durationMinutes.toString().padStart(2, '0'),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.headlineSmall.tabularNumbers(),
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(Spacing.extraSmall))
             Text(
-                text = "m",
+                text = stringResource(R.string.duration_unit_minutes),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
             )
         }
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             val hourItems = remember { (0..23).map { it.toString().padStart(2, '0') } }
             val minuteItems = remember { (0..59).map { it.toString().padStart(2, '0') } }
-            
+
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -87,7 +85,7 @@ fun WheelDurationPicker(
                     onSelectedIndexChange = { onDurationChange(it, durationMinutes) }
                 )
             }
-            Spacer(modifier = Modifier.width(24.dp))
+            Spacer(modifier = Modifier.width(Spacing.extraLarge))
             HorizontalDivider(
                 modifier = Modifier
                     .height(80.dp)
@@ -95,7 +93,7 @@ fun WheelDurationPicker(
                 thickness = DividerDefaults.Thickness,
                 color = MaterialTheme.colorScheme.outlineVariant
             )
-            Spacer(modifier = Modifier.width(24.dp))
+            Spacer(modifier = Modifier.width(Spacing.extraLarge))
             // Minutes Picker
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 WheelPicker(
@@ -107,4 +105,3 @@ fun WheelDurationPicker(
         }
     }
 }
-
