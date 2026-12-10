@@ -80,7 +80,7 @@ data class HabitFormUiState(
         selectedColor = habit.accentColorHex,
         motivation = habit.motivation.orEmpty(),
         scheduledDays = DayOfWeek.entries
-            .filter { habit.selectedDays.getOrElse(it.ordinal) { false } }
+            .filter { it in habit.scheduledDays }
             .toImmutableList(),
         durationHours = habit.durationInMinutes?.div(60) ?: durationHours,
         durationMinutes = habit.durationInMinutes?.rem(60) ?: durationMinutes,

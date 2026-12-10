@@ -33,8 +33,8 @@ internal fun calculateConsistency(
     var previousTotal = Attendance.None
     val habitConsistencies = habits.mapNotNull { habit ->
         fun attendanceIn(period: ClosedRange<LocalDate>) = countAttendance(
-            createdAt = habit.createdAtLocalDate,
-            selectedDays = habit.selectedDays,
+            startDate = habit.startDate,
+            scheduledDays = habit.scheduledDays,
             completionDates = completedDates[habit.id].orEmpty(),
             period = period,
             today = today
@@ -90,8 +90,8 @@ internal fun rankAllByConsistency(
     return habits
         .mapNotNull { habit ->
             countAttendance(
-                createdAt = habit.createdAtLocalDate,
-                selectedDays = habit.selectedDays,
+                startDate = habit.startDate,
+                scheduledDays = habit.scheduledDays,
                 completionDates = completedDates[habit.id].orEmpty(),
                 period = period,
                 today = today

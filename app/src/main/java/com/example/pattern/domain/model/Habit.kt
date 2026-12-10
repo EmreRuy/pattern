@@ -1,20 +1,11 @@
 package com.example.pattern.domain.model
 
 import androidx.compose.runtime.Immutable
-import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableSet
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.temporal.ChronoUnit
-
-/**
- * Frequency types for habit scheduling.
- */
-enum class FrequencyType {
-    DAILY,     // Every day
-    WEEKLY,    // Specific days of the week (using bitmask)
-    INTERVAL   // Every X days
-}
 
 /**
  * Staff Engineer Refactoring:
@@ -27,7 +18,8 @@ data class Habit(
     val name: String,
     val type: HabitType,
     val durationInMinutes: Int?,
-    val selectedDays: ImmutableList<Boolean>, // Legacy support or specific weekly days
+    /** The days of the week the habit is done on. */
+    val scheduledDays: ImmutableSet<DayOfWeek>,
     val iconCode: String,
     val isCompleted: Boolean,
     val createdAt: Long,
@@ -35,13 +27,7 @@ data class Habit(
     val reminderTime: String?,
     val motivation: String?,
     val taskCount: Int? = null,
-    
-    // Recurrence Fields
-    val startDate: LocalDate = Instant.ofEpochMilli(createdAt).atZone(ZoneId.systemDefault()).toLocalDate(),
-    val endDate: LocalDate? = null,
-    val frequencyType: FrequencyType = FrequencyType.DAILY,
-    val frequencyInterval: Int = 1, // X in "Every X days"
-    val daysOfWeekBitmask: Int = 127 // All 7 days by default (1111111)
+    val startDate: LocalDate = Instant.ofEpochMilli(createdAt).atZone(ZoneId.systemDefault()).toLocalDate()
 ) {
     /** 
      * Pre-calculated LocalDate for streak calculations.
@@ -53,29 +39,7 @@ data class Habit(
             .toLocalDate()
     }
 
-    /**
-     * Core Mathematical Recurrence Engine.
-     * Evaluates if a habit is scheduled on a given date without DB access.
-     */
-    fun isScheduledOn(date: LocalDate): Boolean {
-        // 1. Basic Date Range Guards
-        if (date.isBefore(startDate)) return false
-        if (endDate != null && date.isAfter(endDate)) return false
-
-        return when (frequencyType) {
-            FrequencyType.DAILY -> true
-            
-            FrequencyType.WEEKLY -> {
-                // ISO day of week (1-7, Mon-Sun)
-                val dayValue = date.dayOfWeek.value
-                // Shift to 0-6 and check bitmask
-                (daysOfWeekBitmask and (1 shl (dayValue - 1))) != 0
-            }
-            
-            FrequencyType.INTERVAL -> {
-                val daysBetween = ChronoUnit.DAYS.between(startDate, date)
-                daysBetween % frequencyInterval == 0L
-            }
-        }
-    }
+    /** Whether the habit is due on [date]: on or after its start and on one of its days of the week. */
+    fun isScheduledOn(date: LocalDate): Boolean =
+        !date.isBefore(startDate) && date.dayOfWeek in scheduledDays
 }

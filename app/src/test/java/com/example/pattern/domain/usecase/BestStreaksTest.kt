@@ -1,12 +1,13 @@
 package com.example.pattern.domain.usecase
 
+import kotlinx.collections.immutable.toImmutableSet
+import java.time.DayOfWeek
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitType
 import com.example.pattern.domain.model.StreakInfo
 import com.example.pattern.domain.streak.StreakCalculator
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.collections.immutable.toImmutableList
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -21,7 +22,7 @@ class BestStreaksTest {
         name = "Habit $id",
         type = HabitType.TASK,
         durationInMinutes = null,
-        selectedDays = List(7) { true }.toImmutableList(),
+        scheduledDays = DayOfWeek.entries.toImmutableSet(),
         iconCode = "📚",
         isCompleted = false,
         createdAt = 0L,

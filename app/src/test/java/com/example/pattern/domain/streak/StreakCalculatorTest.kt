@@ -1,9 +1,10 @@
 package com.example.pattern.domain.streak
 
+import kotlinx.collections.immutable.toImmutableSet
+import java.time.DayOfWeek
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.HabitType
-import kotlinx.collections.immutable.toImmutableList
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -13,16 +14,16 @@ import java.time.LocalDate
 class StreakCalculatorTest {
 
     private val calculator = StreakCalculatorImpl()
-    private val everyDay = List(7) { true }.toImmutableList()
-    private val weekDays = listOf(true, true, true, true, true, false, false).toImmutableList()
+    private val everyDay = DayOfWeek.entries.toSet()
+    private val weekDays = DayOfWeek.entries.take(5).toSet()
 
-    private fun createHabit(selectedDays: List<Boolean> = everyDay): Habit {
+    private fun createHabit(scheduledDays: Set<DayOfWeek> = everyDay): Habit {
         return Habit(
             id = 1,
             name = "Test Habit",
             type = HabitType.BUILD,
             durationInMinutes = null,
-            selectedDays = selectedDays.toImmutableList(),
+            scheduledDays = scheduledDays.toImmutableSet(),
             iconCode = "icon",
             isCompleted = false,
             createdAt = 1704067200000L, // Jan 1st 2024

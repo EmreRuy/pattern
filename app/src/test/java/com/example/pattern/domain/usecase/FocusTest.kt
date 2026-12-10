@@ -1,11 +1,11 @@
 package com.example.pattern.domain.usecase
 
+import kotlinx.collections.immutable.toImmutableSet
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitConsistency
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.HabitType
 import com.example.pattern.domain.model.TimePeriod
-import kotlinx.collections.immutable.toImmutableList
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -25,7 +25,7 @@ class FocusTest {
         name = "Journal",
         type = HabitType.TASK,
         durationInMinutes = null,
-        selectedDays = List(7) { true }.toImmutableList(),
+        scheduledDays = DayOfWeek.entries.toImmutableSet(),
         iconCode = "✍️",
         isCompleted = false,
         createdAt = created.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
@@ -56,7 +56,11 @@ class FocusTest {
 
     @Test
     fun `a day of the week due too rarely is not called weak`() {
-        val newHabit = habit.copy(createdAt = today.minusDays(14).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli())
+        val started = today.minusDays(14)
+        val newHabit = habit.copy(
+            createdAt = started.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+            startDate = started
+        )
         assertNull(weakDayOf(newHabit, doneExcept(DayOfWeek.SATURDAY), today))
     }
 

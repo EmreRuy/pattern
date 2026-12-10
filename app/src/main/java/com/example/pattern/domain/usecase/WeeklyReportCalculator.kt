@@ -32,8 +32,8 @@ internal fun calculateWeeklyReport(
     val previousWeek = weekStart.minusWeeks(1)..weekStart.minusDays(1)
 
     fun Habit.attendanceIn(period: ClosedRange<LocalDate>) = countAttendance(
-        createdAt = createdAtLocalDate,
-        selectedDays = selectedDays,
+        startDate = startDate,
+        scheduledDays = scheduledDays,
         completionDates = completedDates[id].orEmpty(),
         period = period,
         today = today
@@ -72,7 +72,7 @@ internal fun calculateWeeklyReport(
         xp = xp,
         bestHabits = bestHabits.toImmutableList(),
         habitToWatch = habitToWatch,
-        hasEarlierWeek = habits.any { it.createdAtLocalDate < weekStart }
+        hasEarlierWeek = habits.any { it.startDate < weekStart }
     )
 }
 

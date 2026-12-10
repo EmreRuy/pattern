@@ -1,5 +1,7 @@
 package com.example.pattern.domain.usecase
 
+import kotlinx.collections.immutable.toImmutableSet
+import java.time.DayOfWeek
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.HabitType
@@ -8,7 +10,6 @@ import com.example.pattern.domain.repository.HabitRepository
 import com.example.pattern.testing.FakeAppClock
 import io.mockk.coEvery
 import io.mockk.mockk
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -27,7 +28,7 @@ class CompletionTimeTest {
         name = "Read",
         type = HabitType.TASK,
         durationInMinutes = 20,
-        selectedDays = persistentListOf(true, true, true, true, true, true, true),
+        scheduledDays = DayOfWeek.entries.toImmutableSet(),
         iconCode = "📚",
         isCompleted = false,
         createdAt = 0L,

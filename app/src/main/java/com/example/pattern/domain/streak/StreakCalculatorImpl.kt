@@ -3,6 +3,7 @@ package com.example.pattern.domain.streak
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.StreakInfo
+import java.time.DayOfWeek
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,12 +23,12 @@ class StreakCalculatorImpl @Inject constructor() : StreakCalculator {
             .map { LocalDate.parse(it.date).toEpochDay() }
             .toSet()
 
-        val creationEpoch = habit.createdAtLocalDate.toEpochDay()
+        val startEpoch = habit.startDate.toEpochDay()
         val todayEpoch = today.toEpochDay()
 
         // 1. Core State
         val isCompletedToday = completedEpochs.contains(todayEpoch)
-        val isScheduledToday = habit.selectedDays[today.dayOfWeek.value - 1]
+        val isScheduledToday = today.dayOfWeek in habit.scheduledDays
         
         // 2. Calculate Current Streak
         // We start scanning from "effectiveToday"
@@ -36,17 +37,17 @@ class StreakCalculatorImpl @Inject constructor() : StreakCalculator {
         // If not completed today and NOT scheduled, we start from yesterday.
         val currentStreak = calculateCurrentStreak(
             completedEpochs, 
-            creationEpoch, 
+            startEpoch, 
             todayEpoch, 
             isCompletedToday, 
-            habit.selectedDays
+            habit.scheduledDays
         )
 
         // 3. Calculate Longest Streak (Forward scan)
         val longestStreak = calculateLongestStreak(
             habit,
             completedEpochs,
-            creationEpoch,
+            startEpoch,
             todayEpoch
         )
 
@@ -65,21 +66,19 @@ class StreakCalculatorImpl @Inject constructor() : StreakCalculator {
 
     private fun calculateCurrentStreak(
         completedEpochs: Set<Long>,
-        creationEpoch: Long,
+        startEpoch: Long,
         todayEpoch: Long,
         isCompletedToday: Boolean,
-        selectedDays: List<Boolean>
+        scheduledDays: Set<DayOfWeek>
     ): Int {
         var streak = 0
         var checkEpoch = if (isCompletedToday) todayEpoch else todayEpoch - 1
 
-        while (checkEpoch >= creationEpoch) {
+        while (checkEpoch >= startEpoch) {
             if (completedEpochs.contains(checkEpoch)) {
                 streak++
             } else {
-                val dayOfWeek = getDayOfWeekValue(checkEpoch)
-                val isScheduled = selectedDays[dayOfWeek - 1]
-                if (isScheduled) break
+                if (dayOfWeekOf(checkEpoch) in scheduledDays) break
             }
             checkEpoch--
         }
@@ -89,19 +88,18 @@ class StreakCalculatorImpl @Inject constructor() : StreakCalculator {
     private fun calculateLongestStreak(
         habit: Habit,
         completedEpochs: Set<Long>,
-        creationEpoch: Long,
+        startEpoch: Long,
         todayEpoch: Long
     ): Int {
         var longest = 0
         var current = 0
         
-        for (epoch in creationEpoch..todayEpoch) {
+        for (epoch in startEpoch..todayEpoch) {
             if (completedEpochs.contains(epoch)) {
                 current++
                 if (current > longest) longest = current
             } else {
-                val dayOfWeek = getDayOfWeekValue(epoch)
-                if (habit.selectedDays[dayOfWeek - 1]) {
+                if (dayOfWeekOf(epoch) in habit.scheduledDays) {
                     current = 0
                 }
             }
@@ -109,8 +107,6 @@ class StreakCalculatorImpl @Inject constructor() : StreakCalculator {
         return longest
     }
 
-    private fun getDayOfWeekValue(epochDay: Long): Int {
-        // Thursday is 4. (0 + 3) % 7 + 1 = 4.
-        return (((epochDay + 3) % 7 + 7) % 7).toInt() + 1
-    }
+    /** Without creating a [LocalDate]: day 0, 1970-01-01, was a Thursday. */
+    private fun dayOfWeekOf(epochDay: Long): DayOfWeek = DayOfWeek.of((epochDay + 3).mod(7) + 1)
 }

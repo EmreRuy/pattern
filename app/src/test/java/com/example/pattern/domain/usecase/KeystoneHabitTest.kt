@@ -1,10 +1,11 @@
 package com.example.pattern.domain.usecase
 
+import kotlinx.collections.immutable.toImmutableSet
+import java.time.DayOfWeek
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitType
 import com.example.pattern.domain.model.KeystoneAnalysis
 import com.example.pattern.domain.model.KeystoneHabit
-import kotlinx.collections.immutable.toImmutableList
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
@@ -18,12 +19,12 @@ class KeystoneHabitTest {
     private val created = today.minusDays(28)
     private val days = generateSequence(created) { it.plusDays(1) }.takeWhile { it.isBefore(today) }.toList()
 
-    private fun habit(id: Int, created: LocalDate = this.created, selectedDays: List<Boolean> = List(7) { true }) = Habit(
+    private fun habit(id: Int, created: LocalDate = this.created, scheduledDays: Set<DayOfWeek> = DayOfWeek.entries.toSet()) = Habit(
         id = id,
         name = "Habit $id",
         type = HabitType.TASK,
         durationInMinutes = null,
-        selectedDays = selectedDays.toImmutableList(),
+        scheduledDays = scheduledDays.toImmutableSet(),
         iconCode = "📚",
         isCompleted = false,
         createdAt = created.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
@@ -216,10 +217,10 @@ class KeystoneHabitTest {
     @Test
     fun `only days the habits are scheduled on are compared`() {
         // Habit 2 is only due on weekdays, so weekends say nothing about how it goes with habit 1.
-        val weekdays = List(7) { it < 5 }
+        val weekdays = DayOfWeek.entries.take(5).toSet()
         val weekdayDates = days.filter { it.dayOfWeek.value <= 5 }.toSet()
         val analysis = calculateKeystoneHabit(
-            habits = listOf(habit(1), habit(2, selectedDays = weekdays)),
+            habits = listOf(habit(1), habit(2, scheduledDays = weekdays)),
             completedDates = mapOf(1 to evenDays, 2 to evenDays.filter { it in weekdayDates }.toSet()),
             today = today
         )

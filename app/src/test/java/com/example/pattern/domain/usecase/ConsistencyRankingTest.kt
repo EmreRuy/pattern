@@ -1,8 +1,9 @@
 package com.example.pattern.domain.usecase
 
+import kotlinx.collections.immutable.toImmutableSet
+import java.time.DayOfWeek
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitType
-import kotlinx.collections.immutable.toImmutableList
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -13,12 +14,12 @@ class ConsistencyRankingTest {
     private val today = LocalDate.of(2026, 12, 9)
     private val longAgo = today.minusYears(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
-    private fun habit(id: Int, days: List<Boolean> = List(7) { true }) = Habit(
+    private fun habit(id: Int, days: Set<DayOfWeek> = DayOfWeek.entries.toSet()) = Habit(
         id = id,
         name = "Habit $id",
         type = HabitType.BUILD,
         durationInMinutes = 20,
-        selectedDays = days.toImmutableList(),
+        scheduledDays = days.toImmutableSet(),
         iconCode = "📚",
         isCompleted = false,
         createdAt = longAgo,
@@ -58,7 +59,7 @@ class ConsistencyRankingTest {
 
     @Test
     fun `habits not scheduled in the period are left out`() {
-        val neverScheduled = habit(2, days = List(7) { false })
+        val neverScheduled = habit(2, days = emptySet())
 
         val ranking = rankAllByConsistency(listOf(habit(1), neverScheduled), emptyMap(), days = 7, today = today)
 

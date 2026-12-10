@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "2d4d83f515a9b6ffadabac3ec6cf5a04",
+    "identityHash": "bae4e2d5b524f1e281f21a37f24e0857",
     "entities": [
       {
         "tableName": "habits",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL, `duration_in_minutes` INTEGER, `selected_days` TEXT NOT NULL, `icon_code` TEXT NOT NULL, `is_completed` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `accent_color_hex` TEXT NOT NULL, `reminder_time` TEXT, `motivation` TEXT, `task_count` INTEGER, `start_date` TEXT NOT NULL DEFAULT '2024-01-01', `end_date` TEXT, `frequency_type` TEXT NOT NULL DEFAULT 'DAILY', `frequency_interval` INTEGER NOT NULL DEFAULT 1, `days_of_week_bitmask` INTEGER NOT NULL DEFAULT 127)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL, `duration_in_minutes` INTEGER, `scheduled_days` INTEGER NOT NULL, `icon_code` TEXT NOT NULL, `is_completed` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `accent_color_hex` TEXT NOT NULL, `reminder_time` TEXT, `motivation` TEXT, `task_count` INTEGER, `start_date` TEXT NOT NULL DEFAULT '2024-01-01')",
         "fields": [
           {
             "fieldPath": "id",
@@ -32,9 +32,9 @@
             "affinity": "INTEGER"
           },
           {
-            "fieldPath": "selectedDays",
-            "columnName": "selected_days",
-            "affinity": "TEXT",
+            "fieldPath": "scheduledDays",
+            "columnName": "scheduled_days",
+            "affinity": "INTEGER",
             "notNull": true
           },
           {
@@ -82,32 +82,6 @@
             "affinity": "TEXT",
             "notNull": true,
             "defaultValue": "'2024-01-01'"
-          },
-          {
-            "fieldPath": "endDate",
-            "columnName": "end_date",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "frequencyType",
-            "columnName": "frequency_type",
-            "affinity": "TEXT",
-            "notNull": true,
-            "defaultValue": "'DAILY'"
-          },
-          {
-            "fieldPath": "frequencyInterval",
-            "columnName": "frequency_interval",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "1"
-          },
-          {
-            "fieldPath": "daysOfWeekBitmask",
-            "columnName": "days_of_week_bitmask",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "127"
           }
         ],
         "primaryKey": {
@@ -240,7 +214,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2d4d83f515a9b6ffadabac3ec6cf5a04')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bae4e2d5b524f1e281f21a37f24e0857')"
     ]
   }
 }

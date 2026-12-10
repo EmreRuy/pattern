@@ -23,8 +23,9 @@ data class Habit(
     @ColumnInfo(name = "duration_in_minutes")
     val durationInMinutes: Int?,
     
-    @ColumnInfo(name = "selected_days")
-    val selectedDays: List<Boolean>,
+    /** The days of the week the habit is done on, one bit for each from Monday (bit 0) to Sunday (bit 6). */
+    @ColumnInfo(name = "scheduled_days")
+    val scheduledDays: Int,
     
     @ColumnInfo(name = "icon_code")
     val iconCode: String,
@@ -48,19 +49,7 @@ data class Habit(
     val taskCount: Int? = null,
 
     @ColumnInfo(name = "start_date", defaultValue = "2024-01-01")
-    val startDate: String = "2024-01-01", // Default to anchor date
-
-    @ColumnInfo(name = "end_date")
-    val endDate: String? = null,
-
-    @ColumnInfo(name = "frequency_type", defaultValue = "DAILY")
-    val frequencyType: String = "DAILY",
-
-    @ColumnInfo(name = "frequency_interval", defaultValue = "1")
-    val frequencyInterval: Int = 1,
-
-    @ColumnInfo(name = "days_of_week_bitmask", defaultValue = "127")
-    val daysOfWeekBitmask: Int = 127
+    val startDate: String = "2024-01-01" // Default to anchor date
 )
 
 enum class HabitType {

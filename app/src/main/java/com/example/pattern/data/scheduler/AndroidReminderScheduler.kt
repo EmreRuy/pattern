@@ -43,7 +43,7 @@ class AndroidReminderScheduler(
         } catch (_: DateTimeParseException) {
             return null
         }
-        return ReminderUtils.calculateNextTrigger(reminderTime, habit.selectedDays, ZonedDateTime.now())
+        return ReminderUtils.calculateNextTrigger(reminderTime, habit.scheduledDays, ZonedDateTime.now())
     }
 
     /** Intents that only differ in their extras are equal, so this also finds the one to cancel. */

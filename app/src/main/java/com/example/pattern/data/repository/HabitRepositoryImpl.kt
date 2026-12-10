@@ -31,7 +31,8 @@ class HabitRepositoryImpl @Inject constructor(
                     o.name == n.name &&
                     o.type == n.type &&
                     o.durationInMinutes == n.durationInMinutes &&
-                    o.selectedDays == n.selectedDays &&
+                    o.scheduledDays == n.scheduledDays &&
+                    o.startDate == n.startDate &&
                     o.iconCode == n.iconCode &&
                     o.accentColorHex == n.accentColorHex &&
                     o.reminderTime == n.reminderTime &&

@@ -345,7 +345,7 @@ class KeystoneHabitCardTest {
                     name = seed.name,
                     type = HabitType.BUILD,
                     durationInMinutes = null,
-                    selectedDays = List(7) { true },
+                    scheduledDays = 0b1111111,
                     iconCode = "⭐",
                     createdAt = created.atStartOfDay(Zone).toInstant().toEpochMilli(),
                     startDate = created.toString()

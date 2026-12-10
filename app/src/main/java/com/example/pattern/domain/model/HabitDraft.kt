@@ -1,6 +1,6 @@
 package com.example.pattern.domain.model
 
-import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableSet
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -16,7 +16,7 @@ data class HabitDraft(
     val reminderTime: String?,
     val motivation: String
 ) {
-    fun toHabit(id: Int, createdAt: Long, startDate: LocalDate, endDate: LocalDate? = null) = Habit(
+    fun toHabit(id: Int, createdAt: Long, startDate: LocalDate) = Habit(
         id = id,
         name = name.trim(),
         type = type,
@@ -29,10 +29,6 @@ data class HabitDraft(
         isCompleted = false,
         createdAt = createdAt,
         startDate = startDate,
-        endDate = endDate,
-        // The schedule is stored twice: as a list for statistics and as a bitmask for the calendar.
-        selectedDays = DayOfWeek.entries.map { it in scheduledDays }.toImmutableList(),
-        daysOfWeekBitmask = scheduledDays.fold(0) { mask, day -> mask or (1 shl day.ordinal) },
-        frequencyType = if (scheduledDays.containsAll(DayOfWeek.entries)) FrequencyType.DAILY else FrequencyType.WEEKLY
+        scheduledDays = scheduledDays.toImmutableSet()
     )
 }

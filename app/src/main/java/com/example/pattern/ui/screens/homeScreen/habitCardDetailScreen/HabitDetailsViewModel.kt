@@ -89,13 +89,13 @@ class HabitDetailsViewModel @Inject constructor(
             durationInMinutes = habit.durationInMinutes ?: 0,
             taskCount = habit.taskCount ?: 1,
             scheduledDays = DayOfWeek.entries
-                .filterIndexed { index, _ -> habit.selectedDays.getOrElse(index) { false } }
+                .filter { it in habit.scheduledDays }
                 .toImmutableList(),
             createdOn = habit.createdAtLocalDate,
             levelInfo = ExperienceUtils.getLevelInfo(totalXP),
             activity = buildActivityPulse(
                 completedDates = dailyStates.filter { it.isCompleted }.mapTo(mutableSetOf()) { it.date },
-                createdOn = habit.createdAtLocalDate,
+                startDate = habit.startDate,
                 today = today
             ),
             reminderTime = habit.reminderTime,

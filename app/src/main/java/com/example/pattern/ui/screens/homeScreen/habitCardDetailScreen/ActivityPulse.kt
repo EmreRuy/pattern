@@ -30,11 +30,11 @@ private const val HISTORY_WEEKS = 53
 
 /**
  * Builds the last year of activity, oldest week first and ending with the week of [today].
- * Completions before [createdOn] are ignored, matching the streak calculation.
+ * Completions before [startDate] are ignored, matching the streak calculation.
  */
 fun buildActivityPulse(
     completedDates: Set<String>,
-    createdOn: LocalDate,
+    startDate: LocalDate,
     today: LocalDate
 ): ActivityPulseUi {
     val firstMonday = today
@@ -43,7 +43,7 @@ fun buildActivityPulse(
 
     fun statusOf(date: LocalDate) = when {
         date > today -> ActivityDayStatus.FUTURE
-        date >= createdOn && date.toString() in completedDates -> ActivityDayStatus.COMPLETED
+        date >= startDate && date.toString() in completedDates -> ActivityDayStatus.COMPLETED
         else -> ActivityDayStatus.EMPTY
     }
 

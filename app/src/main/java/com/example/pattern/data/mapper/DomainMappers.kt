@@ -5,13 +5,14 @@ import com.example.pattern.data.local.entity.HabitDailyState as LocalDailyState
 import com.example.pattern.data.local.entity.SettingsEntity
 import com.example.pattern.data.local.entity.HabitType as LocalHabitType
 import com.example.pattern.data.local.entity.HabitWithHistory as LocalHabitWithHistory
-import com.example.pattern.domain.model.FrequencyType
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.HabitType
 import com.example.pattern.domain.model.HabitWithHistory
 import com.example.pattern.domain.model.Settings
-import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.toImmutableSet
+import java.time.DayOfWeek
 import java.time.LocalDate
 
 /**
@@ -37,7 +38,7 @@ fun LocalHabit.toDomain(): Habit = Habit(
     name = name,
     type = type.toDomain(),
     durationInMinutes = durationInMinutes,
-    selectedDays = selectedDays.toImmutableList(),
+    scheduledDays = scheduledDays.toDaysOfWeek(),
     iconCode = iconCode,
     isCompleted = isCompleted,
     createdAt = createdAt,
@@ -45,11 +46,7 @@ fun LocalHabit.toDomain(): Habit = Habit(
     reminderTime = reminderTime,
     motivation = motivation,
     taskCount = taskCount,
-    startDate = LocalDate.parse(startDate),
-    endDate = endDate?.let { LocalDate.parse(it) },
-    frequencyType = FrequencyType.valueOf(frequencyType),
-    frequencyInterval = frequencyInterval,
-    daysOfWeekBitmask = daysOfWeekBitmask
+    startDate = LocalDate.parse(startDate)
 )
 
 fun Habit.toLocal(): LocalHabit = LocalHabit(
@@ -57,7 +54,7 @@ fun Habit.toLocal(): LocalHabit = LocalHabit(
     name = name,
     type = type.toLocal(),
     durationInMinutes = durationInMinutes,
-    selectedDays = selectedDays,
+    scheduledDays = scheduledDays.toBitmask(),
     iconCode = iconCode,
     isCompleted = isCompleted,
     createdAt = createdAt,
@@ -65,12 +62,15 @@ fun Habit.toLocal(): LocalHabit = LocalHabit(
     reminderTime = reminderTime,
     motivation = motivation,
     taskCount = taskCount,
-    startDate = startDate.toString(),
-    endDate = endDate?.toString(),
-    frequencyType = frequencyType.name,
-    frequencyInterval = frequencyInterval,
-    daysOfWeekBitmask = daysOfWeekBitmask
+    startDate = startDate.toString()
 )
+
+/** The days of the week as a bitmask, one bit for each from Monday (bit 0) to Sunday (bit 6). */
+internal fun Set<DayOfWeek>.toBitmask(): Int = fold(0) { mask, day -> mask or (1 shl day.ordinal) }
+
+/** The days of the week whose bit is set in this bitmask; any other bits are ignored. */
+internal fun Int.toDaysOfWeek(): ImmutableSet<DayOfWeek> =
+    DayOfWeek.entries.filter { (this and (1 shl it.ordinal)) != 0 }.toImmutableSet()
 
 fun LocalDailyState.toDomain(): HabitDailyState = HabitDailyState(
     habitId = habitId,

@@ -1,5 +1,7 @@
 package com.example.pattern.ui.screens.homeScreen
 
+import kotlinx.collections.immutable.toImmutableSet
+import java.time.DayOfWeek
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.example.pattern.domain.model.Habit
@@ -15,7 +17,6 @@ import com.example.pattern.testing.FakeAppClock
 import com.example.pattern.ui.screens.homeScreen.mapper.HabitProjectionMapper
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,7 +79,7 @@ class HomeViewModelTest {
         name = name,
         type = HabitType.BUILD,
         durationInMinutes = 30,
-        selectedDays = persistentListOf(true, true, true, true, true, true, true),
+        scheduledDays = DayOfWeek.entries.toImmutableSet(),
         iconCode = "🔥",
         isCompleted = false,
         createdAt = clock.today().minusDays(10).atStartOfDay(clock.zone()).toInstant().toEpochMilli(),

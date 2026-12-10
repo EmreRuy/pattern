@@ -1,9 +1,10 @@
 package com.example.pattern.domain.usecase
 
+import kotlinx.collections.immutable.toImmutableSet
+import java.time.DayOfWeek
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.HabitType
-import kotlinx.collections.immutable.persistentListOf
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -19,7 +20,7 @@ class TimeInvestmentTest {
         name = "Habit $id",
         type = HabitType.BUILD,
         durationInMinutes = 20,
-        selectedDays = persistentListOf(true, true, true, true, true, true, true),
+        scheduledDays = DayOfWeek.entries.toImmutableSet(),
         iconCode = "📚",
         isCompleted = false,
         createdAt = 0L,

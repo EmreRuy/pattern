@@ -1,5 +1,7 @@
 package com.example.pattern.domain.usecase
 
+import kotlinx.collections.immutable.toImmutableSet
+import java.time.DayOfWeek
 import com.example.pattern.domain.model.DayCompletion
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDailyState
@@ -9,7 +11,6 @@ import com.example.pattern.domain.repository.HabitRepository
 import com.example.pattern.domain.streak.StreakCalculatorImpl
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -26,7 +27,7 @@ class GetHabitProjectionDataUseCaseTest {
         name = "Habit $id",
         type = HabitType.TASK,
         durationInMinutes = null,
-        selectedDays = persistentListOf(),
+        scheduledDays = DayOfWeek.entries.toImmutableSet(),
         iconCode = "",
         isCompleted = false,
         createdAt = 0L,

@@ -1,5 +1,6 @@
 package com.example.pattern.utils
 
+import java.time.DayOfWeek
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -10,8 +11,8 @@ import java.time.ZonedDateTime
 class ReminderUtilsTest {
 
     private val zoneId = ZoneId.of("UTC")
-    private val everyDay = List(7) { true }
-    private val weekends = listOf(false, false, false, false, false, true, true)
+    private val everyDay = DayOfWeek.entries.toSet()
+    private val weekends = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
 
     @Test
     fun `calculateNextTrigger - when scheduled time is later today - returns today`() {
@@ -58,7 +59,7 @@ class ReminderUtilsTest {
     @Test
     fun `calculateNextTrigger - when no days selected - returns null`() {
         val now = ZonedDateTime.now(zoneId)
-        val result = ReminderUtils.calculateNextTrigger(LocalTime.of(9, 0), emptyList(), now)
+        val result = ReminderUtils.calculateNextTrigger(LocalTime.of(9, 0), emptySet(), now)
         assertNull(result)
     }
 
@@ -66,7 +67,7 @@ class ReminderUtilsTest {
     fun `calculateNextTrigger - when only Monday selected and it is Monday evening - returns next Monday`() {
         // Monday Jan 6, 2025, 20:00
         val now = ZonedDateTime.of(2025, 1, 6, 20, 0, 0, 0, zoneId)
-        val onlyMonday = listOf(true, false, false, false, false, false, false)
+        val onlyMonday = setOf(DayOfWeek.MONDAY)
         val reminderTime = LocalTime.of(9, 0)
 
         val result = ReminderUtils.calculateNextTrigger(reminderTime, onlyMonday, now)

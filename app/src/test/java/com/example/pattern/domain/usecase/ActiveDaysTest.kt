@@ -1,8 +1,8 @@
 package com.example.pattern.domain.usecase
 
+import kotlinx.collections.immutable.toImmutableSet
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitType
-import kotlinx.collections.immutable.toImmutableList
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -16,12 +16,12 @@ class ActiveDaysTest {
     private val today = LocalDate.of(2026, 12, 6)
     private val firstMonday = today.minusWeeks(10).plusDays(1)
 
-    private fun habit(id: Int, days: List<Boolean> = List(7) { true }) = Habit(
+    private fun habit(id: Int, days: Set<DayOfWeek> = DayOfWeek.entries.toSet()) = Habit(
         id = id,
         name = "Habit $id",
         type = HabitType.TASK,
         durationInMinutes = null,
-        selectedDays = days.toImmutableList(),
+        scheduledDays = days.toImmutableSet(),
         iconCode = "📚",
         isCompleted = false,
         createdAt = firstMonday.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
@@ -54,7 +54,7 @@ class ActiveDaysTest {
 
     @Test
     fun `a completion on a day the habit is not scheduled for does not count`() {
-        val weekdays = List(7) { it < 5 }
+        val weekdays = DayOfWeek.entries.take(5).toSet()
         val analysis = calculateActiveDays(listOf(habit(1, weekdays)), mapOf(1 to doneExcept(DayOfWeek.FRIDAY, weeks = 0)), today)
 
         assertEquals(listOf(1f, 1f, 1f, 1f, 1f, 0f, 0f), analysis.dailyRates.map { it.rate })
@@ -62,7 +62,7 @@ class ActiveDaysTest {
 
     @Test
     fun `days without habits do not pull the average down`() {
-        val weekdays = List(7) { it < 5 }
+        val weekdays = DayOfWeek.entries.take(5).toSet()
         // Friday 5 of 10 done; the weekdays 45 of 50, 90%: 40 points below. A plain mean of the seven
         // days, with the weekend at 0%, would put it near the average instead.
         val analysis = calculateActiveDays(listOf(habit(1, weekdays)), mapOf(1 to doneExcept(DayOfWeek.FRIDAY, weeks = 5)), today)

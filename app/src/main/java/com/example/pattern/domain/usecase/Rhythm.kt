@@ -8,6 +8,7 @@ import com.example.pattern.domain.model.Rhythm
 import com.example.pattern.domain.model.TimeOfDayAnalysis
 import com.example.pattern.domain.model.TimePeriod
 import kotlinx.collections.immutable.toImmutableList
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -50,7 +51,7 @@ internal fun calculateTimeOfDay(
 }
 
 /**
- * How reliably habits were completed on each day of the week since they were created, and the
+ * How reliably habits were completed on each day of the week since they started, and the
  * weakest day if it is at least [MinWeakDayGapPoints] percentage points below the average of the
  * whole week.
  */
@@ -63,11 +64,11 @@ internal fun calculateActiveDays(
     val completedCounts = IntArray(7)
     
     habits.forEach { habit ->
-        val startDate = habit.createdAtLocalDate
+        val startDate = habit.startDate
         
         for (dayOfWeek in 1..7) {
             val dayIdx = dayOfWeek - 1
-            if (habit.selectedDays.getOrNull(dayIdx) == true) {
+            if (DayOfWeek.of(dayOfWeek) in habit.scheduledDays) {
                 scheduledCounts[dayIdx] += countOccurrencesOfDayOfWeek(startDate, today, dayOfWeek)
             }
         }
@@ -75,7 +76,7 @@ internal fun calculateActiveDays(
         // Only completions on the habit's own days count, so that no day is done more often than scheduled.
         completedDatesMap[habit.id]?.forEach { date ->
             val dayIdx = date.dayOfWeek.value - 1
-            if (habit.selectedDays.getOrNull(dayIdx) == true && date in startDate..today) {
+            if (date.dayOfWeek in habit.scheduledDays && date in startDate..today) {
                 completedCounts[dayIdx]++
             }
         }

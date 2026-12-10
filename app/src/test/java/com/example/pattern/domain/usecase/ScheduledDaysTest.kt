@@ -1,5 +1,6 @@
 package com.example.pattern.domain.usecase
 
+import java.time.DayOfWeek
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -8,16 +9,16 @@ class ScheduledDaysTest {
 
     // Monday 2026-11-30.
     private val monday = LocalDate.of(2026, 11, 30)
-    private val everyDay = List(7) { true }
-    private val mondaysAndWednesdays = listOf(true, false, true, false, false, false, false)
+    private val everyDay = DayOfWeek.entries.toSet()
+    private val mondaysAndWednesdays = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)
 
     private fun attendance(
         completionDates: Set<LocalDate>,
         today: LocalDate,
-        selectedDays: List<Boolean> = everyDay,
+        scheduledDays: Set<DayOfWeek> = everyDay,
         createdAt: LocalDate = monday,
         period: ClosedRange<LocalDate> = monday.minusDays(30)..today
-    ) = countAttendance(createdAt, selectedDays, completionDates, period, today)
+    ) = countAttendance(createdAt, scheduledDays, completionDates, period, today)
 
     @Test
     fun `scheduled days are counted in full and partial weeks`() {
@@ -48,7 +49,7 @@ class ScheduledDaysTest {
     @Test
     fun `completions on unscheduled days do not count`() {
         val tuesday = monday.plusDays(1)
-        val result = attendance(setOf(tuesday), today = monday.plusDays(3), selectedDays = mondaysAndWednesdays)
+        val result = attendance(setOf(tuesday), today = monday.plusDays(3), scheduledDays = mondaysAndWednesdays)
 
         assertEquals(Attendance(scheduled = 2, completed = 0), result)
     }

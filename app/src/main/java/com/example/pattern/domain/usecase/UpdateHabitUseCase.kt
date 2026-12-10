@@ -20,7 +20,7 @@ class UpdateHabitUseCase @Inject constructor(
     suspend operator fun invoke(habitId: Int, draft: HabitDraft) {
         val updated = habitRepository.withTransaction {
             val current = habitRepository.getHabitOnce(habitId) ?: return@withTransaction null
-            val updated = draft.toHabit(current.id, current.createdAt, current.startDate, current.endDate)
+            val updated = draft.toHabit(current.id, current.createdAt, current.startDate)
             habitRepository.updateHabit(updated)
             if (updated.type != current.type) resetToday(current)
             updated

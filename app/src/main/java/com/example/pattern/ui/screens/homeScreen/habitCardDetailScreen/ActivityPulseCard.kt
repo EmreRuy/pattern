@@ -47,7 +47,7 @@ private fun ActivityPulseCardPreviewContent(darkTheme: Boolean) {
         ActivityPulseCard(
             activity = buildActivityPulse(
                 completedDates = setOf("2026-09-07", "2026-10-01", "2026-11-13", "2026-11-29"),
-                createdOn = LocalDate.of(2026, 9, 1),
+                startDate = LocalDate.of(2026, 9, 1),
                 today = today
             ),
             accentColor = habitColor(HabitPalette.SAGE)

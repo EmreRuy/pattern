@@ -1,9 +1,10 @@
 package com.example.pattern.domain.usecase
 
+import kotlinx.collections.immutable.toImmutableSet
+import java.time.DayOfWeek
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.HabitType
-import kotlinx.collections.immutable.toImmutableList
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -21,13 +22,13 @@ class WeeklyReportCalculatorTest {
     private fun habit(
         id: Int,
         createdOn: LocalDate = LocalDate.of(2026, 11, 1),
-        days: List<Boolean> = List(7) { true }
+        days: Set<DayOfWeek> = DayOfWeek.entries.toSet()
     ) = Habit(
         id = id,
         name = "Habit $id",
         type = HabitType.TASK,
         durationInMinutes = null,
-        selectedDays = days.toImmutableList(),
+        scheduledDays = days.toImmutableSet(),
         iconCode = "📚",
         isCompleted = false,
         createdAt = createdOn.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
@@ -42,7 +43,7 @@ class WeeklyReportCalculatorTest {
 
     @Test
     fun `each day counts the habits scheduled and done on it`() {
-        val mondaysOnly = List(7) { it == 0 }
+        val mondaysOnly = setOf(DayOfWeek.MONDAY)
         val report = calculateWeeklyReport(
             habits = listOf(habit(1), habit(2, days = mondaysOnly)),
             history = emptyList(),
@@ -105,7 +106,7 @@ class WeeklyReportCalculatorTest {
 
     @Test
     fun `a habit done as reliably but less often does not tie for the best week`() {
-        val mondaysOnly = List(7) { it == 0 }
+        val mondaysOnly = setOf(DayOfWeek.MONDAY)
         val everyDay = (0L..6L).map { lastWeek.plusDays(it).toString() }
         val report = calculateWeeklyReport(
             habits = listOf(habit(1), habit(2, days = mondaysOnly)),

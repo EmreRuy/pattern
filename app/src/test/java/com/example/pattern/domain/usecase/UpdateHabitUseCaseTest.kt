@@ -1,6 +1,5 @@
 package com.example.pattern.domain.usecase
 
-import com.example.pattern.domain.model.FrequencyType
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.HabitDraft
@@ -66,11 +65,10 @@ class UpdateHabitUseCaseTest {
     fun `changed days apply to the calendar`() = runTest {
         val habit = update(draft.copy(scheduledDays = listOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY)))
 
-        assertEquals(FrequencyType.WEEKLY, habit.frequencyType)
         assertTrue(habit.isScheduledOn(monday))
         assertFalse(habit.isScheduledOn(monday.plusDays(1)))
         assertTrue(habit.isScheduledOn(monday.plusDays(6)))
-        assertEquals(listOf(true, false, false, false, false, false, true), habit.selectedDays)
+        assertEquals(setOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY), habit.scheduledDays)
     }
 
     @Test
