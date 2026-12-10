@@ -3,11 +3,8 @@ package com.example.pattern.domain.model
 import androidx.compose.runtime.Immutable
 
 /**
- * Domain-level representation of a habit's state for a specific day.
- * 
- * Staff Engineer Note: 
- * We use the 'accumulatedTimeMs' + 'activeSessionStartMs' pattern here as well 
- * to ensure that the domain logic remains the single source of truth for time calculations.
+ * A habit's progress on one day. Timer time is the sum of the finished sessions plus, while the
+ * timer runs, the time since [activeSessionStartMs].
  */
 @Immutable
 data class HabitDailyState(

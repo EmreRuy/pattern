@@ -8,10 +8,8 @@ import java.time.temporal.TemporalAdjusters
 /**
  * A thread-safe, pure-logic class for date-to-pager-index transformations.
  * 
- * Logic Optimization:
- * Instead of using a dynamic pivot (which can shift), we use a fixed anchor (2024-01-01).
- * This ensures that a specific date ALWAYS maps to the same page index, 
- * making navigation restoration perfectly seamless.
+ * Pages count from a fixed anchor (2024-01-01), not from today, so that a date always maps to
+ * the same page index and the pager keeps its position when restored.
  */
 object CalendarMathProvider {
 

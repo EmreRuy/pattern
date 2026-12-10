@@ -33,9 +33,8 @@ fun CustomBottomBar(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    // Senior Developer Optimization:
-    // We "sticky" the selection state to the last valid bottom bar route.
-    // This prevents the icon from flickering to gray during transitions to detail screens.
+    // The selection sticks to the last bottom bar route, so that the icon does not flicker to gray
+    // while navigating to a detail screen.
     val selectedRoute by remember(currentDestination) {
         derivedStateOf {
             items.find { item ->

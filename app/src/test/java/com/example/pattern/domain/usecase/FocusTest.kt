@@ -27,7 +27,6 @@ class FocusTest {
         durationInMinutes = null,
         scheduledDays = DayOfWeek.entries.toImmutableSet(),
         iconCode = "✍️",
-        isCompleted = false,
         createdAt = created.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
         accentColorHex = "#F2C6A0",
         reminderTime = null,

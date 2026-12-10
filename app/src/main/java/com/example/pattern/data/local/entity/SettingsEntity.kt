@@ -5,14 +5,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.time.LocalTime
 
-/**
- * Staff Engineer Refactoring:
- * 1. Schema: Implemented explicit @ColumnInfo with snake_case naming.
- *    This ensures that renaming Kotlin properties won't break the database schema
- *    and follows SQL naming conventions.
- * 2. Precision: Encapsulated quiet time logic within the entity to keep it as
- *    the single source of truth for business rules related to settings.
- */
+/** The settings kept in the database: the quiet hours. A single row, with id 0. */
 @Entity(tableName = "settings_table")
 data class SettingsEntity(
     @PrimaryKey

@@ -21,7 +21,6 @@ class ConsistencyRankingTest {
         durationInMinutes = 20,
         scheduledDays = days.toImmutableSet(),
         iconCode = "📚",
-        isCompleted = false,
         createdAt = longAgo,
         accentColorHex = "#A6BFE8",
         reminderTime = null,

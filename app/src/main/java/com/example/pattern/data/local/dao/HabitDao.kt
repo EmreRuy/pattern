@@ -12,11 +12,7 @@ import com.example.pattern.data.local.entity.HabitCompletionDate
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Staff Engineer Refactoring:
- * Updated DAO queries to align with the snake_case schema naming conventions
- * and the new timer state machine fields.
- */
+/** Access to the habits and their days. */
 @Dao
 interface HabitDao {
 
@@ -28,9 +24,6 @@ interface HabitDao {
 
     @Delete
     suspend fun deleteHabit(habit: Habit)
-
-    @Query("DELETE FROM habits WHERE id = :habitId")
-    suspend fun deleteHabitById(habitId: Int)
 
     @Transaction
     @Query("SELECT * FROM habits WHERE id = :id")
@@ -88,12 +81,6 @@ interface HabitDao {
     fun getAllDailyStates(): Flow<List<HabitDailyState>>
 
     @Query("""
-        SELECT date FROM habit_daily_state
-        WHERE habit_id = :habitId AND is_completed = 1
-    """)
-    fun getCompletedDatesForHabit(habitId: Int): Flow<List<String>>
-
-    @Query("""
         SELECT habit_id AS habitId, date FROM habit_daily_state
         WHERE is_completed = 1
     """)
@@ -101,9 +88,6 @@ interface HabitDao {
 
     @Query("SELECT * FROM habit_daily_state WHERE date >= :startDate AND date <= :endDate")
     fun getDailyStatesInRange(startDate: String, endDate: String): Flow<List<HabitDailyState>>
-
-    @Query("SELECT * FROM habit_daily_state WHERE date >= :startDate")
-    fun getDailyStatesFromDate(startDate: String): Flow<List<HabitDailyState>>
 
     @Query("""
         SELECT * FROM habit_daily_state

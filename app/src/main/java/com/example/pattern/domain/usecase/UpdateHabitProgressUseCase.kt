@@ -12,13 +12,12 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 /**
- * Staff Engineer Refactoring:
- * Optimized timer transitions using the State Machine pattern. 
- * 
- * Top 1% Refinements:
- * 1. Concurrency Safety: Uses a Mutex to prevent double-tap race conditions.
- * 2. Atomic XP: The XP a completion earns is written with it, in the same transaction.
- * 3. Clock-Jump Protection: Uses clock.elapsedRealtimeMs() for live sessions.
+ * Records progress on a habit's day: the timer of a Grow habit and the check or steps of a task.
+ *
+ * - A mutex keeps a double tap from applying an action twice.
+ * - Each action runs in one transaction, and the XP a completion earns is written with it.
+ * - A session's length is measured with clock.elapsedRealtimeMs() while the app runs, so it is
+ *   not thrown off if the system clock changes.
  */
 class UpdateHabitProgressUseCase @Inject constructor(
     private val habitRepository: HabitRepository,

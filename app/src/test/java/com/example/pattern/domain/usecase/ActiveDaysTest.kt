@@ -23,7 +23,6 @@ class ActiveDaysTest {
         durationInMinutes = null,
         scheduledDays = days.toImmutableSet(),
         iconCode = "📚",
-        isCompleted = false,
         createdAt = firstMonday.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
         accentColorHex = "#A6BFE8",
         reminderTime = null,

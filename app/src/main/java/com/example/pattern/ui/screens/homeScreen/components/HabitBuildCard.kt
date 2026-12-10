@@ -14,11 +14,8 @@ import com.example.pattern.ui.utils.durationText
 import kotlinx.coroutines.delay
 
 /**
- * Staff Engineer Optimized HabitBuildCard.
- *
- * Top 1% Refinements:
- * 1. Clock-Jump Protection: Uses SystemClock.elapsedRealtime() for the UI ticker.
- *    This ensures the countdown remains accurate even if the system clock shifts.
+ * A Grow habit's card with its timer. The countdown ticks with SystemClock.elapsedRealtime(), so
+ * it stays right if the system clock is changed while it runs.
  */
 @Composable
 fun HabitBuildCard(

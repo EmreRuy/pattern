@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "89995fdf5b42ea26feb0e29e692bc535",
+    "identityHash": "7ce3b5079b1b5af03784fef4966cbc91",
     "entities": [
       {
         "tableName": "habits",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL, `duration_in_minutes` INTEGER, `scheduled_days` INTEGER NOT NULL, `icon_code` TEXT NOT NULL, `is_completed` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `accent_color_hex` TEXT NOT NULL, `reminder_time` TEXT, `motivation` TEXT, `task_count` INTEGER, `start_date` TEXT NOT NULL DEFAULT '2024-01-01')",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL, `duration_in_minutes` INTEGER, `scheduled_days` INTEGER NOT NULL, `icon_code` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `accent_color_hex` TEXT NOT NULL, `reminder_time` TEXT, `motivation` TEXT, `task_count` INTEGER, `start_date` TEXT NOT NULL DEFAULT '2024-01-01')",
         "fields": [
           {
             "fieldPath": "id",
@@ -41,12 +41,6 @@
             "fieldPath": "iconCode",
             "columnName": "icon_code",
             "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "isCompleted",
-            "columnName": "is_completed",
-            "affinity": "INTEGER",
             "notNull": true
           },
           {
@@ -215,7 +209,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '89995fdf5b42ea26feb0e29e692bc535')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7ce3b5079b1b5af03784fef4966cbc91')"
     ]
   }
 }

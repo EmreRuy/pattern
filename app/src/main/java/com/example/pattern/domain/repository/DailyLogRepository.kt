@@ -9,7 +9,6 @@ interface DailyLogRepository {
     fun getDailyStatesForHabit(habitId: Int): Flow<List<HabitDailyState>>
     fun getAllDailyStatesStream(): Flow<List<HabitDailyState>>
     fun getDailyStatesInRangeStream(startDate: String, endDate: String): Flow<List<HabitDailyState>>
-    fun getDailyStatesFromDateStream(startDate: String): Flow<List<HabitDailyState>>
     fun getCompletedDatesStream(): Flow<Map<Int, Set<LocalDate>>>
     suspend fun getDailyStatesForHabitOnce(habitId: Int): List<HabitDailyState>
     suspend fun upsertDailyState(state: HabitDailyState)

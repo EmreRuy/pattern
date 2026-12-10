@@ -4,10 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/**
- * Staff Engineer Refactoring:
- * Refactored 'Habit' to use consistent timer state management.
- */
+/** A habit as stored in the database. Its progress on each day is in [HabitDailyState]. */
 @Entity(tableName = "habits")
 data class Habit(
     @PrimaryKey(autoGenerate = true)
@@ -29,9 +26,6 @@ data class Habit(
     
     @ColumnInfo(name = "icon_code")
     val iconCode: String,
-    
-    @ColumnInfo(name = "is_completed")
-    val isCompleted: Boolean = false,
     
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis(),

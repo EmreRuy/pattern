@@ -25,7 +25,6 @@ class StreakCalculatorTest {
             durationInMinutes = null,
             scheduledDays = scheduledDays.toImmutableSet(),
             iconCode = "icon",
-            isCompleted = false,
             createdAt = 1704067200000L, // Jan 1st 2024
             accentColorHex = "#77DD77",
             reminderTime = null,

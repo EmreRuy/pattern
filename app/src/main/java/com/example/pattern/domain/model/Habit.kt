@@ -7,11 +7,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/**
- * Staff Engineer Refactoring:
- * Clean, immutable domain model for a Habit.
- * Optimized with pre-calculated LocalDate to avoid repeated parsing in performance-critical loops.
- */
+/** A habit and when it is due. */
 @Immutable
 data class Habit(
     val id: Int,
@@ -21,7 +17,6 @@ data class Habit(
     /** The days of the week the habit is done on. */
     val scheduledDays: ImmutableSet<DayOfWeek>,
     val iconCode: String,
-    val isCompleted: Boolean,
     val createdAt: Long,
     val accentColorHex: String,
     val reminderTime: String?,
@@ -29,10 +24,7 @@ data class Habit(
     val taskCount: Int? = null,
     val startDate: LocalDate = Instant.ofEpochMilli(createdAt).atZone(ZoneId.systemDefault()).toLocalDate()
 ) {
-    /** 
-     * Pre-calculated LocalDate for streak calculations.
-     * Prevents expensive Instant -> LocalDate conversions in lists.
-     */
+    /** The day the habit was created, in the device's time zone, as shown on its detail screen. */
     val createdAtLocalDate: LocalDate by lazy {
         Instant.ofEpochMilli(createdAt)
             .atZone(ZoneId.systemDefault())

@@ -22,7 +22,6 @@ class TimeInvestmentTest {
         durationInMinutes = 20,
         scheduledDays = DayOfWeek.entries.toImmutableSet(),
         iconCode = "📚",
-        isCompleted = false,
         createdAt = 0L,
         accentColorHex = "#A6BFE8",
         reminderTime = null,

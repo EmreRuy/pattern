@@ -29,7 +29,6 @@ class GetHabitProjectionDataUseCaseTest {
         durationInMinutes = null,
         scheduledDays = DayOfWeek.entries.toImmutableSet(),
         iconCode = "",
-        isCompleted = false,
         createdAt = 0L,
         accentColorHex = "#264653",
         reminderTime = null,

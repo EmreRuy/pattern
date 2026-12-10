@@ -8,7 +8,7 @@ It demonstrates clean architecture, reactive programming, and best practices in 
 
 ## Features
 - ✅ Create, track, and manage habits with different types: **Grow**, **Drop**, and **Task**.  
-- 📅 Supports daily, weekly, and custom recurring schedules.  
+- 📅 Schedules on any days of the week.  
 - 🎨 Clean, modern UI built with **Jetpack Compose**.  
 - 🗂️ Local persistence using **Room Database**.  
 - ⚡ Dependency injection with **Dagger/Hilt** for scalable architecture.  
@@ -34,14 +34,25 @@ It demonstrates clean architecture, reactive programming, and best practices in 
 
 ## Usage
 - **App:** Launch the app and add a new habit via the HabitCards screen.  
-- **Library:** Example usage in code:
+- **Code:** Habits are created through `CreateHabitUseCase` (injected with Hilt), from a `HabitDraft`:
     ```kotlin
-    val habit = HabitType.BUILD
-    habitManager.addHabit(habit)
+    createHabit(
+        HabitDraft(
+            name = "Read",
+            type = HabitType.BUILD,
+            iconCode = "📚",
+            accentColorHex = "#A6BFE8",
+            scheduledDays = DayOfWeek.entries,
+            durationInMinutes = 30,
+            taskCount = 1,
+            reminderTime = "21:00",
+            motivation = ""
+        )
+    )
     ```
 
 ## License
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the MIT License.
 
 ## Contact
 - **Developer:** Emre Uyar  

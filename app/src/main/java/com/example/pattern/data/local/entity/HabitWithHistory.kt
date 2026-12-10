@@ -3,10 +3,7 @@ package com.example.pattern.data.local.entity
 import androidx.room.Embedded
 import androidx.room.Relation
 
-/**
- * Staff Engineer Refactoring:
- * Updated relation to use the corrected 'habit_id' column name.
- */
+/** A habit with all of its days. */
 data class HabitWithHistory(
     @Embedded val habit: Habit,
     @Relation(

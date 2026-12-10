@@ -81,7 +81,6 @@ class HomeViewModelTest {
         durationInMinutes = 30,
         scheduledDays = DayOfWeek.entries.toImmutableSet(),
         iconCode = "🔥",
-        isCompleted = false,
         createdAt = clock.today().minusDays(10).atStartOfDay(clock.zone()).toInstant().toEpochMilli(),
         accentColorHex = "#264653",
         reminderTime = null,

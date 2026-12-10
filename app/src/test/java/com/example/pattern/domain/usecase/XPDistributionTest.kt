@@ -18,7 +18,6 @@ class XPDistributionTest {
         durationInMinutes = durationInMinutes,
         scheduledDays = DayOfWeek.entries.toImmutableSet(),
         iconCode = "⭐",
-        isCompleted = false,
         createdAt = 0L,
         accentColorHex = "#264653",
         reminderTime = null,

@@ -70,9 +70,6 @@ class DailyLogRepositoryImpl @Inject constructor(
             }
             .map { list -> list.map { it.toDomain() } }
 
-    override fun getDailyStatesFromDateStream(startDate: String): Flow<List<HabitDailyState>> =
-        habitDao.getDailyStatesFromDate(startDate).map { list -> list.map { it.toDomain() } }
-
     override fun getCompletedDatesStream(): Flow<Map<Int, Set<LocalDate>>> {
         return habitDao.getAllCompletedDates()
             .distinctUntilChanged()

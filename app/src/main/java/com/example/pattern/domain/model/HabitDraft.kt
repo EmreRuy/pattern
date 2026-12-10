@@ -26,7 +26,6 @@ data class HabitDraft(
         accentColorHex = accentColorHex,
         reminderTime = reminderTime,
         motivation = motivation.trim().ifEmpty { null },
-        isCompleted = false,
         createdAt = createdAt,
         startDate = startDate,
         scheduledDays = scheduledDays.toImmutableSet()

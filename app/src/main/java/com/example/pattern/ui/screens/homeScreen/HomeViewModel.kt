@@ -22,10 +22,9 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 /**
-Optimization:
- * 1. Total Decoupling: The ViewModel now ONLY reacts to structural changes. 
- *    Ticking timer updates in the DB are completely ignored by the UI state pipeline.
- * 2. Reduced Mapping: Eliminated the redundant raw stream from the combine block.
+ * The Home screen: the selected day, the habits projected onto the calendar and the user's actions
+ * on them. A running timer is not written to the database while it ticks, so the state only changes
+ * when a habit or a day's progress does.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel

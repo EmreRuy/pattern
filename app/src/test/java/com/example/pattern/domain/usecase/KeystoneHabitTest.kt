@@ -26,7 +26,6 @@ class KeystoneHabitTest {
         durationInMinutes = null,
         scheduledDays = scheduledDays.toImmutableSet(),
         iconCode = "📚",
-        isCompleted = false,
         createdAt = created.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
         accentColorHex = "#A6BFE8",
         reminderTime = null,

@@ -1,20 +1,15 @@
 package com.example.pattern.ui.model
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.pattern.domain.model.HabitType
 import kotlinx.collections.immutable.ImmutableList
 
-/**
- * Staff Engineer Refactoring:
- * UI model for habit cards. Optimized for Compose performance using @Immutable.
- */
+/** What a habit card on Home shows for a day. */
 @Immutable
 data class HabitCardModel(
     val id: Int,
     val name: String,
     val type: HabitType,
-    val icon: ImageVector,
     val iconEmoji: String? = null,
     val isTaskChecked: Boolean = false,
     val completedCount: Int = 0,

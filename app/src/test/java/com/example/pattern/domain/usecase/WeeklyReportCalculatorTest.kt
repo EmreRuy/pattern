@@ -30,7 +30,6 @@ class WeeklyReportCalculatorTest {
         durationInMinutes = null,
         scheduledDays = days.toImmutableSet(),
         iconCode = "📚",
-        isCompleted = false,
         createdAt = createdOn.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
         accentColorHex = "#A6BFE8",
         reminderTime = null,

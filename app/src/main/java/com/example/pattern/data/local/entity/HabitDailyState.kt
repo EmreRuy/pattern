@@ -6,13 +6,8 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 
 /**
- * Staff Engineer Refactoring:
- * 1. Timer Logic: Migrated to (Accumulated + ActiveStart) pattern. This is the industry standard
- *    for handling multi-session timers, ensuring no precision is lost during pause/resume cycles.
- * 2. Schema: Implemented explicit @ColumnInfo with snake_case naming. This decouples the
- *    Kotlin domain model from the persistence layer and follows SQL best practices.
- * 3. Domain Logic: Integrated 'isTimerRunning' and 'calculateTotalTimeMs' into the entity
- *    to promote a "Fat Domain Model" and keep ViewModels light and focused on state.
+ * A habit's progress on one day. Timer time is the sum of the finished sessions plus, while the
+ * timer runs, the time since [activeSessionStartMs], so no time is lost across pauses.
  */
 @Entity(
     tableName = "habit_daily_state",

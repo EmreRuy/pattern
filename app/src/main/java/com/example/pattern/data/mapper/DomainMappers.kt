@@ -15,11 +15,7 @@ import kotlinx.collections.immutable.toImmutableSet
 import java.time.DayOfWeek
 import java.time.LocalDate
 
-/**
- * Staff Engineer Note:
- * This mapping layer is crucial for maintaining separation of concerns. 
- * Updated to support the new (Accumulated + ActiveStart) timer state machine.
- */
+/** Mappings between the Room entities and the domain models. */
 
 fun LocalHabitType.toDomain(): HabitType = when (this) {
     LocalHabitType.BUILD -> HabitType.BUILD
@@ -40,7 +36,6 @@ fun LocalHabit.toDomain(): Habit = Habit(
     durationInMinutes = durationInMinutes,
     scheduledDays = scheduledDays.toDaysOfWeek(),
     iconCode = iconCode,
-    isCompleted = isCompleted,
     createdAt = createdAt,
     accentColorHex = accentColorHex,
     reminderTime = reminderTime,
@@ -56,7 +51,6 @@ fun Habit.toLocal(): LocalHabit = LocalHabit(
     durationInMinutes = durationInMinutes,
     scheduledDays = scheduledDays.toBitmask(),
     iconCode = iconCode,
-    isCompleted = isCompleted,
     createdAt = createdAt,
     accentColorHex = accentColorHex,
     reminderTime = reminderTime,
