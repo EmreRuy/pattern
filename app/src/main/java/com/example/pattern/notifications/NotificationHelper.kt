@@ -15,10 +15,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Lead Expert Implementation:
- * NotificationHelper centralizes all notification-related logic.
- * It now supports multiple channels to distinguish between high-priority reminders
- * and general engagement notifications.
+ * Builds and shows the app's notifications, on two channels: habit reminders, which are
+ * high-priority, and general engagement notifications.
  */
 @Singleton
 class NotificationHelper @Inject constructor(

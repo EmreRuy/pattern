@@ -9,9 +9,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 
 /**
- * Lead Expert Implementation:
- * DailyEngagementWorker handles periodic notifications using WorkManager.
- * This is the battery-efficient way to send "sometimes" notifications.
+ * Sends the periodic engagement notification. WorkManager runs it when the system finds it
+ * convenient, which saves battery for a notification that has no exact time.
  */
 @HiltWorker
 class DailyEngagementWorker @AssistedInject constructor(

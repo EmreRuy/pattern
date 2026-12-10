@@ -29,14 +29,7 @@ data class HabitListUiState(
     val hasError: Boolean = false
 )
 
-/**
- * Optimized ViewModel for the All Habits Screen.
- * 
- * Senior-Level Optimizations:
- * 1. Parallel State Calculation: Summary and Filtered list derived efficiently.
- * 2. Node-Depth Awareness: Data models designed for shallow UI tree rendering.
- * 3. Atomic Updates: State transitions are single-pass to avoid UI flickering.
- */
+/** The All habits screen: today's habits with their XP, a summary, and a search. */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class HabitListViewModel @Inject constructor(
