@@ -21,8 +21,20 @@ data class HabitDailyState(
      * When the habit was completed, in milliseconds since the epoch. Null while it is not completed,
      * and when it was completed on a later day, as the time of day it was done is then unknown.
      */
-    val completedAtMs: Long? = null
+    val completedAtMs: Long? = null,
+    /**
+     * The XP the completion earned, fixed when the habit was completed so that later changes to the
+     * habit do not rewrite it. 0 while the habit is not completed.
+     */
+    val xpEarned: Int = 0
 ) {
+    /** Completed, earning [xp], at [atMs] if the moment is known. */
+    fun complete(xp: Int, atMs: Long?): HabitDailyState =
+        copy(isCompleted = true, xpEarned = xp, completedAtMs = atMs)
+
+    /** No longer completed, which takes back the XP the completion earned. */
+    fun uncomplete(): HabitDailyState = copy(isCompleted = false, xpEarned = 0, completedAtMs = null)
+
     /** 
      * Derived property to check if a timer is currently active.
      */

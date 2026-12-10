@@ -57,7 +57,11 @@ data class HabitDailyState(
      * and when it was completed on a later day, as the time of day it was done is then unknown.
      */
     @ColumnInfo(name = "completed_at_ms")
-    val completedAtMs: Long? = null
+    val completedAtMs: Long? = null,
+
+    /** The XP the completion earned, fixed when the habit was completed. 0 while it is not completed. */
+    @ColumnInfo(name = "xp_earned", defaultValue = "0")
+    val xpEarned: Int = 0
 ) {
     /** 
      * Reactive state flag for the UI layer. 

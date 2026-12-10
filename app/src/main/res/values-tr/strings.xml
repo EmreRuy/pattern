@@ -86,7 +86,7 @@
     <string name="detail_no_reminder">Hatırlatıcı ayarlanmadı</string>
     <string name="detail_label_created">Oluşturulma tarihi</string>
     <string name="detail_delete_title">Alışkanlık silinsin mi?</string>
-    <string name="detail_delete_warning">Serin, ilerlemen ve geçmişin kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="detail_delete_warning">Serin, geçmişin ve bu alışkanlıkla kazandığın XP kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <string name="detail_delete_confirm">Sil</string>
     <string name="detail_edit_desc">Alışkanlığı düzenle</string>
     <string name="detail_delete_desc">Bu alışkanlığı sil</string>

@@ -1,6 +1,5 @@
 package com.example.pattern.ui.screens.profileScreen.mapper
 
-import com.example.pattern.domain.experience.ExperienceUtils
 import com.example.pattern.domain.model.HabitConsistency
 import com.example.pattern.domain.model.HabitTime
 import com.example.pattern.domain.model.ProfileStats
@@ -29,9 +28,7 @@ class ProfileStateMapperTest {
         mostConsistent: List<HabitConsistency> = emptyList(),
         bestStreaks: List<StreakStat> = emptyList()
     ) = ProfileStats(
-        levelInfo = ExperienceUtils.getLevelInfo(0),
         successTrend = trend,
-        totalXp = 0,
         totalHabits = totalHabits,
         mostConsistent = mostConsistent.toPersistentList(),
         bestStreaks = bestStreaks.toPersistentList(),

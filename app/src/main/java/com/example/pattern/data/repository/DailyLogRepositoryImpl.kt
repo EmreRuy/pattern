@@ -2,11 +2,7 @@ package com.example.pattern.data.repository
 
 import android.database.sqlite.SQLiteConstraintException
 import android.util.Log
-import androidx.room.withTransaction
 import com.example.pattern.data.local.dao.HabitDao
-import com.example.pattern.data.local.dao.SettingsDao
-import com.example.pattern.data.local.db.AppDataBase
-import com.example.pattern.data.local.entity.SettingsEntity
 import com.example.pattern.data.mapper.toDomain
 import com.example.pattern.data.mapper.toLocal
 import com.example.pattern.domain.model.HabitDailyState
@@ -19,9 +15,7 @@ import javax.inject.Singleton
 
 @Singleton
 class DailyLogRepositoryImpl @Inject constructor(
-    private val database: AppDataBase,
-    private val habitDao: HabitDao,
-    private val settingsDao: SettingsDao
+    private val habitDao: HabitDao
 ) : DailyLogRepository {
 
     override fun getDailyStatesForDate(date: String): Flow<List<HabitDailyState>> =
@@ -35,7 +29,8 @@ class DailyLogRepositoryImpl @Inject constructor(
                     o.isCompleted == n.isCompleted && 
                     o.completedCount == n.completedCount &&
                     o.accumulatedTimeMs == n.accumulatedTimeMs &&
-                    o.activeSessionStartMs == n.activeSessionStartMs
+                    o.activeSessionStartMs == n.activeSessionStartMs &&
+                    o.xpEarned == n.xpEarned
                 }
             }
             .map { list -> list.map { it.toDomain() } }
@@ -53,7 +48,8 @@ class DailyLogRepositoryImpl @Inject constructor(
                     o.isCompleted == n.isCompleted && 
                     o.completedCount == n.completedCount &&
                     o.accumulatedTimeMs == n.accumulatedTimeMs &&
-                    o.activeSessionStartMs == n.activeSessionStartMs
+                    o.activeSessionStartMs == n.activeSessionStartMs &&
+                    o.xpEarned == n.xpEarned
                 }
             }
             .map { list -> list.map { it.toDomain() } }
@@ -68,7 +64,8 @@ class DailyLogRepositoryImpl @Inject constructor(
                     o.isCompleted == n.isCompleted && 
                     o.completedCount == n.completedCount &&
                     o.accumulatedTimeMs == n.accumulatedTimeMs &&
-                    o.activeSessionStartMs == n.activeSessionStartMs
+                    o.activeSessionStartMs == n.activeSessionStartMs &&
+                    o.xpEarned == n.xpEarned
                 }
             }
             .map { list -> list.map { it.toDomain() } }
@@ -103,16 +100,4 @@ class DailyLogRepositoryImpl @Inject constructor(
 
     override suspend fun getDailyStateOnce(habitId: Int, date: String): HabitDailyState? =
         habitDao.getDailyStateOnce(habitId, date)?.toDomain()
-
-    override fun getTotalXPStream(): Flow<Int> = 
-        habitDao.getTotalXP().map { it ?: 0 }.flowOn(Dispatchers.Default)
-
-    override suspend fun addXP(xpToAdd: Int) {
-        database.withTransaction {
-            val current = settingsDao.getSettingsOnce() ?: SettingsEntity()
-            settingsDao.upsertSettings(
-                current.copy(totalXP = current.totalXP + xpToAdd)
-            )
-        }
-    }
 }

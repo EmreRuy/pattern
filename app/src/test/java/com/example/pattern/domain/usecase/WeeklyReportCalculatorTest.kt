@@ -56,10 +56,32 @@ class WeeklyReportCalculatorTest {
         assertEquals(listOf(2, 1, 1, 1, 1, 1, 1), report.days.map { it.scheduled })
         assertEquals(0.5f, report.rate)
         assertEquals(0f, report.previousRate)
-        assertEquals(4 * 15, report.xp)
         assertEquals(listOf(2), report.bestHabits.map { it.habitId })
         assertEquals(1, report.habitToWatch?.habitId)
         assertTrue(report.hasEarlierWeek)
+    }
+
+    @Test
+    fun `XP is what the week's completions earned`() {
+        fun earned(habitId: Int, date: String, xp: Int) =
+            HabitDailyState(habitId = habitId, date = date, isCompleted = true, xpEarned = xp)
+
+        val report = calculateWeeklyReport(
+            habits = listOf(habit(1), habit(2)),
+            history = listOf(
+                earned(1, "2026-11-30", 15),
+                earned(2, "2026-12-06", 20),
+                // The week before, the week after and a habit that is gone do not count.
+                earned(1, "2026-11-29", 15),
+                earned(1, "2026-12-07", 15),
+                earned(9, "2026-12-01", 15)
+            ),
+            completedDates = emptyMap(),
+            weekStart = lastWeek,
+            today = today
+        )
+
+        assertEquals(35, report.xp)
     }
 
     @Test

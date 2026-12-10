@@ -14,7 +14,4 @@ interface DailyLogRepository {
     suspend fun getDailyStatesForHabitOnce(habitId: Int): List<HabitDailyState>
     suspend fun upsertDailyState(state: HabitDailyState)
     suspend fun getDailyStateOnce(habitId: Int, date: String): HabitDailyState?
-    
-    fun getTotalXPStream(): Flow<Int>
-    suspend fun addXP(xpToAdd: Int)
 }

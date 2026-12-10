@@ -39,4 +39,19 @@ class HabitDailyStateTest {
         
         assertEquals(2500L, totalTime)
     }
+
+    private val day = HabitDailyState(habitId = 1, date = "2026-01-05", accumulatedTimeMs = 60_000, completedCount = 2)
+
+    @Test
+    fun `completing records the XP and the moment, and keeps the rest`() {
+        assertEquals(
+            day.copy(isCompleted = true, xpEarned = 20, completedAtMs = 42),
+            day.complete(xp = 20, atMs = 42)
+        )
+    }
+
+    @Test
+    fun `uncompleting takes back the XP and the moment, and keeps the rest`() {
+        assertEquals(day, day.complete(xp = 20, atMs = 42).uncomplete())
+    }
 }

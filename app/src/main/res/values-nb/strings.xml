@@ -86,7 +86,7 @@
     <string name="detail_no_reminder">Ingen påminnelse</string>
     <string name="detail_label_created">Opprettet</string>
     <string name="detail_delete_title">Slette vanen?</string>
-    <string name="detail_delete_warning">Dette fjerner rekken, fremgangen og historikken din permanent. Handlingen kan ikke angres.</string>
+    <string name="detail_delete_warning">Dette sletter rekken, historikken og XP-en du har tjent med denne vanen, permanent. Handlingen kan ikke angres.</string>
     <string name="detail_delete_confirm">Slett</string>
     <string name="detail_edit_desc">Rediger vanen</string>
     <string name="detail_delete_desc">Slett denne vanen</string>

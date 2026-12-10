@@ -1,7 +1,6 @@
 package com.example.pattern.domain.experience
 
 import com.example.pattern.domain.model.Habit
-import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.HabitType
 import com.example.pattern.domain.model.LevelInfo
 import com.example.pattern.domain.model.LevelTitle
@@ -15,39 +14,18 @@ object ExperienceUtils {
     private const val XP_BUILD_PER_15_MINS = 5
 
     private val THRESHOLDS = listOf(0, 100, 300, 700, 1500, 3100, 6300, 12700, 25500, 51100, 102300, 204700)
-    /**
-     * Calculates XP for a single habit completion.
-     */
-    fun calculateHabitXP(habit: Habit, dailyState: HabitDailyState): Int {
-        if (!dailyState.isCompleted) return 0
 
-        return when (habit.type) {
-            HabitType.TASK -> XP_TASK_COMPLETION
-            HabitType.QUIT -> XP_QUIT_COMPLETION
-            HabitType.BUILD -> {
-                val durationBonus = ((habit.durationInMinutes ?: 0) / 15) * XP_BUILD_PER_15_MINS
-                XP_BUILD_BASE + durationBonus
-            }
-        }
+    /**
+     * The XP a completion of the [habit] earns with its current settings: a Grow habit earns more
+     * the longer it lasts. It is stored with the completion, so a later change does not rewrite it.
+     */
+    fun xpForCompletion(habit: Habit): Int = when (habit.type) {
+        HabitType.TASK -> XP_TASK_COMPLETION
+        HabitType.QUIT -> XP_QUIT_COMPLETION
+        HabitType.BUILD -> XP_BUILD_BASE + ((habit.durationInMinutes ?: 0) / 15) * XP_BUILD_PER_15_MINS
     }
 
-    /**
-     * Calculates the maximum possible XP for a habit in a single day.
-     */
-    fun calculateMaxXP(habit: Habit): Int {
-        return when (habit.type) {
-            HabitType.TASK -> XP_TASK_COMPLETION
-            HabitType.QUIT -> XP_QUIT_COMPLETION
-            HabitType.BUILD -> {
-                val durationBonus = ((habit.durationInMinutes ?: 0) / 15) * XP_BUILD_PER_15_MINS
-                XP_BUILD_BASE + durationBonus
-            }
-        }
-    }
-
-    /**
-     * Determines Level and Title based on total accumulated XP.
-     */
+    /** The mastery level a habit has reached with [totalXP]. */
     fun getLevelInfo(totalXP: Int): LevelInfo {
         val index = THRESHOLDS.indexOfLast { totalXP >= it }.coerceAtLeast(0)
         val currentThreshold = THRESHOLDS[index]

@@ -28,4 +28,11 @@ internal fun BackupDto.requireValid() {
             throw InvalidBackupException("Habit ${habit.id} has invalid scheduled days: ${habit.scheduledDays}")
         }
     }
+    dailyStates.forEach { state ->
+        // Only a completion earns XP, and never a negative amount.
+        val isValidXp = if (state.isCompleted) state.xpEarned >= 0 else state.xpEarned == 0
+        if (!isValidXp) {
+            throw InvalidBackupException("Day ${state.date} of habit ${state.habitId} has invalid XP: ${state.xpEarned}")
+        }
+    }
 }

@@ -11,7 +11,6 @@ import com.example.pattern.di.DefaultDispatcher
 import com.example.pattern.domain.time.AppClock
 import com.example.pattern.ui.model.HabitCardModel
 import com.example.pattern.ui.screens.homeScreen.mapper.HabitProjectionMapper
-import com.example.pattern.domain.experience.ExperienceUtils
 import com.example.pattern.domain.model.TimePeriod
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -43,11 +42,6 @@ class HomeViewModel @Inject constructor(
     private val _selectedDate = savedStateHandle.getStateFlow("selected_date", clock.today())
     private val _todayFlow = MutableStateFlow(clock.today())
 
-    private val levelInfoFlow = habitRepository.getSettingsStream()
-        .map { settings -> ExperienceUtils.getLevelInfo(settings?.totalXP ?: 0) }
-        .distinctUntilChanged()
-        .onStart { emit(ExperienceUtils.getLevelInfo(0)) }
-
     private val timePeriodFlow = flow {
         while (true) {
             emit(currentTimePeriod())
@@ -58,10 +52,9 @@ class HomeViewModel @Inject constructor(
     val uiState: StateFlow<HomeUiState> = combine(
         combine(_selectedDate, _todayFlow) { date, today -> date to today },
         _todayFlow.flatMapLatest { today -> getHabitProjectionDataUseCase(today) },
-        levelInfoFlow,
         timePeriodFlow,
         habitRepository.getAllHabitsStream().map { it.isNotEmpty() }.distinctUntilChanged()
-    ) { dateAndToday, projectionData, level, timePeriod, hasHabits ->
+    ) { dateAndToday, projectionData, timePeriod, hasHabits ->
         val (date, today) = dateAndToday
         
         HomeUiState.Success(
@@ -70,7 +63,6 @@ class HomeViewModel @Inject constructor(
             projectionData = projectionData,
             completions = projectionData.completions,
             hasAnyHabits = hasHabits,
-            levelInfo = level,
             timePeriod = timePeriod,
             isLoading = false
         ) as HomeUiState
@@ -86,7 +78,6 @@ class HomeViewModel @Inject constructor(
         initialValue = HomeUiState.Success(
             selectedDate = _selectedDate.value,
             today = _todayFlow.value,
-            levelInfo = ExperienceUtils.getLevelInfo(0),
             timePeriod = currentTimePeriod(),
             isLoading = true
         )

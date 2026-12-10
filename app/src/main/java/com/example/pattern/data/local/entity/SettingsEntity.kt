@@ -26,10 +26,7 @@ data class SettingsEntity(
     val startTime: String = "22:00",
 
     @ColumnInfo(name = "end_time")
-    val endTime: String = "08:00",
-
-    @ColumnInfo(name = "total_xp")
-    val totalXP: Int = 0
+    val endTime: String = "08:00"
 ) {
     fun isQuietTime(now: LocalTime = LocalTime.now()): Boolean {
         if (!quietHoursEnabled) return false

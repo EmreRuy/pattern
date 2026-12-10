@@ -3,7 +3,6 @@ package com.example.pattern.ui.screens.homeScreen
 import androidx.compose.runtime.Immutable
 import com.example.pattern.domain.model.TimePeriod
 import com.example.pattern.domain.model.DayCompletion
-import com.example.pattern.domain.model.LevelInfo
 import com.example.pattern.domain.usecase.HabitProjectionData
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf
@@ -19,7 +18,6 @@ sealed interface HomeUiState {
         val projectionData: HabitProjectionData? = null,
         val completions: ImmutableMap<LocalDate, DayCompletion> = persistentMapOf(),
         val hasAnyHabits: Boolean = false,
-        val levelInfo: LevelInfo,
         val timePeriod: TimePeriod = TimePeriod.MORNING,
         val isLoading: Boolean = false
     ) : HomeUiState {

@@ -17,7 +17,7 @@ import javax.inject.Inject
  * 
  * Top 1% Refinements:
  * 1. Concurrency Safety: Uses a Mutex to prevent double-tap race conditions.
- * 2. Atomic XP: All operations are wrapped in DB transactions.
+ * 2. Atomic XP: The XP a completion earns is written with it, in the same transaction.
  * 3. Clock-Jump Protection: Uses clock.elapsedRealtimeMs() for live sessions.
  */
 class UpdateHabitProgressUseCase @Inject constructor(
@@ -95,27 +95,20 @@ class UpdateHabitProgressUseCase @Inject constructor(
             val finalDuration = calculateSessionDuration(habitId, currentDaily.activeSessionStartMs)
             val finalAccumulated = currentDaily.accumulatedTimeMs + finalDuration
 
-            val updated = currentDaily.copy(
-                isCompleted = true,
-                accumulatedTimeMs = finalAccumulated,
-                activeSessionStartMs = null,
-                completedAtMs = completionMoment(date)
-            )
+            val updated = currentDaily
+                .copy(accumulatedTimeMs = finalAccumulated, activeSessionStartMs = null)
+                .complete(ExperienceUtils.xpForCompletion(habit), completionMoment(date))
             dailyLogRepository.upsertDailyState(updated)
-            dailyLogRepository.addXP(ExperienceUtils.calculateHabitXP(habit, updated))
             activeSessionElapsedStarts.remove(habitId)
         }
     }
 
     suspend fun unfinishTimer(habitId: Int, date: LocalDate) = mutex.withLock {
         habitRepository.withTransaction {
-            val dateStr = date.toString()
-            val habit = habitRepository.getHabitOnce(habitId) ?: return@withTransaction
-            val currentDaily = dailyLogRepository.getDailyStateOnce(habitId, dateStr) ?: return@withTransaction
+            val currentDaily = dailyLogRepository.getDailyStateOnce(habitId, date.toString()) ?: return@withTransaction
             if (!currentDaily.isCompleted) return@withTransaction
-            
-            dailyLogRepository.upsertDailyState(currentDaily.copy(isCompleted = false, completedAtMs = null))
-            dailyLogRepository.addXP(-ExperienceUtils.calculateHabitXP(habit, currentDaily))
+
+            dailyLogRepository.upsertDailyState(currentDaily.uncomplete())
         }
     }
 
@@ -129,16 +122,14 @@ class UpdateHabitProgressUseCase @Inject constructor(
 
             if (wasCompleted == completed) return@withTransaction
 
-            val taskCount = habit.taskCount ?: 1
-            val updatedState = (currentDaily ?: HabitDailyState(habitId = habitId, date = dateStr)).copy(
-                isCompleted = completed,
-                completedCount = if (completed) taskCount else 0,
-                completedAtMs = if (completed) completionMoment(date) else null
-            )
+            val state = currentDaily ?: HabitDailyState(habitId = habitId, date = dateStr)
+            val updatedState = if (completed) {
+                state.copy(completedCount = habit.taskCount ?: 1)
+                    .complete(ExperienceUtils.xpForCompletion(habit), completionMoment(date))
+            } else {
+                state.copy(completedCount = 0).uncomplete()
+            }
             dailyLogRepository.upsertDailyState(updatedState)
-
-            val xpChange = ExperienceUtils.calculateHabitXP(habit, updatedState)
-            dailyLogRepository.addXP(if (completed) xpChange else -xpChange)
         }
     }
 
@@ -151,19 +142,13 @@ class UpdateHabitProgressUseCase @Inject constructor(
             val taskCount = habit.taskCount ?: 1
             if (currentDaily.completedCount >= taskCount) return@withTransaction
 
-            val newCount = currentDaily.completedCount + 1
-            val isNewlyCompleted = newCount >= taskCount
-
-            val updatedState = currentDaily.copy(
-                completedCount = newCount,
-                isCompleted = isNewlyCompleted,
-                completedAtMs = if (isNewlyCompleted) completionMoment(date) else null
-            )
-            dailyLogRepository.upsertDailyState(updatedState)
-
-            if (isNewlyCompleted) {
-                dailyLogRepository.addXP(ExperienceUtils.calculateHabitXP(habit, updatedState))
+            val counted = currentDaily.copy(completedCount = currentDaily.completedCount + 1)
+            val updatedState = if (counted.completedCount >= taskCount) {
+                counted.complete(ExperienceUtils.xpForCompletion(habit), completionMoment(date))
+            } else {
+                counted.uncomplete()
             }
+            dailyLogRepository.upsertDailyState(updatedState)
         }
     }
 

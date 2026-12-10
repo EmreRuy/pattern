@@ -1,6 +1,5 @@
 package com.example.pattern.domain.usecase
 
-import com.example.pattern.domain.experience.ExperienceUtils
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.HabitDraft
@@ -28,11 +27,13 @@ class UpdateHabitUseCase @Inject constructor(
         if (updated != null) reminderScheduler.schedule(updated)
     }
 
-    /** Progress cannot be carried over to another type, and neither can the XP earned with it. */
+    /**
+     * Progress cannot be carried over to another type, and neither can the XP earned with it: today
+     * starts over, which takes back today's XP. Earlier days keep theirs.
+     */
     private suspend fun resetToday(habit: Habit) {
         val today = clock.today().toString()
-        val state = dailyLogRepository.getDailyStateOnce(habit.id, today) ?: return
+        dailyLogRepository.getDailyStateOnce(habit.id, today) ?: return
         dailyLogRepository.upsertDailyState(HabitDailyState(habitId = habit.id, date = today))
-        if (state.isCompleted) dailyLogRepository.addXP(-ExperienceUtils.calculateHabitXP(habit, state))
     }
 }

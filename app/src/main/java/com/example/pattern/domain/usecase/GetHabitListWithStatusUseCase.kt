@@ -45,14 +45,11 @@ class GetHabitListWithStatusUseCase @Inject constructor(
                 
                 val isCompleted = todayState.isCompleted
 
-                val currentXP = ExperienceUtils.calculateHabitXP(habit, todayState)
-                val maxXP = ExperienceUtils.calculateMaxXP(habit)
-                
                 HabitStatusModel(
                     habit = habit,
                     isCompleted = isCompleted,
-                    currentXP = currentXP,
-                    maxXP = maxXP
+                    currentXP = todayState.xpEarned,
+                    maxXP = ExperienceUtils.xpForCompletion(habit)
                 )
             }.toImmutableList()
         }

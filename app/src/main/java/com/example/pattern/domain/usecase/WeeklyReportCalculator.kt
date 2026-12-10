@@ -1,6 +1,5 @@
 package com.example.pattern.domain.usecase
 
-import com.example.pattern.domain.experience.ExperienceUtils
 import com.example.pattern.domain.model.DayAttendance
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitConsistency
@@ -56,13 +55,9 @@ internal fun calculateWeeklyReport(
     }
 
     val habitIds = habits.mapTo(HashSet()) { it.id }
-    val timeMs = history
-        .filter { it.habitId in habitIds && it.accumulatedTimeMs > 0L && LocalDate.parse(it.date) in week }
-        .sumOf { it.accumulatedTimeMs }
-    val xp = habits.sumOf { habit ->
-        val completions = completedDates[habit.id].orEmpty().count { it in week && !it.isAfter(today) }
-        completions * ExperienceUtils.calculateMaxXP(habit)
-    }
+    val weekHistory = history.filter { it.habitId in habitIds && LocalDate.parse(it.date) in week }
+    val timeMs = weekHistory.sumOf { it.accumulatedTimeMs }
+    val xp = weekHistory.sumOf { it.xpEarned }
 
     return WeeklyReport(
         weekStart = weekStart,

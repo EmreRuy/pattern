@@ -87,15 +87,15 @@ class UpdateHabitUseCaseTest {
 
     @Test
     fun `another type resets today and takes back its XP`() = runTest {
-        val today = HabitDailyState(habitId = 7, date = monday.toString(), isCompleted = true, accumulatedTimeMs = 5)
+        val today = HabitDailyState(habitId = 7, date = monday.toString(), isCompleted = true, accumulatedTimeMs = 5, xpEarned = 20)
         coEvery { dailyLogRepository.getDailyStateOnce(7, monday.toString()) } returns today
 
         val habit = update(draft.copy(type = HabitType.TASK))
 
         assertEquals(3, habit.taskCount)
         assertNull(habit.durationInMinutes)
+        // A fresh day: not completed, no time and no XP.
         coVerify { dailyLogRepository.upsertDailyState(HabitDailyState(habitId = 7, date = monday.toString())) }
-        coVerify { dailyLogRepository.addXP(-20) }
     }
 
     @Test

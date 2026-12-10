@@ -6,9 +6,7 @@ import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 data class ProfileStats(
-    val levelInfo: LevelInfo,
     val successTrend: SuccessTrend,
-    val totalXp: Int,
     val totalHabits: Int,
     /** The habits completed most reliably in the last 30 days, the most reliable first. */
     val mostConsistent: ImmutableList<HabitConsistency>,

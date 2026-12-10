@@ -7,8 +7,7 @@ import java.time.LocalTime
 data class Settings(
     val quietHoursEnabled: Boolean = false,
     val startTime: String = "22:00",
-    val endTime: String = "08:00",
-    val totalXP: Int = 0
+    val endTime: String = "08:00"
 ) {
     fun isQuietTime(now: LocalTime = LocalTime.now()): Boolean {
         if (!quietHoursEnabled) return false

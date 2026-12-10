@@ -75,7 +75,7 @@ class HabitDetailsViewModel @Inject constructor(
         val dailyStates = this.history
         val today = clock.today()
         val streakInfo = streakCalculator.calculate(habit, dailyStates, today)
-        val totalXP = dailyStates.sumOf { ExperienceUtils.calculateHabitXP(habit, it) }
+        val totalXP = dailyStates.sumOf { it.xpEarned }
         
         return HabitDetailsUi(
             id = habit.id,

@@ -87,7 +87,7 @@
     <string name="detail_no_reminder">No reminder set</string>
     <string name="detail_label_created">Created on</string>
     <string name="detail_delete_title">Delete habit?</string>
-    <string name="detail_delete_warning">This will remove your streak, progress, and history permanently. This action cannot be undone.</string>
+    <string name="detail_delete_warning">This will permanently remove your streak, history and the XP this habit earned. This action cannot be undone.</string>
     <string name="detail_delete_confirm">Delete</string>
     <string name="detail_edit_desc">Edit habit details</string>
     <string name="detail_delete_desc">Delete this habit</string>

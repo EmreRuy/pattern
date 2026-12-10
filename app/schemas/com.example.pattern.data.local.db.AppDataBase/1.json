@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "bae4e2d5b524f1e281f21a37f24e0857",
+    "identityHash": "89995fdf5b42ea26feb0e29e692bc535",
     "entities": [
       {
         "tableName": "habits",
@@ -93,7 +93,7 @@
       },
       {
         "tableName": "habit_daily_state",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`habit_id` INTEGER NOT NULL, `date` TEXT NOT NULL, `accumulated_time_ms` INTEGER NOT NULL, `active_session_start_ms` INTEGER, `is_completed` INTEGER NOT NULL, `completed_count` INTEGER NOT NULL DEFAULT 0, `completed_at_ms` INTEGER, PRIMARY KEY(`habit_id`, `date`), FOREIGN KEY(`habit_id`) REFERENCES `habits`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`habit_id` INTEGER NOT NULL, `date` TEXT NOT NULL, `accumulated_time_ms` INTEGER NOT NULL, `active_session_start_ms` INTEGER, `is_completed` INTEGER NOT NULL, `completed_count` INTEGER NOT NULL DEFAULT 0, `completed_at_ms` INTEGER, `xp_earned` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`habit_id`, `date`), FOREIGN KEY(`habit_id`) REFERENCES `habits`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "habitId",
@@ -135,6 +135,13 @@
             "fieldPath": "completedAtMs",
             "columnName": "completed_at_ms",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "xpEarned",
+            "columnName": "xp_earned",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -171,7 +178,7 @@
       },
       {
         "tableName": "settings_table",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `quiet_hours_enabled` INTEGER NOT NULL, `start_time` TEXT NOT NULL, `end_time` TEXT NOT NULL, `total_xp` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `quiet_hours_enabled` INTEGER NOT NULL, `start_time` TEXT NOT NULL, `end_time` TEXT NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -196,12 +203,6 @@
             "columnName": "end_time",
             "affinity": "TEXT",
             "notNull": true
-          },
-          {
-            "fieldPath": "totalXP",
-            "columnName": "total_xp",
-            "affinity": "INTEGER",
-            "notNull": true
           }
         ],
         "primaryKey": {
@@ -214,7 +215,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bae4e2d5b524f1e281f21a37f24e0857')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '89995fdf5b42ea26feb0e29e692bc535')"
     ]
   }
 }

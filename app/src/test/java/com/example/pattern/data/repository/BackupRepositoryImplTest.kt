@@ -6,6 +6,7 @@ import com.example.pattern.data.local.dao.HabitDao
 import com.example.pattern.data.local.dao.SettingsDao
 import com.example.pattern.data.local.db.AppDataBase
 import com.example.pattern.data.local.entity.Habit
+import com.example.pattern.data.local.entity.HabitDailyState
 import com.example.pattern.data.local.entity.HabitType
 import com.example.pattern.data.model.BackupDto
 import com.example.pattern.data.model.InvalidBackupException
@@ -64,6 +65,30 @@ class BackupRepositoryImplTest {
         assertThrows<InvalidBackupException> {
             backup(habit(1, 0b1111111), habit(2, 0), habit(3, 1)).requireValid()
         }
+    }
+
+    private fun backupWithDay(isCompleted: Boolean, xpEarned: Int) = BackupDto(
+        habits = listOf(habit(1, 0b1111111)),
+        dailyStates = listOf(
+            HabitDailyState(habitId = 1, date = "2026-01-05", isCompleted = isCompleted, xpEarned = xpEarned)
+        ),
+        settings = null
+    )
+
+    @Test
+    fun `a completed day with its XP is valid`() {
+        assertDoesNotThrow { backupWithDay(isCompleted = true, xpEarned = 20).requireValid() }
+        assertDoesNotThrow { backupWithDay(isCompleted = false, xpEarned = 0).requireValid() }
+    }
+
+    @Test
+    fun `negative XP is invalid`() {
+        assertThrows<InvalidBackupException> { backupWithDay(isCompleted = true, xpEarned = -15).requireValid() }
+    }
+
+    @Test
+    fun `XP on a day that is not completed is invalid`() {
+        assertThrows<InvalidBackupException> { backupWithDay(isCompleted = false, xpEarned = 15).requireValid() }
     }
 
     @Test

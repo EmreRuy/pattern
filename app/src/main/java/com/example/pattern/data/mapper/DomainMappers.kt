@@ -79,7 +79,8 @@ fun LocalDailyState.toDomain(): HabitDailyState = HabitDailyState(
     activeSessionStartMs = activeSessionStartMs,
     isCompleted = isCompleted,
     completedCount = completedCount,
-    completedAtMs = completedAtMs
+    completedAtMs = completedAtMs,
+    xpEarned = xpEarned
 )
 
 fun HabitDailyState.toLocal(): LocalDailyState = LocalDailyState(
@@ -89,7 +90,8 @@ fun HabitDailyState.toLocal(): LocalDailyState = LocalDailyState(
     activeSessionStartMs = activeSessionStartMs,
     isCompleted = isCompleted,
     completedCount = completedCount,
-    completedAtMs = completedAtMs
+    completedAtMs = completedAtMs,
+    xpEarned = xpEarned
 )
 
 fun LocalHabitWithHistory.toDomain(): HabitWithHistory = HabitWithHistory(
@@ -100,13 +102,11 @@ fun LocalHabitWithHistory.toDomain(): HabitWithHistory = HabitWithHistory(
 fun SettingsEntity.toDomain(): Settings = Settings(
     quietHoursEnabled = quietHoursEnabled,
     startTime = startTime,
-    endTime = endTime,
-    totalXP = totalXP
+    endTime = endTime
 )
 
 fun Settings.toLocal(): SettingsEntity = SettingsEntity(
     quietHoursEnabled = quietHoursEnabled,
     startTime = startTime,
-    endTime = endTime,
-    totalXP = totalXP
+    endTime = endTime
 )
