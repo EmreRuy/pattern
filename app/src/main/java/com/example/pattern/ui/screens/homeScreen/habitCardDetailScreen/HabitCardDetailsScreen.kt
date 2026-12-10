@@ -31,7 +31,8 @@ fun HabitCardDetailsScreen(
     habit: HabitDetailsUi,
     onBack: () -> Unit,
     onDelete: () -> Unit,
-    onEdit: () -> Unit = {}
+    onEdit: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     val accentColor = habit.accentColor
     val scrollState = rememberScrollState()
@@ -41,6 +42,7 @@ fun HabitCardDetailsScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.navigationBarsPadding()) },
         topBar = {
             PageTopBar(title = habit.name, onBack = onBack) {
                 IconButton(onClick = onEdit) {

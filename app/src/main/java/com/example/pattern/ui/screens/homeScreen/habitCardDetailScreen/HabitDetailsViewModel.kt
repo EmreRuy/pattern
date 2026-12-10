@@ -1,9 +1,12 @@
 package com.example.pattern.ui.screens.homeScreen.habitCardDetailScreen
 
+import android.util.Log
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pattern.R
 import com.example.pattern.di.DefaultDispatcher
 import com.example.pattern.domain.experience.ExperienceUtils
 import com.example.pattern.domain.model.HabitWithHistory
@@ -16,9 +19,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.DayOfWeek
 import javax.inject.Inject
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.flowOn
@@ -29,9 +35,22 @@ import kotlinx.coroutines.launch
 @Immutable
 sealed interface HabitDetailsUiState {
     data object Loading : HabitDetailsUiState
-    data class Success(val habit: HabitDetailsUi) : HabitDetailsUiState
+
+    data class Success(
+        val habit: HabitDetailsUi,
+        /** True once the habit has been deleted, when the page closes. */
+        val isDeleted: Boolean = false,
+        /** A message to show once, such as why the habit could not be deleted. */
+        @param:StringRes val message: Int? = null
+    ) : HabitDetailsUiState
+
     data object Error : HabitDetailsUiState
 }
+
+private const val TAG = "HabitDetailsViewModel"
+
+/** Where the deletion of the habit stands. */
+private enum class Deletion { NotRequested, InProgress, Done }
 
 @HiltViewModel
 class HabitDetailsViewModel @Inject constructor(
@@ -44,20 +63,23 @@ class HabitDetailsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val habitId: Int = checkNotNull(savedStateHandle["habitId"])
-    private var isDeleting = false
+    private val deletion = MutableStateFlow(Deletion.NotRequested)
+    private val message = MutableStateFlow<Int?>(null)
 
-    val uiState: StateFlow<HabitDetailsUiState> = repository.getHabitWithHistoryStream(habitId)
+    private val habitDetails = repository.getHabitWithHistoryStream(habitId)
         .distinctUntilChanged()
-        .map { habitWithHistory ->
-            if (habitWithHistory == null) {
-                HabitDetailsUiState.Error
-            } else {
-                HabitDetailsUiState.Success(habitWithHistory.toUi())
-            }
-        }
+        .map { it?.toUi() }
         .flowOn(defaultDispatcher)
-        // A deleted habit stays visible while its page closes.
-        .filterNot { it is HabitDetailsUiState.Error && isDeleting }
+        // Once the user deletes it, the habit stays on the page while the page closes.
+        .filterNot { it == null && deletion.value != Deletion.NotRequested }
+
+    val uiState: StateFlow<HabitDetailsUiState> = combine(habitDetails, deletion, message) { habit, deletionStatus, userMessage ->
+        if (habit == null) {
+            HabitDetailsUiState.Error
+        } else {
+            HabitDetailsUiState.Success(habit, isDeleted = deletionStatus == Deletion.Done, message = userMessage)
+        }
+    }
         .distinctUntilChanged()
         .stateIn(
             viewModelScope,
@@ -65,9 +87,26 @@ class HabitDetailsViewModel @Inject constructor(
             HabitDetailsUiState.Loading
         )
 
+    /** Deletes the habit; the page closes once it is gone, or shows why it could not be deleted. */
     fun onDelete() {
-        isDeleting = true
-        viewModelScope.launch { deleteHabit(habitId) }
+        if (deletion.value != Deletion.NotRequested) return
+        deletion.value = Deletion.InProgress
+        viewModelScope.launch {
+            try {
+                deleteHabit(habitId)
+                deletion.value = Deletion.Done
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to delete habit $habitId", e)
+                deletion.value = Deletion.NotRequested
+                message.value = R.string.error_generic
+            }
+        }
+    }
+
+    fun onMessageShown() {
+        message.value = null
     }
 
     private fun HabitWithHistory.toUi(): HabitDetailsUi {
