@@ -4,6 +4,7 @@ import com.example.pattern.data.local.entity.Habit
 import com.example.pattern.data.local.entity.HabitDailyState
 import com.example.pattern.data.local.entity.SettingsEntity
 import com.google.gson.annotations.SerializedName
+import java.io.IOException
 
 data class BackupDto(
     @SerializedName("habits")
@@ -13,3 +14,18 @@ data class BackupDto(
     @SerializedName("settings")
     val settings: SettingsEntity?
 )
+
+/** A backup file that could be read but holds data the app cannot use. */
+class InvalidBackupException(message: String) : IOException(message)
+
+/** At least one day, and no bit beyond Sunday: see [Habit.scheduledDays]. */
+private val ValidScheduledDays = 1..0b1111111
+
+/** Throws [InvalidBackupException] if the backup cannot be restored as it is. */
+internal fun BackupDto.requireValid() {
+    habits.forEach { habit ->
+        if (habit.scheduledDays !in ValidScheduledDays) {
+            throw InvalidBackupException("Habit ${habit.id} has invalid scheduled days: ${habit.scheduledDays}")
+        }
+    }
+}

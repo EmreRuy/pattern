@@ -7,6 +7,7 @@ import com.example.pattern.data.local.dao.HabitDao
 import com.example.pattern.data.local.dao.SettingsDao
 import com.example.pattern.data.local.db.AppDataBase
 import com.example.pattern.data.model.BackupDto
+import com.example.pattern.data.model.requireValid
 import com.example.pattern.di.IoDispatcher
 import com.example.pattern.domain.repository.BackupRepository
 import com.google.gson.Gson
@@ -41,6 +42,8 @@ class BackupRepositoryImpl @Inject constructor(
             ?: throw IOException("Cannot read the backup file")
         val backup = stream.bufferedReader().use { gson.fromJson(it, BackupDto::class.java) }
             ?: throw IOException("The backup file is empty")
+        // Before the transaction, so that an invalid backup leaves the current data untouched.
+        backup.requireValid()
         restore(backup)
     }
 
