@@ -20,8 +20,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -29,6 +31,7 @@ import javax.inject.Inject
 
 private const val TAG = "HabitFormViewModel"
 private const val MaxNameLength = 20
+private const val InputKey = "input"
 
 /** Edits the habit given by the navigation argument "habitId", or creates one if there is none. */
 @HiltViewModel
@@ -37,22 +40,33 @@ class HabitFormViewModel @Inject constructor(
     private val emojiRepository: EmojiRepository,
     private val createHabit: CreateHabitUseCase,
     private val updateHabit: UpdateHabitUseCase,
-    savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val habitId: Int? = savedStateHandle["habitId"]
 
+    /** What the user had entered before the process was killed, if it was. */
+    private val restoredInput: HabitFormInput? = savedStateHandle.get<String>(InputKey)?.let(HabitFormInput::decode)
+
     // Exposed directly: text fields lose characters if their value comes back with a delay.
     private val _uiState = MutableStateFlow(
-        HabitFormUiState(isEditing = habitId != null, isLoading = habitId != null)
+        HabitFormUiState(isEditing = habitId != null).let { blank ->
+            when {
+                restoredInput != null -> blank.withInput(restoredInput)
+                habitId != null -> blank.copy(isLoading = true)
+                else -> blank
+            }
+        }
     )
     val uiState: StateFlow<HabitFormUiState> = _uiState.asStateFlow()
 
     private var isSaving = false
 
     init {
-        if (habitId != null) loadHabit(habitId)
+        // A restored form keeps the user's changes instead of the habit as it is stored.
+        if (habitId != null && restoredInput == null) loadHabit(habitId)
         observeEmojis()
+        keepInput()
     }
 
     private fun loadHabit(id: Int) {
@@ -62,6 +76,16 @@ class HabitFormViewModel @Inject constructor(
                 if (habit == null) it.copy(isFinished = true) else it.withHabit(habit).copy(isLoading = false)
             }
         }
+    }
+
+    /** Keeps the input in the saved state, once the habit being edited has been filled in. */
+    private fun keepInput() {
+        _uiState
+            .filterNot { it.isLoading }
+            .map { it.input }
+            .distinctUntilChanged()
+            .onEach { savedStateHandle[InputKey] = it.encode() }
+            .launchIn(viewModelScope)
     }
 
     private fun observeEmojis() {

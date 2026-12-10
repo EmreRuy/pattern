@@ -3,6 +3,7 @@ package com.example.pattern.ui.screens.addHabitScreen
 import androidx.lifecycle.SavedStateHandle
 import com.example.pattern.R
 import com.example.pattern.domain.model.EmojiCategory
+import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDraft
 import com.example.pattern.domain.model.HabitEmoji
 import com.example.pattern.domain.model.HabitType
@@ -14,12 +15,14 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
@@ -63,13 +66,11 @@ class HabitFormViewModelTest {
     @AfterEach
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel(habitId: Int? = null) = HabitFormViewModel(
-        habitRepository,
-        emojiRepository,
-        createHabit,
-        updateHabit,
+    private fun savedState(habitId: Int? = null) =
         SavedStateHandle(if (habitId == null) emptyMap() else mapOf("habitId" to habitId))
-    )
+
+    private fun viewModel(habitId: Int? = null, savedState: SavedStateHandle = savedState(habitId)) =
+        HabitFormViewModel(habitRepository, emojiRepository, createHabit, updateHabit, savedState)
 
     private val HabitFormViewModel.state get() = uiState.value
 
@@ -161,6 +162,64 @@ class HabitFormViewModelTest {
 
         coVerify { updateHabit(7, draft.copy(name = "Read more")) }
         assertTrue(viewModel.state.isFinished)
+    }
+
+    @Test
+    fun `the input survives the process being killed`() = runTest {
+        val savedState = savedState()
+        viewModel(savedState = savedState).apply {
+            onNameChange("Run")
+            onTypeChange(HabitType.TASK)
+            onDayToggle(DayOfWeek.MONDAY)
+            onTaskCountChange(3)
+            onReminderEnabledChange(enabled = true, canNotify = true)
+            onReminderTimeChange("06:45")
+            onMotivationChange("Stay fit")
+        }
+        advanceUntilIdle()
+
+        val restored = viewModel(savedState = savedState).state
+        assertEquals("Run", restored.habitName)
+        assertEquals(HabitType.TASK, restored.habitType)
+        assertEquals(DayOfWeek.entries - DayOfWeek.MONDAY, restored.scheduledDays)
+        assertEquals(3, restored.taskCount)
+        assertTrue(restored.reminderEnabled)
+        assertEquals("06:45", restored.reminderTime)
+        assertEquals("Stay fit", restored.motivation)
+    }
+
+    @Test
+    fun `a restored edit keeps the user's changes instead of loading the habit again`() = runTest {
+        coEvery { habitRepository.getHabitOnce(7) } returns draft.toHabit(7, 0, LocalDate.of(2026, 1, 5))
+        val savedState = savedState(habitId = 7)
+        viewModel(habitId = 7, savedState).apply {
+            advanceUntilIdle()
+            onNameChange("Read more")
+        }
+        advanceUntilIdle()
+
+        val restored = viewModel(habitId = 7, savedState)
+        advanceUntilIdle()
+
+        assertFalse(restored.state.isLoading)
+        assertEquals("Read more", restored.state.habitName)
+        coVerify(exactly = 1) { habitRepository.getHabitOnce(7) }
+    }
+
+    @Test
+    fun `a habit still loading is loaded again, not restored as a blank form`() = runTest {
+        val habit = draft.toHabit(7, 0, LocalDate.of(2026, 1, 5))
+        val neverRead = CompletableDeferred<Habit>()
+        coEvery { habitRepository.getHabitOnce(7) } coAnswers { neverRead.await() } andThen habit
+        val savedState = savedState(habitId = 7)
+        viewModel(habitId = 7, savedState)
+        runCurrent()
+        // The process is killed before the habit has been read.
+
+        val restored = viewModel(habitId = 7, savedState)
+        advanceUntilIdle()
+
+        assertEquals("Read", restored.state.habitName)
     }
 
     @Test
