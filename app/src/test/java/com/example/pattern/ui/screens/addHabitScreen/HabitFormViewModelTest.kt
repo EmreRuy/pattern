@@ -82,6 +82,26 @@ class HabitFormViewModelTest {
     }
 
     @Test
+    fun `text beyond the limits is cut off`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onNameChange("a".repeat(21))
+        viewModel.onMotivationChange("b".repeat(201))
+
+        assertEquals("a".repeat(20), viewModel.state.habitName)
+        assertEquals("b".repeat(200), viewModel.state.motivation)
+    }
+
+    @Test
+    fun `text within the limits is kept whole`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onMotivationChange("b".repeat(200))
+
+        assertEquals("b".repeat(200), viewModel.state.motivation)
+    }
+
+    @Test
     fun `emojis are filtered by query and category`() = runTest {
         val viewModel = viewModel()
         viewModel.onEmojiSearchQueryChange("WAT")

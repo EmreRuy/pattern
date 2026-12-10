@@ -31,6 +31,7 @@ import javax.inject.Inject
 
 private const val TAG = "HabitFormViewModel"
 private const val MaxNameLength = 20
+private const val MaxMotivationLength = 200
 private const val InputKey = "input"
 
 /** Edits the habit given by the navigation argument "habitId", or creates one if there is none. */
@@ -125,7 +126,8 @@ class HabitFormViewModel @Inject constructor(
 
     fun onTaskCountChange(count: Int) = _uiState.update { it.copy(taskCount = count) }
 
-    fun onMotivationChange(motivation: String) = _uiState.update { it.copy(motivation = motivation) }
+    fun onMotivationChange(motivation: String) =
+        _uiState.update { it.copy(motivation = motivation.take(MaxMotivationLength)) }
 
     fun onColorSelected(color: String) =
         _uiState.update { it.copy(selectedColor = color, currentStep = HabitFormStep.Main) }
