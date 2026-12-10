@@ -4,6 +4,7 @@ import kotlinx.collections.immutable.toImmutableSet
 import java.time.DayOfWeek
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.example.pattern.R
 import com.example.pattern.domain.model.Habit
 import com.example.pattern.domain.model.HabitDailyState
 import com.example.pattern.domain.model.HabitType
@@ -15,6 +16,8 @@ import com.example.pattern.domain.usecase.GetHabitProjectionDataUseCase
 import com.example.pattern.domain.usecase.UpdateHabitProgressUseCase
 import com.example.pattern.testing.FakeAppClock
 import com.example.pattern.ui.screens.homeScreen.mapper.HabitProjectionMapper
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -27,9 +30,11 @@ import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -47,6 +52,7 @@ class HomeViewModelTest {
 
     private val habitRepository = mockk<HabitRepository>(relaxed = true)
     private val dailyLogRepository = mockk<DailyLogRepository>(relaxed = true)
+    private val updateHabitProgress = mockk<UpdateHabitProgressUseCase>(relaxed = true)
 
     @BeforeEach
     fun setup() {
@@ -67,7 +73,7 @@ class HomeViewModelTest {
         getHabitProjectionDataUseCase = GetHabitProjectionDataUseCase(
             habitRepository, dailyLogRepository, StreakCalculatorImpl()
         ),
-        updateHabitProgressUseCase = mockk<UpdateHabitProgressUseCase>(relaxed = true),
+        updateHabitProgressUseCase = updateHabitProgress,
         projectionMapper = HabitProjectionMapper(),
         savedStateHandle = savedStateHandle,
         clock = clock,
@@ -139,6 +145,34 @@ class HomeViewModelTest {
             while (state.selectedDate != start.plusDays(1)) state = awaitItem() as HomeUiState.Success
             assertEquals(start.plusDays(1), state.today)
             assertTrue(state.isSelectedDateToday)
+        }
+    }
+
+    @Test
+    fun `progress that cannot be saved is told to the user once`() = runTest {
+        coEvery { updateHabitProgress.toggleTask(1, clock.today(), true) } throws IOException("disk full")
+        val viewModel = createViewModel()
+
+        viewModel.uiState.test {
+            viewModel.onEvent(HomeUiEvent.OnTaskToggle(habitId = 1, date = clock.today(), completed = true))
+            assertEquals(R.string.error_generic, (viewModel.uiState.value as HomeUiState.Success).message)
+
+            viewModel.onEvent(HomeUiEvent.OnMessageShown)
+            assertNull((viewModel.uiState.value as HomeUiState.Success).message)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `saved progress shows no message`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.uiState.test {
+            viewModel.onEvent(HomeUiEvent.OnTaskToggle(habitId = 1, date = clock.today(), completed = true))
+
+            coVerify { updateHabitProgress.toggleTask(1, clock.today(), true) }
+            assertNull((viewModel.uiState.value as HomeUiState.Success).message)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 

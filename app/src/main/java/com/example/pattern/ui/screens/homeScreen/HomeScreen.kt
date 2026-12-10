@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -90,6 +92,15 @@ private fun HomeContent(
     val currentOnEvent by rememberUpdatedState(onEvent)
     val currentSelectedDate by rememberUpdatedState(state.selectedDate)
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val message = state.message?.let { stringResource(it) }
+    LaunchedEffect(message) {
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            currentOnEvent(HomeUiEvent.OnMessageShown)
+        }
+    }
+
     val calendarPagerState = rememberPagerState(
         initialPage = CalendarMathProvider.getWeekPageIndex(state.selectedDate),
         pageCount = { 50000 }
@@ -141,6 +152,7 @@ private fun HomeContent(
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             Column(
                 modifier = Modifier

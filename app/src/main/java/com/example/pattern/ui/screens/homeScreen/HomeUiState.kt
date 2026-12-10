@@ -1,5 +1,6 @@
 package com.example.pattern.ui.screens.homeScreen
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.example.pattern.domain.model.TimePeriod
 import com.example.pattern.domain.model.DayCompletion
@@ -19,7 +20,9 @@ sealed interface HomeUiState {
         val completions: ImmutableMap<LocalDate, DayCompletion> = persistentMapOf(),
         val hasAnyHabits: Boolean = false,
         val timePeriod: TimePeriod = TimePeriod.MORNING,
-        val isLoading: Boolean = false
+        val isLoading: Boolean = false,
+        /** A message to show once, such as why progress could not be saved. */
+        @param:StringRes val message: Int? = null
     ) : HomeUiState {
         val isSelectedDateToday: Boolean get() = selectedDate == today
     }
@@ -37,4 +40,5 @@ sealed interface HomeUiEvent {
     data class OnTimerUnfinish(val habitId: Int, val date: LocalDate) : HomeUiEvent
     data class OnTaskToggle(val habitId: Int, val date: LocalDate, val completed: Boolean) : HomeUiEvent
     data class OnTaskIncrement(val habitId: Int, val date: LocalDate) : HomeUiEvent
+    data object OnMessageShown : HomeUiEvent
 }

@@ -10,12 +10,7 @@ class Converters {
         return type.name
     }
 
+    /** Throws for an unknown type, so that a corrupt row is noticed instead of becoming another type. */
     @TypeConverter
-    fun toHabitType(name: String): HabitType {
-        return try {
-            HabitType.valueOf(name)
-        } catch (_: Exception) {
-            HabitType.BUILD // Default fallback
-        }
-    }
+    fun toHabitType(name: String): HabitType = HabitType.valueOf(name)
 }

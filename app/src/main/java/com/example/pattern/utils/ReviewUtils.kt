@@ -1,6 +1,7 @@
 package com.example.pattern.utils
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -8,6 +9,7 @@ import android.net.Uri
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.ktx.launchReview
 import com.google.android.play.core.ktx.requestReview
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -35,8 +37,10 @@ object ReviewUtils {
                 val reviewInfo = manager.requestReview()
                 // Launch the review flow
                 manager.launchReview(activity, reviewInfo)
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
-                // Fallback to Play Store on any error (e.g., no Play Services, quota reached)
+                // Any failure of the review flow, such as missing Play services, opens the Play Store.
                 redirectToPlayStore(context)
             }
         }
@@ -54,8 +58,8 @@ object ReviewUtils {
         
         try {
             context.startActivity(intent)
-        } catch (_: Exception) {
-            // Fallback for browsers or if Play Store app is missing
+        } catch (_: ActivityNotFoundException) {
+            // Without the Play Store app, the store page opens in the browser.
             val webIntent = Intent(Intent.ACTION_VIEW).apply {
                 data = "https://play.google.com/store/apps/details?id=$packageName".toUri()
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

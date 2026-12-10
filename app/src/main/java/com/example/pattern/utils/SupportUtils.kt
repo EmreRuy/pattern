@@ -1,5 +1,6 @@
 package com.example.pattern.utils
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -20,7 +21,7 @@ object SupportUtils {
         }
         try {
             context.startActivity(Intent.createChooser(emailIntent, context.getString(R.string.support_chooser_title)))
-        } catch (_: Exception) {
+        } catch (_: ActivityNotFoundException) {
             Toast.makeText(context, R.string.support_no_email_app, Toast.LENGTH_SHORT).show()
         }
     }

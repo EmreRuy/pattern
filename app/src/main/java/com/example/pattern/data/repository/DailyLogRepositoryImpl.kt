@@ -1,7 +1,5 @@
 package com.example.pattern.data.repository
 
-import android.database.sqlite.SQLiteConstraintException
-import android.util.Log
 import com.example.pattern.data.local.dao.HabitDao
 import com.example.pattern.data.mapper.toDomain
 import com.example.pattern.data.mapper.toLocal
@@ -83,16 +81,9 @@ class DailyLogRepositoryImpl @Inject constructor(
     override suspend fun getDailyStatesForHabitOnce(habitId: Int): List<HabitDailyState> =
         habitDao.getDailyStatesForHabitOnce(habitId).map { it.toDomain() }
 
+    /** Throws if the day cannot be saved, so that the caller can tell the user. */
     override suspend fun upsertDailyState(state: HabitDailyState) {
-        try {
-            habitDao.upsertDailyState(state.toLocal())
-        } catch (e: Exception) {
-            if (e is SQLiteConstraintException || e.message?.contains("FOREIGN KEY") == true) {
-                Log.w("DailyLogRepository", "Foreign key violation for habit ${state.habitId}: likely deleted. Ignoring upsert.")
-            } else {
-                Log.e("DailyLogRepository", "Error upserting daily state for habit ${state.habitId}", e)
-            }
-        }
+        habitDao.upsertDailyState(state.toLocal())
     }
 
     override suspend fun getDailyStateOnce(habitId: Int, date: String): HabitDailyState? =

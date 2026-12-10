@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pattern.R
 import com.example.pattern.domain.repository.HabitRepository
 import com.example.pattern.domain.usecase.GetHabitProjectionDataUseCase
 import com.example.pattern.domain.usecase.UpdateHabitProgressUseCase
@@ -13,6 +14,7 @@ import com.example.pattern.ui.model.HabitCardModel
 import com.example.pattern.ui.screens.homeScreen.mapper.HabitProjectionMapper
 import com.example.pattern.domain.model.TimePeriod
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -20,6 +22,8 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
+
+private const val TAG = "HomeViewModel"
 
 /**
  * The Home screen: the selected day, the habits projected onto the calendar and the user's actions
@@ -40,6 +44,7 @@ class HomeViewModel @Inject constructor(
 
     private val _selectedDate = savedStateHandle.getStateFlow("selected_date", clock.today())
     private val _todayFlow = MutableStateFlow(clock.today())
+    private val message = MutableStateFlow<Int?>(null)
 
     private val timePeriodFlow = flow {
         while (true) {
@@ -52,8 +57,9 @@ class HomeViewModel @Inject constructor(
         combine(_selectedDate, _todayFlow) { date, today -> date to today },
         _todayFlow.flatMapLatest { today -> getHabitProjectionDataUseCase(today) },
         timePeriodFlow,
-        habitRepository.getAllHabitsStream().map { it.isNotEmpty() }.distinctUntilChanged()
-    ) { dateAndToday, projectionData, timePeriod, hasHabits ->
+        habitRepository.getAllHabitsStream().map { it.isNotEmpty() }.distinctUntilChanged(),
+        message
+    ) { dateAndToday, projectionData, timePeriod, hasHabits, userMessage ->
         val (date, today) = dateAndToday
         
         HomeUiState.Success(
@@ -63,11 +69,12 @@ class HomeViewModel @Inject constructor(
             completions = projectionData.completions,
             hasAnyHabits = hasHabits,
             timePeriod = timePeriod,
-            isLoading = false
+            isLoading = false,
+            message = userMessage
         ) as HomeUiState
     }
     .catch { e ->
-        Log.e("HomeViewModel", "Failed to load habits", e)
+        Log.e(TAG, "Failed to load habits", e)
         emit(HomeUiState.Error)
     }
     .flowOn(defaultDispatcher)
@@ -102,13 +109,28 @@ class HomeViewModel @Inject constructor(
                     savedStateHandle["selected_date"] = event.date
                 }
             }
-            is HomeUiEvent.OnTimerStart -> viewModelScope.launch { updateHabitProgressUseCase.startTimer(event.habitId, event.date) }
-            is HomeUiEvent.OnTimerPause -> viewModelScope.launch { updateHabitProgressUseCase.pauseTimer(event.habitId, event.date) }
-            is HomeUiEvent.OnTimerResume -> viewModelScope.launch { updateHabitProgressUseCase.resumeTimer(event.habitId, event.date) }
-            is HomeUiEvent.OnTimerFinish -> viewModelScope.launch { updateHabitProgressUseCase.finishTimer(event.habitId, event.date) }
-            is HomeUiEvent.OnTimerUnfinish -> viewModelScope.launch { updateHabitProgressUseCase.unfinishTimer(event.habitId, event.date) }
-            is HomeUiEvent.OnTaskToggle -> viewModelScope.launch { updateHabitProgressUseCase.toggleTask(event.habitId, event.date, event.completed) }
-            is HomeUiEvent.OnTaskIncrement -> viewModelScope.launch { updateHabitProgressUseCase.incrementTask(event.habitId, event.date) }
+            is HomeUiEvent.OnTimerStart -> recordProgress { startTimer(event.habitId, event.date) }
+            is HomeUiEvent.OnTimerPause -> recordProgress { pauseTimer(event.habitId, event.date) }
+            is HomeUiEvent.OnTimerResume -> recordProgress { resumeTimer(event.habitId, event.date) }
+            is HomeUiEvent.OnTimerFinish -> recordProgress { finishTimer(event.habitId, event.date) }
+            is HomeUiEvent.OnTimerUnfinish -> recordProgress { unfinishTimer(event.habitId, event.date) }
+            is HomeUiEvent.OnTaskToggle -> recordProgress { toggleTask(event.habitId, event.date, event.completed) }
+            is HomeUiEvent.OnTaskIncrement -> recordProgress { incrementTask(event.habitId, event.date) }
+            HomeUiEvent.OnMessageShown -> message.value = null
+        }
+    }
+
+    /** Records progress on a habit, and tells the user if it could not be saved. */
+    private fun recordProgress(action: suspend UpdateHabitProgressUseCase.() -> Unit) {
+        viewModelScope.launch {
+            try {
+                updateHabitProgressUseCase.action()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to record progress", e)
+                message.value = R.string.error_generic
+            }
         }
     }
 
