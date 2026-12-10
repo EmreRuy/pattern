@@ -25,6 +25,15 @@ sealed interface Destination {
     data class EditHabit(val habitId: Int) : Destination
 
     @Serializable
+    data object ConsistencyDetail : Destination
+
+    @Serializable
+    data object RhythmDetail : Destination
+
+    @Serializable
+    data object WeeklyReport : Destination
+
+    @Serializable
     data object Settings : Destination
 
     @Serializable

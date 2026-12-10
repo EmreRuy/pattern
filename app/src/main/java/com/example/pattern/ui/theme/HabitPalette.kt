@@ -6,8 +6,9 @@ import com.example.pattern.domain.model.HabitType
 import kotlin.math.hypot
 
 /**
- * The colors a habit can have: a gray and pastels that only differ in hue, so that none of them
- * stands out from the monochrome design more than another. Habits store them as hex strings.
+ * The colors a habit can have: a gray, soft pastels, lighter, airy pastels and deeper, dusty
+ * pastels. The colors of a group are equally light, so that none of them stands out from the
+ * monochrome design more than another. Habits store them as hex strings.
  */
 object HabitPalette {
     const val STONE = "#BEBEBE"
@@ -23,24 +24,47 @@ object HabitPalette {
     const val LAVENDER = "#C0B6E4"
     const val ORCHID = "#D6AFD2"
 
+    const val BLUSH = "#FAC8D2"
+    const val PEACH = "#FACDAF"
+    const val BUTTER = "#E6D997"
+    const val PISTACHIO = "#C8E2AA"
+    const val MINT = "#A9E8CB"
+    const val ICE = "#AAE3EF"
+    const val PERIWINKLE = "#CDD6FB"
+    const val LILAC = "#EBCAF3"
+
+    const val CLAY = "#CC908A"
+    const val OCHRE = "#C09A6E"
+    const val MOSS = "#A0A771"
+    const val JADE = "#77B091"
+    const val LAGOON = "#65AFB8"
+    const val DENIM = "#7EA6CF"
+    const val IRIS = "#A499CC"
+    const val MAUVE = "#C28FB0"
+
     /** The color of a habit until the user picks another one. */
     const val DEFAULT = BLUE
 
-    val colors = listOf(
-        STONE, ROSE, CORAL, APRICOT, SAND, OLIVE,
-        SAGE, TEAL, SKY, BLUE, LAVENDER, ORCHID
+    private val softPastels = listOf(
+        ROSE, CORAL, APRICOT, SAND, OLIVE, SAGE,
+        TEAL, SKY, BLUE, LAVENDER, ORCHID
     )
 
-    private val pastels = colors - STONE
+    private val airyPastels = listOf(BLUSH, PEACH, BUTTER, PISTACHIO, MINT, ICE, PERIWINKLE, LILAC)
+
+    private val dustyPastels = listOf(CLAY, OCHRE, MOSS, JADE, LAGOON, DENIM, IRIS, MAUVE)
+
+    val colors = listOf(STONE) + softPastels + airyPastels + dustyPastels
 
     /**
      * The palette's version of any color, so that habits from before the palette, or from an old
-     * backup, fit in without changing what is stored. A malformed color becomes the default.
+     * backup, fit in without changing what is stored. They become soft pastels, and a malformed
+     * color becomes the default.
      */
     fun closestTo(colorHex: String): String {
         if (colorHex in colors) return colorHex
         val color = parseColor(colorHex)?.toOklab() ?: return DEFAULT
-        return if (color.chroma < GrayChroma) STONE else pastels.maxBy { color.hueSimilarity(it) }
+        return if (color.chroma < GrayChroma) STONE else softPastels.maxBy { color.hueSimilarity(it) }
     }
 
     private fun Oklab.hueSimilarity(colorHex: String): Float {
@@ -52,11 +76,14 @@ object HabitPalette {
 /** The color to show for a habit's stored [colorHex]. */
 fun habitColor(colorHex: String): Color = checkNotNull(parseColor(HabitPalette.closestTo(colorHex)))
 
-/** The color that stands for a type of habits. */
+/**
+ * The color that stands for a type of habits. None of them is close to the app's sage accent for
+ * progress, so that a type is never mistaken for an achievement.
+ */
 val HabitType.color: Color
     get() = habitColor(
         when (this) {
-            HabitType.BUILD -> HabitPalette.SAGE
+            HabitType.BUILD -> HabitPalette.TEAL
             HabitType.QUIT -> HabitPalette.ROSE
             HabitType.TASK -> HabitPalette.LAVENDER
         }

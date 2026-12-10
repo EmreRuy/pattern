@@ -126,31 +126,4 @@ interface HabitDao {
         ORDER BY date DESC
     """)
     suspend fun getDailyStatesForHabitOnce(habitId: Int): List<HabitDailyState>
-
-    // Task Completion
-    @Query("""
-        UPDATE habit_daily_state
-        SET is_completed = :completed,
-            completed_count = CASE 
-                WHEN :completed THEN (SELECT COALESCE(task_count, 1) FROM habits WHERE id = :habitId) 
-                ELSE 0 
-            END
-        WHERE habit_id = :habitId AND date = :date
-    """)
-    suspend fun setTaskCompleted(
-        habitId: Int,
-        date: String,
-        completed: Boolean
-    )
-
-    @Query("""
-        UPDATE habit_daily_state
-        SET completed_count = completed_count + 1,
-            is_completed = CASE 
-                WHEN completed_count + 1 >= (SELECT COALESCE(task_count, 1) FROM habits WHERE id = :habitId) THEN 1 
-                ELSE 0 
-            END
-        WHERE habit_id = :habitId AND date = :date
-    """)
-    suspend fun incrementTaskCount(habitId: Int, date: String)
 }

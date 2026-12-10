@@ -35,6 +35,7 @@ class ThemeContrastTest {
             }
         }
         assertContrast("activeStreak", extended.activeStreak, extended.card, minimum = 3f)
+        assertContrast("deep accent", extended.accent.deep, extended.card, minimum = 3f)
         HabitPalette.colors.forEach { colorHex ->
             with(accentTones(habitColor(colorHex), isDark)) {
                 assertContrast("content of $colorHex on cards", content, extended.card)

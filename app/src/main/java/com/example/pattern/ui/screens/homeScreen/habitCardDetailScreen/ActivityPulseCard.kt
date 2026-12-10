@@ -1,21 +1,17 @@
 package com.example.pattern.ui.screens.homeScreen.habitCardDetailScreen
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.pattern.R
-import com.example.pattern.ui.components.AppCard
-import com.example.pattern.ui.components.CardHeader
+import com.example.pattern.ui.components.CardGroup
+import com.example.pattern.ui.components.CardGroupItem
 import com.example.pattern.ui.components.detailCardBackdrop
 import com.example.pattern.ui.theme.AppTheme
 import com.example.pattern.ui.theme.HabitPalette
-import com.example.pattern.ui.theme.Spacing
 import com.example.pattern.ui.theme.habitColor
 import com.example.pattern.ui.theme.rememberAccentTones
 import java.time.LocalDate
@@ -29,21 +25,18 @@ fun ActivityPulseCard(
 ) {
     val tones = rememberAccentTones(accentColor)
 
-    AppCard(modifier = modifier, backdrop = Modifier.detailCardBackdrop(tones.base)) {
-        CardHeader(
-            icon = painterResource(R.drawable.ic_activity_pulse),
-            title = stringResource(R.string.detail_section_activity)
-        )
-        Spacer(Modifier.height(Spacing.extraLarge))
-        ActivityHeatMap(
-            weeks = activity.weeks,
-            completedColor = tones.base,
-            contentDescription = pluralStringResource(
-                R.plurals.detail_activity_summary,
-                activity.completedDays,
-                activity.completedDays
+    CardGroup(modifier = modifier, title = stringResource(R.string.detail_section_activity)) {
+        CardGroupItem(backdrop = Modifier.detailCardBackdrop(tones.base)) {
+            ActivityHeatMap(
+                weeks = activity.weeks,
+                completedColor = tones.base,
+                contentDescription = pluralStringResource(
+                    R.plurals.detail_activity_summary,
+                    activity.completedDays,
+                    activity.completedDays
+                )
             )
-        )
+        }
     }
 }
 

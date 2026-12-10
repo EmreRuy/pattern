@@ -1,6 +1,5 @@
 package com.example.pattern.ui.screens.homeScreen.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -34,7 +33,7 @@ import com.example.pattern.ui.theme.supportingText
 import com.example.pattern.ui.theme.tabularNumbers
 
 internal const val DisabledAlpha = 0.4f
-private const val CompletedIconAlpha = 0.5f
+private const val CompletedContentAlpha = 0.5f
 
 /** Shared frame of all habit cards. The [shape] and the spacing around it are up to the list. */
 @Composable
@@ -48,6 +47,11 @@ fun BaseHabitCard(
     action: @Composable () -> Unit
 ) {
     val contentModifier = Modifier.alpha(if (enabled) 1f else DisabledAlpha)
+    // Completed habits step back so that the remaining ones stand out, except for the streak they keep alive.
+    val completedAlpha by animateFloatAsState(
+        targetValue = if (habit.isCompleted) CompletedContentAlpha else 1f,
+        label = "completedContent"
+    )
 
     Surface(
         modifier = modifier
@@ -68,32 +72,37 @@ fun BaseHabitCard(
             horizontalArrangement = Arrangement.spacedBy(Spacing.large),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            HabitIconWithStreak(habit = habit, modifier = contentModifier)
+            HabitIconWithStreak(
+                habit = habit,
+                iconAlpha = { completedAlpha },
+                modifier = contentModifier
+            )
             HabitText(
                 name = habit.name,
                 subtitle = subtitle,
-                isCompleted = habit.isCompleted,
-                modifier = contentModifier.weight(1f)
+                modifier = contentModifier
+                    .weight(1f)
+                    .graphicsLayer { alpha = completedAlpha }
             )
             action()
         }
     }
 }
 
+/** The icon of the habit drawn at [iconAlpha], which is read only while drawing, and its streak badge. */
 @Composable
-private fun HabitIconWithStreak(habit: HabitCardModel, modifier: Modifier = Modifier) {
+private fun HabitIconWithStreak(
+    habit: HabitCardModel,
+    iconAlpha: () -> Float,
+    modifier: Modifier = Modifier
+) {
     val accentColor = remember(habit.accentColorHex) { habitColor(habit.accentColorHex) }
-    // Completed habits step back, except for the streak they keep alive.
-    val iconAlpha by animateFloatAsState(
-        targetValue = if (habit.isCompleted) CompletedIconAlpha else 1f,
-        label = "habitIcon"
-    )
 
     Box(modifier = modifier) {
         HabitIcon(
             iconCode = habit.iconEmoji.orEmpty(),
             accentColor = accentColor,
-            modifier = Modifier.graphicsLayer { alpha = iconAlpha }
+            modifier = Modifier.graphicsLayer { alpha = iconAlpha() }
         )
         if (habit.currentStreak > 0) {
             StreakBadge(
@@ -108,21 +117,15 @@ private fun HabitIconWithStreak(habit: HabitCardModel, modifier: Modifier = Modi
 private fun HabitText(
     name: String,
     subtitle: AnnotatedString?,
-    isCompleted: Boolean,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    // Completed habits step back so that the remaining ones stand out.
-    val nameColor by animateColorAsState(
-        targetValue = if (isCompleted) colors.onSurfaceVariant else colors.onSurface,
-        label = "habitName"
-    )
 
     Column(modifier = modifier) {
         Text(
             text = name.trim(),
             style = MaterialTheme.typography.itemTitle,
-            color = nameColor,
+            color = colors.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

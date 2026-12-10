@@ -50,7 +50,14 @@ data class HabitDailyState(
     val isCompleted: Boolean = false,
 
     @ColumnInfo(name = "completed_count", defaultValue = "0")
-    val completedCount: Int = 0
+    val completedCount: Int = 0,
+
+    /**
+     * When the habit was completed, in milliseconds since the epoch. Null while it is not completed,
+     * and when it was completed on a later day, as the time of day it was done is then unknown.
+     */
+    @ColumnInfo(name = "completed_at_ms")
+    val completedAtMs: Long? = null
 ) {
     /** 
      * Reactive state flag for the UI layer. 

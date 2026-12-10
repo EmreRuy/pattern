@@ -14,8 +14,8 @@
     <string name="clear">Clear</string>
     <string name="search">Search</string>
     <string name="xp">XP</string>
-    <string name="xp_value">%1$d XP</string>
     <string name="percent">%1$d%%</string>
+    <string name="number" translatable="false">%1$,d</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
 
     <!-- Durations -->
@@ -62,10 +62,14 @@
         <item quantity="one">day streak</item>
         <item quantity="other">day streak</item>
     </plurals>
-    <string name="detail_timeline_day">D%1$d</string>
-    <string name="detail_timeline_day_achieved">Day %1$d, achieved</string>
-    <string name="detail_timeline_day_next">Day %1$d, up next</string>
-    <string name="detail_timeline_day_upcoming">Day %1$d, upcoming</string>
+    <string name="detail_timeline_day">D%1$,d</string>
+    <string name="detail_timeline_day_achieved">Day %1$,d milestone, achieved</string>
+    <string name="detail_timeline_day_next">Day %1$,d milestone, up next</string>
+    <string name="detail_timeline_day_upcoming">Day %1$,d milestone, upcoming</string>
+    <plurals name="detail_timeline_days_to_next">
+        <item quantity="one">%1$,d day to your next milestone</item>
+        <item quantity="other">%1$,d days to your next milestone</item>
+    </plurals>
     <string name="detail_section_activity">Activity pulse</string>
     <plurals name="detail_activity_summary">
         <item quantity="one">%1$d completed day in the past year</item>
@@ -75,7 +79,7 @@
     <string name="detail_section_management">Management</string>
     <string name="detail_mastery_progress">Mastery progress</string>
     <string name="detail_level_only">Level %1$d</string>
-    <string name="detail_xp_to_next_level">%1$d\u00A0XP to %2$s</string>
+    <string name="detail_xp_to_next_level">%1$,d\u00A0XP to %2$s</string>
     <string name="detail_highest_level">Highest level reached</string>
     <string name="detail_label_goal">Goal</string>
     <string name="detail_label_frequency">Frequency</string>
@@ -84,8 +88,7 @@
     <string name="detail_label_created">Created on</string>
     <string name="detail_delete_title">Delete habit?</string>
     <string name="detail_delete_warning">This will remove your streak, progress, and history permanently. This action cannot be undone.</string>
-    <string name="detail_delete_confirm">Delete permanently</string>
-    <string name="detail_delete_keep">Keep habit</string>
+    <string name="detail_delete_confirm">Delete</string>
     <string name="detail_edit_desc">Edit habit details</string>
     <string name="detail_delete_desc">Delete this habit</string>
     <string name="detail_load_error">Error loading habit</string>
@@ -95,7 +98,7 @@
     <string name="streak_motivation_1">The journey has begun</string>
     <string name="streak_motivation_2_3">Strengthening the foundation</string>
     <string name="streak_motivation_4_6">Momentum is building</string>
-    <string name="streak_motivation_7_13">One week of dedication</string>
+    <string name="streak_motivation_7_13">Finding your rhythm</string>
     <string name="streak_motivation_14_20">Consistency is your strength</string>
     <string name="streak_motivation_21_29">Elite habit in the making</string>
     <string name="streak_motivation_30_49">Mastery of the craft</string>
@@ -159,7 +162,19 @@
     <string name="support_no_email_app">No email app found</string>
 
     <!-- Insights screen -->
-    <string name="insights_success_score">Success score</string>
+    <string name="insights_focus_title">This week’s focus</string>
+    <string name="insights_focus_weak_day">You miss it most on %1$ss, so plan those days ahead.</string>
+    <string name="insights_focus_best_time">%1$s is when you get the most done, so try it then.</string>
+    <string name="insights_keystone_title">Keystone habit</string>
+    <string name="insights_keystone_with">On days you do it</string>
+    <string name="insights_keystone_without">On other days</string>
+    <string name="insights_keystone_caption">of other habits done</string>
+    <string name="insights_keystone_note">On busy days, start with this one.</string>
+    <string name="insights_keystone_empty">Keep two or more habits for a few weeks to see which one goes with your best days.</string>
+    <string name="insights_keystone_rarely_missed">You rarely miss a habit, so none of them stands out from the others. Keep it up.</string>
+    <string name="insights_keystone_none">None of your habits lifts the others clearly yet. Check back next week.</string>
+    <string name="insights_empty_no_habits">Add a habit to see your insights here.</string>
+    <string name="insights_success_empty">Complete your scheduled habits to see your completion rate.</string>
     <string name="insights_status_elite">Elite</string>
     <string name="insights_status_optimal">Optimal</string>
     <string name="insights_status_stable">Stable</string>
@@ -167,43 +182,73 @@
     <string name="insights_status_starting">Starting</string>
     <string name="insights_done">Done</string>
     <string name="insights_missed">Missed</string>
-    <string name="insights_total_xp">Total XP</string>
-    <string name="insights_top_done">Top 3 done</string>
-    <string name="insights_top_done_empty">Keep going! No habits done yet.</string>
-    <string name="insights_top_missed">Top 3 missed</string>
-    <string name="insights_top_missed_empty">Perfect! No missed habits.</string>
-    <string name="insights_streak_title">Streak performance</string>
-    <string name="insights_streak_best">Personal best</string>
-    <plurals name="insights_streak_days">
-        <item quantity="one">day</item>
-        <item quantity="other">days</item>
+    <string name="insights_top_missed_empty">Nothing missed in this period.</string>
+    <string name="insights_success_caption">of scheduled habits done in the last 30 days</string>
+    <string name="insights_ranking_title">Consistency</string>
+    <string name="insights_ranking_completed">Most consistent</string>
+    <string name="insights_ranking_missed">Needs attention</string>
+    <string name="insights_trend_points">%1$+d pts</string>
+    <string name="insights_trend_none">No change</string>
+    <string name="insights_trend_period">vs previous 30 days</string>
+    <string name="insights_trend_percent">%1$s%2$d%%</string>
+    <string name="insights_time_title">Time invested</string>
+    <string name="insights_time_caption">spent with the timer in the last 30 days</string>
+    <string name="insights_time_empty">Spend a minute or more with a habit’s timer to see where your time goes.</string>
+    <string name="insights_consistency_card_empty">Complete your habits to see which ones you keep up best.</string>
+    <string name="insights_period_week">7 days</string>
+    <string name="insights_period_month">30 days</string>
+    <string name="insights_period_quarter">90 days</string>
+    <string name="insights_see_details">See details</string>
+    <string name="insights_week_title">Weekly report</string>
+    <string name="insights_week_caption">%1$,d of %2$,d scheduled habits done</string>
+    <string name="insights_week_trend_period">vs previous week</string>
+    <string name="insights_week_time">Time</string>
+    <string name="insights_week_xp">XP earned</string>
+    <string name="insights_week_days">Day by day</string>
+    <string name="insights_week_empty">No habits were scheduled this week.</string>
+    <string name="insights_week_empty_first">Your first report is ready after your first full week.</string>
+    <string name="insights_week_this">This week</string>
+    <string name="insights_week_last">Last week</string>
+    <string name="insights_week_link_empty">After your first full week</string>
+    <string name="insights_week_previous">Previous week</string>
+    <string name="insights_week_next">Next week</string>
+    <plurals name="insights_week_ago">
+        <item quantity="one">%d week ago</item>
+        <item quantity="other">%d weeks ago</item>
     </plurals>
-    <string name="insights_streak_empty">Consistency creates the rhythm of life.\nStart your first streak today.</string>
-    <string name="insights_automaticity_title">Automaticity reached</string>
-    <string name="insights_automaticity_message">You’ve surpassed the 66-day threshold for “%1$s”. This habit is now neurologically encoded.</string>
-    <string name="insights_automaticity_action">You no longer need willpower for this. Redirect that focus to your next big challenge.</string>
-    <string name="insights_formation_title">Habit formation</string>
-    <string name="insights_formation_message">Your 21-day consistency has built a strong neural pathway. Resistance is starting to fade.</string>
-    <string name="insights_formation_action">Don’t break the chain now. You’re in the “Valley of Latent Potential”. Keep pushing.</string>
-    <string name="insights_momentum_title">Momentum gained</string>
-    <string name="insights_momentum_message">A full week of consistency! You’ve successfully transitioned from “trying” to “doing”.</string>
-    <string name="insights_momentum_action">Prepare for tomorrow’s friction. The second week is often where motivation dips.</string>
-    <string name="insights_spark_title">Spark ignited</string>
-    <string name="insights_spark_message">Every legend starts with a few days. You are currently building the foundation of discipline.</string>
-    <string name="insights_spark_action">Focus on just showing up. The quality of work matters less than the act of showing up.</string>
+    <string name="insights_week_xp_value" translatable="false">%1$,d XP</string>
+    <string name="insights_week_range" translatable="false">%1$s – %2$s</string>
+    <string name="insights_rhythm_title">Rhythm</string>
+    <string name="insights_rhythm_empty">Your rhythm appears after a few days of completed habits.</string>
+    <string name="insights_rhythm_best_time">Best time</string>
+    <string name="insights_rhythm_best_day">Best day</string>
+    <string name="insights_rhythm_time_share">%1$s of completions</string>
+    <string name="insights_rhythm_day_rate">%1$s done</string>
+    <string name="insights_rhythm_collecting">%1$,d of %2$,d completions</string>
+    <string name="insights_time_of_day_title">Time of day</string>
+    <string name="insights_time_of_day_caption">Based on %1$,d completions on their own day.</string>
+    <string name="insights_time_of_day_collecting">Complete habits on their own day to see your best time. It appears after %1$,d completions, %2$,d so far.</string>
+    <string name="insights_rhythm_unknown" translatable="false">—</string>
+    <string name="insights_streak_title">Longest streaks</string>
+    <plurals name="insights_streak_days">
+        <item quantity="one">%,d day</item>
+        <item quantity="other">%,d days</item>
+    </plurals>
+    <string name="insights_streak_empty">Complete a habit to start your first streak.</string>
+    <string name="insights_streak_to_routine">After 7 days in a row, “%1$s” starts to become a routine.</string>
+    <string name="insights_streak_to_easier">After 21 days in a row, “%1$s” starts to feel easier.</string>
+    <string name="insights_streak_to_automatic">After 66 days in a row, “%1$s” starts to feel automatic.</string>
+    <string name="insights_streak_automatic">You passed 66 days in a row with “%1$s”, the point where a habit feels automatic.</string>
     <string name="insights_active_days_title">Active days</string>
-    <string name="insights_active_days_message">You are %1$d%% more likely to miss habits on %2$ss.</string>
-    <string name="insights_xp_distribution_title">XP distribution</string>
+    <string name="insights_active_days_message">%1$s is your weakest day, %2$d points below your average.</string>
+    <string name="insights_active_days_none">No day stands out yet. Your best days show as you complete habits through the week.</string>
+    <string name="insights_active_days_balanced">No day falls behind: you keep up your habits evenly through the week.</string>
+    <string name="insights_xp_distribution_title">XP by category</string>
+    <string name="insights_xp_distribution_empty">Complete a habit to see where your XP comes from.</string>
+    <string name="insights_xp_distribution_message">%1$d%% of your XP comes from the “%2$s” category.</string>
     <string name="insights_category_growth">Growth</string>
     <string name="insights_category_quitting">Quitting</string>
     <string name="insights_category_tasks">Daily tasks</string>
-    <string name="insights_xp_distribution_message">%1$d%% of your XP comes from %2$s habits. Your journey is leaning towards systemic improvement.</string>
-    <string name="insights_xp_chart_title">Total XP gained</string>
-    <string name="insights_weekly">Weekly</string>
-    <string name="insights_monthly">Monthly</string>
-    <string name="insights_yearly">Yearly</string>
-    <string name="insights_no_data">No data available yet</string>
-    <string name="insights_xp_peak">Peak: %1$d XP</string>
 
     <!-- Add and edit habit -->
     <string name="add_title_new">New habit</string>
@@ -212,7 +257,6 @@
     <string name="add_title_color">Select color</string>
     <string name="add_title_icon">Choose icon</string>
     <string name="add_title_motivation">Motivation</string>
-    <string name="add_section_basics">The basics</string>
     <string name="add_section_structure">Structure</string>
     <string name="add_section_mindset">Mindset</string>
     <string name="add_name_hint">Title</string>
@@ -226,9 +270,9 @@
     <string name="add_error_days">Please select at least one day</string>
     <string name="add_days_label">Set your pattern</string>
     <string name="add_daily_goal">Daily goal</string>
-    <string name="add_duration_label">Set duration goal</string>
+    <string name="add_duration_label">Duration</string>
     <string name="add_duration_title">Set duration</string>
-    <string name="add_times_label">Set times goal</string>
+    <string name="add_times_label">Repetitions</string>
     <string name="add_times_title">Set times goal</string>
     <plurals name="add_times_value">
         <item quantity="one">%1$d time</item>
@@ -257,6 +301,9 @@
     <string name="habit_type_grow">Grow</string>
     <string name="habit_type_drop">Drop</string>
     <string name="habit_type_task">Task</string>
+    <string name="habit_type_grow_description">Build a habit by spending time on it</string>
+    <string name="habit_type_drop_description">Leave a habit behind, day by day</string>
+    <string name="habit_type_task_description">Check it off once or several times a day</string>
     <string name="habit_type_quit">Quit</string>
     <string name="habit_goal_complete_task">Complete task</string>
     <string name="habit_goal_drop_habit">Drop habit</string>
@@ -271,7 +318,7 @@
     <string name="habit_label_daily_task">Daily task</string>
 
     <!-- Schedule -->
-    <string name="schedule_everyday">Everyday</string>
+    <string name="schedule_everyday">Every day</string>
     <string name="schedule_weekends">Weekends</string>
     <string name="schedule_weekdays">Weekdays</string>
     <string name="schedule_none">No schedule</string>

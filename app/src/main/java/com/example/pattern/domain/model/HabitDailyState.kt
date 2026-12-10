@@ -16,7 +16,12 @@ data class HabitDailyState(
     val accumulatedTimeMs: Long = 0L,
     val activeSessionStartMs: Long? = null,
     val isCompleted: Boolean = false,
-    val completedCount: Int = 0
+    val completedCount: Int = 0,
+    /**
+     * When the habit was completed, in milliseconds since the epoch. Null while it is not completed,
+     * and when it was completed on a later day, as the time of day it was done is then unknown.
+     */
+    val completedAtMs: Long? = null
 ) {
     /** 
      * Derived property to check if a timer is currently active.

@@ -12,8 +12,7 @@ import com.example.pattern.domain.time.AppClock
 import com.example.pattern.ui.model.HabitCardModel
 import com.example.pattern.ui.screens.homeScreen.mapper.HabitProjectionMapper
 import com.example.pattern.domain.experience.ExperienceUtils
-import com.example.pattern.utils.TimePeriod
-import com.example.pattern.utils.TimeUtils
+import com.example.pattern.domain.model.TimePeriod
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -124,7 +123,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun currentTimePeriod(): TimePeriod =
-        TimeUtils.getCurrentTimePeriod(clock.now().toLocalTime())
+        TimePeriod.of(clock.now().toLocalTime())
 
     private fun refreshDateIfStale() {
         val currentToday = clock.today()

@@ -37,7 +37,7 @@ import com.example.pattern.ui.theme.listTitle
 import com.example.pattern.ui.theme.tabularNumbers
 
 private const val DisabledAlpha = 0.4f
-private val IconSize = 20.dp
+internal val SettingsIconSize = 20.dp
 
 /**
  * An item that opens something, with the current [value] of the setting, if any. Without an [icon], it reads
@@ -124,14 +124,18 @@ fun SettingsOptionItem(
     }
 }
 
+/**
+ * The icon of a setting. It stays neutral: settings only navigate, and the app's accent is kept for
+ * progress, so that it keeps its meaning.
+ */
 @Composable
 fun SettingsIcon(imageVector: ImageVector) {
     IconContainer {
         Icon(
             imageVector = imageVector,
             contentDescription = null,
-            modifier = Modifier.size(IconSize),
-            tint = MaterialTheme.colorScheme.onSurface
+            modifier = Modifier.size(SettingsIconSize),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

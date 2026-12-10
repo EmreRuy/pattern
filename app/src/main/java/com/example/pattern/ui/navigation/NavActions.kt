@@ -30,6 +30,12 @@ class NavActions(private val navController: NavHostController) {
 
     fun navigateToEdit(habitId: Int) = open(Destination.EditHabit(habitId))
 
+    fun navigateToConsistencyDetail() = open(Destination.ConsistencyDetail)
+
+    fun navigateToRhythmDetail() = open(Destination.RhythmDetail)
+
+    fun navigateToWeeklyReport() = open(Destination.WeeklyReport)
+
     fun navigateToSettings() = open(Destination.Settings)
 
     fun navigateToThemeSelection() = open(Destination.ThemeSelection)

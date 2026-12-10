@@ -15,6 +15,9 @@ import com.example.pattern.ui.screens.homeScreen.components.HabitListScreen
 import com.example.pattern.ui.screens.homeScreen.habitCardDetailScreen.HabitDetailsRoute
 import com.example.pattern.ui.screens.onboarding.OnboardingScreen
 import com.example.pattern.ui.screens.profileScreen.ProfileScreen
+import com.example.pattern.ui.screens.profileScreen.consistency.ConsistencyDetailScreen
+import com.example.pattern.ui.screens.profileScreen.rhythm.RhythmDetailScreen
+import com.example.pattern.ui.screens.profileScreen.weeklyReport.WeeklyReportScreen
 import com.example.pattern.ui.screens.settings.LanguageSelectionScreen
 import com.example.pattern.ui.screens.settings.LicensesScreen
 import com.example.pattern.ui.screens.settings.SettingsScreen
@@ -80,8 +83,23 @@ fun NavHost(
                 navController = navController,
                 onOpenMenuSheet = { actions.navigateToHabitList() },
                 onOpenSettings = { actions.navigateToSettings() },
-                onPremiumClick = { actions.navigateToPremium() }
+                onPremiumClick = { actions.navigateToPremium() },
+                onConsistencyClick = { actions.navigateToConsistencyDetail() },
+                onRhythmClick = { actions.navigateToRhythmDetail() },
+                onWeeklyReportClick = { actions.navigateToWeeklyReport() }
             )
+        }
+
+        composable<Destination.WeeklyReport> { page ->
+            WeeklyReportScreen(onBack = { actions.close(page) })
+        }
+
+        composable<Destination.RhythmDetail> { page ->
+            RhythmDetailScreen(onBack = { actions.close(page) })
+        }
+
+        composable<Destination.ConsistencyDetail> { page ->
+            ConsistencyDetailScreen(onBack = { actions.close(page) })
         }
 
         composable<Destination.HabitDetail> { page ->

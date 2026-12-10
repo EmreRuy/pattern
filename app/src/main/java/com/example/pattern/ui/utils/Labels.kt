@@ -9,10 +9,10 @@ import com.example.pattern.domain.model.DayCompletion
 import com.example.pattern.domain.model.EmojiCategory
 import com.example.pattern.domain.model.HabitType
 import com.example.pattern.domain.model.LevelTitle
-import com.example.pattern.utils.TimePeriod
+import com.example.pattern.domain.model.TimePeriod
 import com.example.pattern.utils.toShortDisplayName
 import java.time.DayOfWeek
-import java.util.Locale
+import kotlin.math.roundToInt
 
 @get:StringRes
 val HabitType.labelRes: Int
@@ -20,6 +20,14 @@ val HabitType.labelRes: Int
         HabitType.BUILD -> R.string.habit_type_grow
         HabitType.QUIT -> R.string.habit_type_drop
         HabitType.TASK -> R.string.habit_type_task
+    }
+
+@get:StringRes
+val HabitType.descriptionRes: Int
+    get() = when (this) {
+        HabitType.BUILD -> R.string.habit_type_grow_description
+        HabitType.QUIT -> R.string.habit_type_drop_description
+        HabitType.TASK -> R.string.habit_type_task_description
     }
 
 @get:StringRes
@@ -67,8 +75,21 @@ val TimePeriod.labelRes: Int
 
 /** Formats a [fraction] between 0 and 1, e.g. "68%" in English and "%68" in Turkish. */
 @Composable
-fun percentText(fraction: Float): String =
-    stringResource(R.string.percent, (fraction * 100).toInt())
+fun percentText(fraction: Float): String = stringResource(R.string.percent, percentOf(fraction))
+
+/**
+ * The whole percent of a [fraction] between 0 and 1, rounded to the nearest one. Only all of it is
+ * 100% and only none of it 0%, so that a single miss or a single completion is never hidden.
+ */
+fun percentOf(fraction: Float): Int = when {
+    fraction.isNaN() || fraction <= 0f -> 0
+    fraction >= 1f -> 100
+    else -> (fraction * 100).roundToInt().coerceIn(1, 99)
+}
+
+/** A whole number grouped as in the app's language, e.g. "83,115" in English and "83.115" in Turkish. */
+@Composable
+fun numberText(value: Int): String = stringResource(R.string.number, value)
 
 /** Describes a day's progress for screen readers, e.g. "2 of 9 completed". */
 @Composable
@@ -114,7 +135,3 @@ fun habitFrequencyText(days: List<DayOfWeek>): String {
         else -> days.joinToString { it.toShortDisplayName(locale) }
     }
 }
-
-/** Shortens thousands, such as "1.2k". */
-fun formatXp(value: Int): String =
-    if (value >= 1000) String.format(Locale.US, "%.1fk", value / 1000f) else value.toString()

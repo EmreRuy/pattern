@@ -100,12 +100,22 @@ class HabitFormViewModelTest {
         assertEquals(R.string.add_error_name, viewModel.state.message)
 
         viewModel.onNameChange("Run")
-        viewModel.onDaysChange(emptyList())
+        DayOfWeek.entries.forEach(viewModel::onDayToggle)
         viewModel.save()
         assertEquals(R.string.add_error_days, viewModel.state.message)
 
         advanceUntilIdle()
         coVerify(exactly = 0) { createHabit(any()) }
+    }
+
+    @Test
+    fun `toggled days stay in week order`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onDayToggle(DayOfWeek.MONDAY)
+        assertEquals(DayOfWeek.entries - DayOfWeek.MONDAY, viewModel.state.scheduledDays)
+
+        viewModel.onDayToggle(DayOfWeek.MONDAY)
+        assertEquals(DayOfWeek.entries.toList(), viewModel.state.scheduledDays)
     }
 
     @Test

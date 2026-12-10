@@ -15,7 +15,7 @@ data class HabitDetailsUi(
     val icon: String?,
     val accentColor: Color,
     val currentStreak: Int,
-    val streakTimeline: ImmutableList<StreakDayUi>,
+    val streakTimeline: StreakTimelineUi,
     val totalCompletions: Int,
     val type: HabitType,
     val durationInMinutes: Int,

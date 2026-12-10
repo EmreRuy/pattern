@@ -6,11 +6,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -18,6 +16,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.pattern.R
 import com.example.pattern.ui.components.*
+import com.example.pattern.ui.components.CardGroup
+import com.example.pattern.ui.components.CardGroupItem
+import com.example.pattern.ui.components.HabitProgress
 import com.example.pattern.ui.theme.Spacing
 import com.example.pattern.ui.utils.currentLocale
 import com.example.pattern.ui.utils.habitFrequencyText
@@ -66,7 +67,8 @@ fun HabitCardDetailsScreen(
                 .verticalScroll(scrollState)
                 .padding(horizontal = Spacing.cardGap)
                 .padding(bottom = Spacing.large),
-            verticalArrangement = Arrangement.spacedBy(Spacing.cardGap)
+            // Each part is a section, as far from the next as the sections of the habit form.
+            verticalArrangement = Arrangement.spacedBy(Spacing.extraLarge)
         ) {
             StreakCard(
                 currentStreak = habit.currentStreak,
@@ -74,10 +76,9 @@ fun HabitCardDetailsScreen(
                 accentColor = accentColor
             )
 
-            HabitProgressCard(
-                levelInfo = habit.levelInfo,
-                accentColor = accentColor
-            )
+            CardGroup(title = stringResource(R.string.detail_mastery_progress)) {
+                CardGroupItem { HabitProgress(levelInfo = habit.levelInfo, accentColor = accentColor) }
+            }
 
             if (!habit.motivation.isNullOrBlank()) {
                 MotivationCard(motivation = habit.motivation)
@@ -100,7 +101,11 @@ fun HabitCardDetailsScreen(
         }
 
         if (showDeleteSheet) {
-            DeleteBottomSheet(
+            DeleteHabitSheet(
+                name = habit.name,
+                icon = habit.icon,
+                accentColor = accentColor,
+                currentStreak = habit.currentStreak,
                 onDismiss = { showDeleteSheet = false },
                 onConfirm = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -114,36 +119,13 @@ fun HabitCardDetailsScreen(
 
 @Composable
 private fun MotivationCard(motivation: String) {
-    AppCard {
-        CardHeader(
-            icon = rememberVectorPainter(Icons.Rounded.FormatQuote),
-            title = stringResource(R.string.detail_section_motivation)
-        )
-        Spacer(Modifier.height(Spacing.medium))
-        Text(
-            text = motivation,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DeleteBottomSheet(
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        dragHandle = { BottomSheetDefaults.DragHandle() }
-    ) {
-        DeleteHabitConfirmation(
-            onCancel = onDismiss,
-            onConfirm = onConfirm
-        )
+    CardGroup(title = stringResource(R.string.detail_section_motivation)) {
+        CardGroupItem {
+            Text(
+                text = motivation,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }

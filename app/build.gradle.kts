@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
     alias(libs.plugins.hilt)
     alias(libs.plugins.aboutlibraries)
 }
@@ -62,8 +63,13 @@ aboutLibraries {
     }
 }
 
+// Exports every version of the database schema, which migrations and their tests are made from.
+// The plugin also hands the schemas to the instrumented tests.
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
 ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
     arg("room.generateKotlin", "true")
 }
 

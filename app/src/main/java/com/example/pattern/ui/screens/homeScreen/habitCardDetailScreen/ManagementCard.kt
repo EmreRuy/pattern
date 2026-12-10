@@ -2,17 +2,15 @@ package com.example.pattern.ui.screens.homeScreen.habitCardDetailScreen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.StarOutline
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,14 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.pattern.R
-import com.example.pattern.ui.components.AppCard
-import com.example.pattern.ui.components.CardHeader
+import com.example.pattern.ui.components.CardGroup
+import com.example.pattern.ui.components.CardGroupItem
 import com.example.pattern.ui.components.IconContainer
 import com.example.pattern.ui.theme.AccentTones
 import com.example.pattern.ui.theme.AppTheme
@@ -39,7 +36,7 @@ import com.example.pattern.ui.theme.itemTitle
 import com.example.pattern.ui.theme.rememberAccentTones
 import com.example.pattern.ui.theme.supportingText
 
-/** Read-only overview of how the habit is configured. */
+/** Read-only overview of how the habit is configured, each setting an item of the group. */
 @Composable
 fun ManagementCard(
     goal: String,
@@ -51,38 +48,31 @@ fun ManagementCard(
 ) {
     val tones = rememberAccentTones(accentColor)
 
-    AppCard(modifier = modifier) {
-        CardHeader(
-            icon = rememberVectorPainter(Icons.Rounded.Tune),
-            title = stringResource(R.string.detail_section_management)
+    CardGroup(modifier = modifier, title = stringResource(R.string.detail_section_management)) {
+        ManagementRow(
+            icon = Icons.Rounded.StarOutline,
+            label = stringResource(R.string.detail_label_goal),
+            value = goal,
+            tones = tones
         )
-        Spacer(Modifier.height(Spacing.extraLarge))
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.large)) {
-            ManagementRow(
-                icon = Icons.Rounded.StarOutline,
-                label = stringResource(R.string.detail_label_goal),
-                value = goal,
-                tones = tones
-            )
-            ManagementRow(
-                icon = Icons.Rounded.Repeat,
-                label = stringResource(R.string.detail_label_frequency),
-                value = frequency,
-                tones = tones
-            )
-            ManagementRow(
-                icon = Icons.Rounded.Notifications,
-                label = stringResource(R.string.detail_label_reminder),
-                value = reminderTime ?: stringResource(R.string.detail_no_reminder),
-                tones = tones
-            )
-            ManagementRow(
-                icon = Icons.Rounded.CalendarToday,
-                label = stringResource(R.string.detail_label_created),
-                value = createdOn,
-                tones = tones
-            )
-        }
+        ManagementRow(
+            icon = Icons.Rounded.Repeat,
+            label = stringResource(R.string.detail_label_frequency),
+            value = frequency,
+            tones = tones
+        )
+        ManagementRow(
+            icon = Icons.Rounded.Notifications,
+            label = stringResource(R.string.detail_label_reminder),
+            value = reminderTime ?: stringResource(R.string.detail_no_reminder),
+            tones = tones
+        )
+        ManagementRow(
+            icon = Icons.Rounded.CalendarToday,
+            label = stringResource(R.string.detail_label_created),
+            value = createdOn,
+            tones = tones
+        )
     }
 }
 
@@ -93,6 +83,13 @@ private fun ManagementRow(
     value: String,
     tones: AccentTones
 ) {
+    CardGroupItem(contentPadding = PaddingValues(Spacing.medium)) {
+        ManagementRowContent(icon = icon, label = label, value = value, tones = tones)
+    }
+}
+
+@Composable
+private fun ManagementRowContent(icon: ImageVector, label: String, value: String, tones: AccentTones) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

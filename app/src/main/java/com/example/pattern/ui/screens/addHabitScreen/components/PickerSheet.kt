@@ -21,13 +21,18 @@ import com.example.pattern.R
 import com.example.pattern.ui.theme.Sizes
 import com.example.pattern.ui.theme.Spacing
 
-/** A sheet to pick a value with the given [content], which only takes effect once it is confirmed. */
+/**
+ * A sheet to pick a value with the given [content], which only takes effect once it is confirmed.
+ * Confirming is an action, so it is drawn in ink like the other primary buttons and not in the
+ * app's accent, which stands for progress.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PickerSheet(
     title: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
+    isConfirmEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     ModalBottomSheet(
@@ -57,7 +62,11 @@ fun PickerSheet(
                 OutlinedButton(onClick = onDismiss, modifier = buttonModifier) {
                     Text(stringResource(R.string.cancel))
                 }
-                Button(onClick = onConfirm, modifier = buttonModifier) {
+                Button(
+                    onClick = onConfirm,
+                    modifier = buttonModifier,
+                    enabled = isConfirmEnabled
+                ) {
                     Text(stringResource(R.string.confirm))
                 }
             }

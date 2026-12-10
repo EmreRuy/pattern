@@ -33,7 +33,7 @@ fun ColorPickerView(selectedColor: String, onColorSelected: (String) -> Unit) {
     val selectedPaletteColor = HabitPalette.closestTo(selectedColor)
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 48.dp),
+        columns = GridCells.Fixed(5),
         modifier = Modifier
             .fillMaxSize()
             .selectableGroup(),

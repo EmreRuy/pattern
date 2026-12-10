@@ -86,7 +86,15 @@ class HabitFormViewModel @Inject constructor(
 
     fun onTypeChange(type: HabitType) = _uiState.update { it.copy(habitType = type) }
 
-    fun onDaysChange(days: List<DayOfWeek>) = _uiState.update { it.copy(scheduledDays = days.toImmutableList()) }
+    /** Adds or removes the [day], keeping the days in week order. */
+    fun onDayToggle(day: DayOfWeek) = _uiState.update { state ->
+        val days = state.scheduledDays
+        state.copy(
+            scheduledDays = DayOfWeek.entries
+                .filter { if (it == day) it !in days else it in days }
+                .toImmutableList()
+        )
+    }
 
     fun onDurationChange(hours: Int, minutes: Int) =
         _uiState.update { it.copy(durationHours = hours, durationMinutes = minutes) }

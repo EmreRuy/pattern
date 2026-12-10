@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.pattern.ui.components.progressRing
+import com.example.pattern.ui.theme.AppTheme
 import com.example.pattern.ui.theme.progressTrack
 
 private val RingSize = 32.dp
@@ -36,7 +37,7 @@ private const val PressedScale = 0.88f
 
 /**
  * The control at the end of a habit card. It shows [content] inside a progress ring and turns into
- * a filled check mark once the habit [isCompleted], like the selected day in the calendar above.
+ * a filled check mark once the habit [isCompleted], both in the app's accent.
  * The content is only emphasized while the habit [isInProgress], so that it stands out in the list.
  */
 @Composable
@@ -50,6 +51,7 @@ fun HabitRing(
     content: @Composable () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    val tones = AppTheme.extendedColors.accent
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (isPressed) PressedScale else 1f,
@@ -66,8 +68,8 @@ fun HabitRing(
     )
     val contentColor by animateColorAsState(
         targetValue = when {
-            isCompleted -> colors.onPrimary
-            isInProgress -> colors.primary
+            isCompleted -> tones.onBase
+            isInProgress -> tones.content
             else -> colors.outline
         },
         label = "ringContent"
@@ -81,8 +83,9 @@ fun HabitRing(
                 scaleY = scale
                 alpha = if (enabled) 1f else DisabledAlpha
             }
-            .progressRing(colors.primary, colors.progressTrack, RingStrokeWidth) { animatedProgress }
-            .drawBehind { drawCircle(colors.primary, radius = size.minDimension / 2 * fill) },
+            // The thin ring needs a deeper shade than the filled circle to be visible on the card.
+            .progressRing(tones.deep, colors.progressTrack, RingStrokeWidth) { animatedProgress }
+            .drawBehind { drawCircle(tones.base, radius = size.minDimension / 2 * fill) },
         contentAlignment = Alignment.Center
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {

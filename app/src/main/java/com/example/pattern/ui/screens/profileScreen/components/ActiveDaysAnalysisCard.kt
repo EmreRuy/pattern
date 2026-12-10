@@ -1,162 +1,62 @@
 package com.example.pattern.ui.screens.profileScreen.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.example.pattern.R
 import com.example.pattern.domain.model.ActiveDaysAnalysis
-import com.example.pattern.domain.model.DayCompletionRate
-import com.example.pattern.ui.components.AppCard
-import com.example.pattern.ui.components.CardHeader
-import com.example.pattern.ui.components.CardNote
-import com.example.pattern.ui.components.CardNoteText
-import com.example.pattern.ui.theme.Spacing
-import com.example.pattern.ui.theme.emphasized
-import com.example.pattern.ui.theme.supportingText
+import com.example.pattern.ui.components.CardGroup
+import com.example.pattern.ui.components.CardGroupItem
+import com.example.pattern.ui.components.CardGroupText
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.ChartColumn
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.ColumnChart
 import com.example.pattern.ui.utils.currentLocale
 import com.example.pattern.ui.utils.resourceLocale
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 
-/** How reliably habits are completed on each day of the week, with a note on the weakest day. */
+/**
+ * How reliably habits are completed on each day of the week, with a note on how the week holds up.
+ * The bars stay neutral and only the best days are drawn in the app's accent, so that the eye goes
+ * to what went well. The weakest day is named in the note instead of being marked in red.
+ */
 @Composable
 fun ActiveDaysAnalysisCard(
     analysis: ActiveDaysAnalysis,
     modifier: Modifier = Modifier
 ) {
-    AppCard(modifier = modifier) {
-        CardHeader(
-            icon = rememberVectorPainter(Icons.Rounded.BarChart),
-            title = stringResource(R.string.insights_active_days_title)
-        )
-        Spacer(Modifier.height(Spacing.extraLarge))
-        ActiveDaysBarChart(dailyRates = analysis.dailyRates, worstDay = analysis.worstDay)
-
-        if (analysis.worstDay != null && analysis.worstDayGapPercent != null) {
-            val dayName = DayOfWeek.of(analysis.worstDay)
-                .getDisplayName(TextStyle.FULL, resourceLocale())
-            Spacer(Modifier.height(Spacing.extraLarge))
-            CardNote {
-                CardNoteText(
-                    stringResource(
-                        R.string.insights_active_days_message,
-                        analysis.worstDayGapPercent,
-                        dayName
-                    )
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ActiveDaysBarChart(
-    dailyRates: List<DayCompletionRate>,
-    worstDay: Int?
-) {
     val locale = currentLocale()
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(140.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom
-    ) {
-        dailyRates.forEach { data ->
-            val isWorst = data.dayOfWeek == worstDay
-
-            BarItem(
-                label = DayOfWeek.of(data.dayOfWeek).getDisplayName(TextStyle.NARROW, locale),
-                rate = data.rate,
-                isWorst = isWorst,
-                modifier = Modifier.weight(1f)
+    CardGroup(modifier = modifier, title = stringResource(R.string.insights_active_days_title)) {
+        CardGroupItem {
+            ColumnChart(
+                columns = analysis.dailyRates.map { day ->
+                    ChartColumn(
+                        label = DayOfWeek.of(day.dayOfWeek).getDisplayName(TextStyle.NARROW, locale),
+                        fraction = day.rate,
+                        isBest = day.dayOfWeek in analysis.bestDays,
+                        // Only a weak day that stands out is set apart, the one the note below names.
+                        isEmphasized = day.dayOfWeek == analysis.worstDay && analysis.worstDayGapPercent != null
+                    )
+                }
             )
         }
+        CardGroupText(noteText(ActiveDaysNote.of(analysis)))
     }
 }
 
 @Composable
-private fun BarItem(
-    label: String,
-    rate: Float,
-    isWorst: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val animatedProgress by animateFloatAsState(
-        targetValue = rate,
-        animationSpec = tween(durationMillis = 1000),
-        label = "BarHeight"
-    )
-
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Bottom
-    ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentAlignment = Alignment.BottomCenter
-        ) {
-            // Background track
-            Box(
-                modifier = Modifier
-                    .width(10.dp)
-                    .fillMaxHeight()
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
-            )
-
-            // Progress Bar
-            val barColor = if (isWorst && rate < 0.6f)
-                MaterialTheme.colorScheme.error
-            else
-                MaterialTheme.colorScheme.primary
-
-            val barBrush = remember(barColor) {
-                Brush.verticalGradient(
-                    colors = listOf(
-                        barColor.copy(alpha = 0.7f),
-                        barColor
-                    )
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .width(10.dp)
-                    .fillMaxHeight(animatedProgress.coerceIn(0.05f, 1f))
-                    .clip(CircleShape)
-                    .background(barBrush)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(Spacing.medium))
-
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium.emphasized(isWorst),
-            color = if (isWorst && rate < 0.6f)
-                MaterialTheme.colorScheme.error
-            else if (isWorst)
-                MaterialTheme.colorScheme.onSurface
-            else
-                MaterialTheme.colorScheme.supportingText
-        )
-    }
+private fun noteText(note: ActiveDaysNote): String = when (note) {
+    // Without it, empty columns would leave the user guessing what they are waiting for.
+    ActiveDaysNote.Collecting -> stringResource(R.string.insights_active_days_none)
+    is ActiveDaysNote.WeakDay -> weakDayText(note.day, note.gapPoints)
+    ActiveDaysNote.Balanced -> stringResource(R.string.insights_active_days_balanced)
 }
+
+/** Names the weakest [day] and how many percentage points it falls below the week's average. */
+@Composable
+internal fun weakDayText(day: DayOfWeek, gapPoints: Int): String = stringResource(
+    R.string.insights_active_days_message,
+    day.getDisplayName(TextStyle.FULL, resourceLocale()),
+    gapPoints
+)

@@ -8,12 +8,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
 /**
- * Shades of an accent color. They keep its hue but not its lightness, so that all accents are
- * equally soft and legible in both themes.
+ * Shades of an accent color, such as one from [HabitPalette]. Apart from [base], they keep its hue
+ * but not its lightness, so that all accents are equally soft and legible in both themes.
  */
 @Immutable
 data class AccentTones(
-    /** Fills that show the accent itself, such as progress. Too light for text and icons. */
+    /** The accent itself, for fills such as progress. Too light for text and icons. */
     val base: Color,
     /** Icons on [base]. */
     val onBase: Color,
@@ -34,8 +34,8 @@ fun rememberAccentTones(accentColor: Color): AccentTones {
 
 internal fun accentTones(accentColor: Color, isDark: Boolean): AccentTones = with(accentColor) {
     AccentTones(
-        base = withTone(lightness = 0.8f, chroma = 0.065f),
-        onBase = withTone(lightness = 0.38f, chroma = 0.06f),
+        base = accentColor,
+        onBase = withTone(lightness = 0.33f, chroma = 0.06f),
         deep = withTone(lightness = 0.62f, chroma = 0.075f),
         bright = withTone(lightness = 0.88f, chroma = 0.05f),
         container = if (isDark) {

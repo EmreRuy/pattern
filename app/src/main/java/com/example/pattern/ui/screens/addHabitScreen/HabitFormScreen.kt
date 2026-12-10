@@ -46,6 +46,7 @@ import com.example.pattern.R
 import com.example.pattern.ui.components.CardGroup
 import com.example.pattern.ui.components.PatternEmojiInputDialog
 import com.example.pattern.ui.components.PatternTimePickerDialog
+import com.example.pattern.ui.screens.addHabitScreen.components.CategoryPickerView
 import com.example.pattern.ui.screens.addHabitScreen.components.ColorPickerView
 import com.example.pattern.ui.screens.addHabitScreen.components.ColorSelector
 import com.example.pattern.ui.screens.addHabitScreen.components.EmojiPickerView
@@ -54,7 +55,6 @@ import com.example.pattern.ui.screens.addHabitScreen.components.HabitFormTopBar
 import com.example.pattern.ui.screens.addHabitScreen.components.HabitNameCard
 import com.example.pattern.ui.screens.addHabitScreen.components.HabitReminderCard
 import com.example.pattern.ui.screens.addHabitScreen.components.HabitTypeSelectorCard
-import com.example.pattern.ui.screens.addHabitScreen.components.HabitTypeSelectorModern
 import com.example.pattern.ui.screens.addHabitScreen.components.MotivationCard
 import com.example.pattern.ui.screens.addHabitScreen.components.NotificationPermissionDialog
 import com.example.pattern.ui.theme.Spacing
@@ -131,19 +131,13 @@ fun HabitFormScreen(
                         onReminderTimeClick = { viewModel.onReminderTimeClick(context.canNotify()) }
                     )
 
-                    HabitFormStep.Category -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                        HabitTypeSelectorModern(
-                            selectedType = uiState.habitType,
-                            onTypeChange = viewModel::onTypeChange,
-                            selectedDays = uiState.scheduledDays,
-                            onDaysChange = viewModel::onDaysChange,
-                            durationHours = uiState.durationHours,
-                            durationMinutes = uiState.durationMinutes,
-                            onDurationChange = viewModel::onDurationChange,
-                            taskCount = uiState.taskCount,
-                            onTaskCountChange = viewModel::onTaskCountChange
-                        )
-                    }
+                    HabitFormStep.Category -> CategoryPickerView(
+                        uiState = uiState,
+                        onTypeChange = viewModel::onTypeChange,
+                        onDayToggle = viewModel::onDayToggle,
+                        onDurationChange = viewModel::onDurationChange,
+                        onTaskCountChange = viewModel::onTaskCountChange
+                    )
 
                     HabitFormStep.Color -> ColorPickerView(
                         selectedColor = uiState.selectedColor,
@@ -219,7 +213,7 @@ private fun MainStep(
             },
         verticalArrangement = Arrangement.spacedBy(Spacing.extraLarge)
     ) {
-        CardGroup(title = stringResource(R.string.add_section_basics)) {
+        CardGroup {
             HabitNameCard(name = uiState.habitName, onNameChange = onNameChange)
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.groupGap)) {
                 EmojiSelector(

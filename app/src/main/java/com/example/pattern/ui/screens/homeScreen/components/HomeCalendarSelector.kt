@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import com.example.pattern.domain.model.DayCompletion
 import com.example.pattern.ui.theme.Spacing
 import com.example.pattern.utils.CalendarMathProvider
-import com.example.pattern.utils.TimePeriod
+import com.example.pattern.domain.model.TimePeriod
 import java.time.LocalDate
 import kotlinx.collections.immutable.ImmutableMap
 

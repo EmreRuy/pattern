@@ -1,7 +1,7 @@
 package com.example.pattern.ui.screens.homeScreen
 
 import androidx.compose.runtime.Immutable
-import com.example.pattern.utils.TimePeriod
+import com.example.pattern.domain.model.TimePeriod
 import com.example.pattern.domain.model.DayCompletion
 import com.example.pattern.domain.model.LevelInfo
 import com.example.pattern.domain.usecase.HabitProjectionData

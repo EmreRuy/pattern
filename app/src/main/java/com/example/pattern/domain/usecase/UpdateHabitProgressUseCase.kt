@@ -96,9 +96,10 @@ class UpdateHabitProgressUseCase @Inject constructor(
             val finalAccumulated = currentDaily.accumulatedTimeMs + finalDuration
 
             val updated = currentDaily.copy(
-                isCompleted = true, 
+                isCompleted = true,
                 accumulatedTimeMs = finalAccumulated,
-                activeSessionStartMs = null
+                activeSessionStartMs = null,
+                completedAtMs = completionMoment(date)
             )
             dailyLogRepository.upsertDailyState(updated)
             dailyLogRepository.addXP(ExperienceUtils.calculateHabitXP(habit, updated))
@@ -113,7 +114,7 @@ class UpdateHabitProgressUseCase @Inject constructor(
             val currentDaily = dailyLogRepository.getDailyStateOnce(habitId, dateStr) ?: return@withTransaction
             if (!currentDaily.isCompleted) return@withTransaction
             
-            dailyLogRepository.upsertDailyState(currentDaily.copy(isCompleted = false))
+            dailyLogRepository.upsertDailyState(currentDaily.copy(isCompleted = false, completedAtMs = null))
             dailyLogRepository.addXP(-ExperienceUtils.calculateHabitXP(habit, currentDaily))
         }
     }
@@ -131,7 +132,8 @@ class UpdateHabitProgressUseCase @Inject constructor(
             val taskCount = habit.taskCount ?: 1
             val updatedState = (currentDaily ?: HabitDailyState(habitId = habitId, date = dateStr)).copy(
                 isCompleted = completed,
-                completedCount = if (completed) taskCount else 0
+                completedCount = if (completed) taskCount else 0,
+                completedAtMs = if (completed) completionMoment(date) else null
             )
             dailyLogRepository.upsertDailyState(updatedState)
 
@@ -154,7 +156,8 @@ class UpdateHabitProgressUseCase @Inject constructor(
 
             val updatedState = currentDaily.copy(
                 completedCount = newCount,
-                isCompleted = isNewlyCompleted
+                isCompleted = isNewlyCompleted,
+                completedAtMs = if (isNewlyCompleted) completionMoment(date) else null
             )
             dailyLogRepository.upsertDailyState(updatedState)
 
@@ -163,6 +166,12 @@ class UpdateHabitProgressUseCase @Inject constructor(
             }
         }
     }
+
+    /**
+     * The moment a habit is completed. It is only known when the habit is completed on its own day:
+     * a day completed later would otherwise seem to have been done at the time it was caught up on.
+     */
+    private fun completionMoment(date: LocalDate): Long? = clock.nowMillis().takeIf { date == clock.today() }
 
     /**
      * Anti-Cheat Duration Logic:

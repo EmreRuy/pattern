@@ -78,7 +78,8 @@ fun LocalDailyState.toDomain(): HabitDailyState = HabitDailyState(
     accumulatedTimeMs = accumulatedTimeMs,
     activeSessionStartMs = activeSessionStartMs,
     isCompleted = isCompleted,
-    completedCount = completedCount
+    completedCount = completedCount,
+    completedAtMs = completedAtMs
 )
 
 fun HabitDailyState.toLocal(): LocalDailyState = LocalDailyState(
@@ -87,7 +88,8 @@ fun HabitDailyState.toLocal(): LocalDailyState = LocalDailyState(
     accumulatedTimeMs = accumulatedTimeMs,
     activeSessionStartMs = activeSessionStartMs,
     isCompleted = isCompleted,
-    completedCount = completedCount
+    completedCount = completedCount,
+    completedAtMs = completedAtMs
 )
 
 fun LocalHabitWithHistory.toDomain(): HabitWithHistory = HabitWithHistory(

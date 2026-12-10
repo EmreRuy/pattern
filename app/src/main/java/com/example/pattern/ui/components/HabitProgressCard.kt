@@ -50,8 +50,9 @@ import com.example.pattern.ui.theme.habitColor
 import com.example.pattern.ui.theme.rememberAccentTones
 import com.example.pattern.ui.theme.supportingText
 import com.example.pattern.ui.utils.labelRes
+import com.example.pattern.ui.utils.numberText
 
-private val ProgressBarHeight = 12.dp
+private val ProgressBarHeight = 8.dp
 private const val FillDurationMillis = 900
 
 /** Shows which level a habit has reached, and how far it is from the next one. */
@@ -61,20 +62,28 @@ fun HabitProgressCard(
     accentColor: Color,
     modifier: Modifier = Modifier
 ) {
-    val tones = rememberAccentTones(accentColor)
-
     AppCard(modifier = modifier) {
         CardHeader(
             icon = rememberVectorPainter(Icons.Rounded.SignalCellularAlt),
             title = stringResource(R.string.detail_mastery_progress)
         )
         Spacer(Modifier.height(Spacing.content))
-        LevelSummary(levelInfo = levelInfo, tones = tones)
-        Spacer(Modifier.height(Spacing.content))
-        LevelProgressBar(progress = levelInfo.progress, tones = tones)
-        Spacer(Modifier.height(Spacing.small))
-        LevelRange(level = levelInfo.level, hasNextLevel = levelInfo.nextLevel != null)
+        HabitProgress(levelInfo = levelInfo, accentColor = accentColor)
     }
+}
+
+/**
+ * The level of a habit, its XP and the progress to the next level, laid out in the column it is
+ * placed in, such as a card or an item of a group.
+ */
+@Composable
+fun HabitProgress(levelInfo: LevelInfo, accentColor: Color) {
+    val tones = rememberAccentTones(accentColor)
+    LevelSummary(levelInfo = levelInfo, tones = tones)
+    Spacer(Modifier.height(Spacing.content))
+    LevelProgressBar(progress = levelInfo.progress, tones = tones)
+    Spacer(Modifier.height(Spacing.small))
+    LevelRange(level = levelInfo.level, hasNextLevel = levelInfo.nextLevel != null)
 }
 
 @Composable
@@ -108,7 +117,7 @@ private fun LevelSummary(levelInfo: LevelInfo, tones: AccentTones) {
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = levelInfo.currentXP.toString(),
+                text = numberText(levelInfo.currentXP),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )

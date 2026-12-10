@@ -1,67 +1,60 @@
 package com.example.pattern.ui.screens.profileScreen.mapper
 
-import com.example.pattern.R
-import com.example.pattern.domain.model.*
+import com.example.pattern.domain.model.ProfileStats
+import com.example.pattern.domain.model.SuccessTrend
+import com.example.pattern.domain.model.TimeInvestment
 import com.example.pattern.ui.screens.profileScreen.ProfileUiState
-import com.example.pattern.ui.screens.profileScreen.StreakInsightUi
-import com.example.pattern.ui.screens.profileScreen.components.dashboard.SuccessDashboardUiState
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.ConsistencyUiState
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.HabitTimeUiState
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.SuccessLevel
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.SuccessScoreUiState
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.TimeInvestedUiState
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.WeekSummaryUiState
+import kotlin.math.roundToInt
 import kotlinx.collections.immutable.toImmutableList
 
 object ProfileStateMapper {
 
+    private const val MillisPerMinute = 60_000L
+
     fun mapToUiState(stats: ProfileStats): ProfileUiState {
         return ProfileUiState(
-            levelInfo = stats.levelInfo,
-            weeklyXpHistory = stats.weeklyXpHistory,
-            xpHistory = stats.xpHistory,
-            yearlyXpHistory = stats.yearlyXpHistory,
-            successDashboard = calculateSuccessDashboard(stats),
+            successScore = mapSuccessScore(stats.successTrend),
+            consistency = ConsistencyUiState(topHabits = stats.mostConsistent),
+            bestStreaks = HabitHighlightsStateMapper.mapStreakRecords(stats.bestStreaks),
+            streakInsight = HabitHighlightsStateMapper.streakInsight(stats.bestStreaks),
+            timeInvested = mapTimeInvested(stats.timeInvestment),
             xpDistribution = stats.xpDistribution,
-            totalHabits = stats.totalHabits,
-            successRate = stats.successRate,
-            bestStreaks = stats.bestStreaks,
-            streakInsight = calculateStreakInsight(stats.bestStreaks),
-            activeDaysAnalysis = stats.activeDaysAnalysis,
+            hasHabits = stats.totalHabits > 0,
+            rhythm = RhythmStateMapper.mapToUiState(stats.rhythm),
+            lastWeek = stats.lastWeek?.let(WeeklyReportStateMapper::mapToSummary) ?: WeekSummaryUiState(),
             isLoading = false
         )
     }
 
-    private fun calculateSuccessDashboard(stats: ProfileStats): SuccessDashboardUiState {
-        val doneCount = stats.doneCount
-        val missedCount = stats.missedCount
-        
-        val successRate = if (doneCount + missedCount > 0) {
-            doneCount.toFloat() / (doneCount + missedCount)
-        } else 0f
+    private fun mapSuccessScore(trend: SuccessTrend) = SuccessScoreUiState(
+        rate = trend.rate,
+        level = SuccessLevel.of(trend.rate).takeIf { trend.scheduled >= SuccessLevel.MinScheduled },
+        trendPoints = trend.previousRate?.let { previous -> ((trend.rate - previous) * 100).roundToInt() },
+        completedCount = trend.completed,
+        missedCount = trend.missed
+    )
 
-        val status = when {
-            successRate >= 0.9f -> R.string.insights_status_elite
-            successRate >= 0.75f -> R.string.insights_status_optimal
-            successRate >= 0.5f -> R.string.insights_status_stable
-            successRate >= 0.25f -> R.string.insights_status_gaining
-            else -> R.string.insights_status_starting
-        }
+    private fun mapTimeInvested(time: TimeInvestment) = TimeInvestedUiState(
+        totalMinutes = time.totalMs.toMinutes(),
+        changePercent = time.previousTotalMs
+            .takeIf { it > 0L }
+            ?.let { previous -> ((time.totalMs - previous) * 100.0 / previous).roundToInt() },
+        habits = time.topHabits.mapNotNull { habit ->
+            HabitTimeUiState(
+                habitId = habit.habitId,
+                name = habit.name,
+                iconCode = habit.iconCode,
+                colorHex = habit.colorHex,
+                minutes = habit.timeMs.toMinutes()
+            ).takeIf { it.minutes > 0 }
+        }.toImmutableList()
+    )
 
-        return SuccessDashboardUiState(
-            doneCount = doneCount,
-            missedCount = missedCount,
-            successRate = successRate,
-            status = status,
-            xpPoints = stats.totalXp,
-            topDoneHabits = stats.topDoneHabits,
-            topMissedHabits = stats.topMissedHabits
-        )
-    }
-
-    private fun calculateStreakInsight(bestStreaks: List<StreakStat>): StreakInsightUi? {
-        val topStreak = bestStreaks.firstOrNull()?.streakCount ?: 0
-
-        return when {
-            topStreak >= 66 -> StreakInsightUi.AUTOMATICITY
-            topStreak >= 21 -> StreakInsightUi.FORMATION
-            topStreak >= 7 -> StreakInsightUi.MOMENTUM
-            topStreak > 0 -> StreakInsightUi.SPARK
-            else -> null
-        }
-    }
+    private fun Long.toMinutes(): Int = (this / MillisPerMinute).toInt()
 }

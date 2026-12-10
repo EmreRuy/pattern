@@ -104,38 +104,6 @@ class DailyLogRepositoryImpl @Inject constructor(
     override suspend fun getDailyStateOnce(habitId: Int, date: String): HabitDailyState? =
         habitDao.getDailyStateOnce(habitId, date)?.toDomain()
 
-    override suspend fun setTaskCompleted(habitId: Int, date: String, completed: Boolean) {
-        try {
-            database.withTransaction {
-                val existing = habitDao.getDailyStateOnce(habitId, date)
-                if (existing == null) {
-                    habitDao.upsertDailyState(com.example.pattern.data.local.entity.HabitDailyState(habitId, date))
-                }
-                habitDao.setTaskCompleted(habitId, date, completed)
-            }
-        } catch (e: Exception) {
-            if (e is SQLiteConstraintException || e.message?.contains("FOREIGN KEY") == true) {
-                Log.w("DailyLogRepository", "Foreign key violation in setTaskCompleted for habit $habitId: likely deleted.")
-            } else {
-                Log.e("DailyLogRepository", "Error in setTaskCompleted for habit $habitId", e)
-            }
-        }
-    }
-
-    override suspend fun incrementTaskCount(habitId: Int, date: String) {
-        try {
-            database.withTransaction {
-                val existing = habitDao.getDailyStateOnce(habitId, date)
-                if (existing == null) {
-                    habitDao.upsertDailyState(com.example.pattern.data.local.entity.HabitDailyState(habitId, date))
-                }
-                habitDao.incrementTaskCount(habitId, date)
-            }
-        } catch (e: Exception) {
-            Log.e("DailyLogRepository", "Error in incrementTaskCount for habit $habitId", e)
-        }
-    }
-
     override fun getTotalXPStream(): Flow<Int> = 
         habitDao.getTotalXP().map { it ?: 0 }.flowOn(Dispatchers.Default)
 

@@ -6,7 +6,8 @@ import androidx.compose.ui.graphics.Color
 
 /*
  * Pattern is monochrome: black on light gray, inverted in dark theme. Color is soft and reserved
- * for what the user chose from [HabitPalette], and for a few meanings such as errors.
+ * for what the user chose from [HabitPalette], for the app's accent in [ExtendedColors], and for a
+ * few meanings such as errors.
  */
 
 internal val LightColors = lightColorScheme(

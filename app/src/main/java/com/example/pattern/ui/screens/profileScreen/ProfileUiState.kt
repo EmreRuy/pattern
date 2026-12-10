@@ -1,23 +1,31 @@
 package com.example.pattern.ui.screens.profileScreen
 
 import androidx.compose.runtime.Immutable
-import com.example.pattern.domain.model.*
-import com.example.pattern.ui.screens.profileScreen.components.dashboard.SuccessDashboardUiState
+import com.example.pattern.domain.model.XPDistribution
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.ConsistencyUiState
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.RhythmUiState
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.SuccessScoreUiState
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.TimeInvestedUiState
+import com.example.pattern.ui.screens.profileScreen.components.dashboard.WeekSummaryUiState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 data class ProfileUiState(
-    val levelInfo: LevelInfo? = null,
-    val weeklyXpHistory: ImmutableList<XPDataPoint> = persistentListOf(),
-    val xpHistory: ImmutableList<XPDataPoint> = persistentListOf(),
-    val yearlyXpHistory: ImmutableList<XPDataPoint> = persistentListOf(),
-    val successDashboard: SuccessDashboardUiState = SuccessDashboardUiState(),
-    val xpDistribution: XPDistribution = XPDistribution(),
-    val totalHabits: Int = 0,
-    val successRate: Float = 0f,
-    val bestStreaks: ImmutableList<StreakStat> = persistentListOf(),
+    val successScore: SuccessScoreUiState = SuccessScoreUiState(),
+    val consistency: ConsistencyUiState = ConsistencyUiState(),
+    /** The longest streaks, the longest first, each with where its habit stands now. */
+    val bestStreaks: ImmutableList<StreakRecordUi> = persistentListOf(),
+    /** What the longest of the [bestStreaks] means, or null without one. */
     val streakInsight: StreakInsightUi? = null,
-    val activeDaysAnalysis: ActiveDaysAnalysis = ActiveDaysAnalysis(persistentListOf()),
+    val timeInvested: TimeInvestedUiState = TimeInvestedUiState(),
+    val xpDistribution: XPDistribution = XPDistribution(),
+    val rhythm: RhythmUiState = RhythmUiState(),
+    val lastWeek: WeekSummaryUiState = WeekSummaryUiState(),
+    /** Whether any habit was added. Without one, the page has nothing to tell yet. */
+    val hasHabits: Boolean = false,
     val isLoading: Boolean = false
-)
+) {
+    /** Whether the page asks to add a first habit instead of showing empty insights. */
+    val isEmpty: Boolean get() = !isLoading && !hasHabits
+}

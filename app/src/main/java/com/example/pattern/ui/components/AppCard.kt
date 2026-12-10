@@ -11,10 +11,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import com.example.pattern.ui.theme.AppTheme
 import com.example.pattern.ui.theme.Spacing
 
-/** A card that stands on its own. The [backdrop] can draw behind its content, up to the edges. */
+/**
+ * A card that stands on its own, outside of a [CardGroup]. The [backdrop] can draw behind its
+ * content, up to the edges.
+ */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
@@ -23,9 +27,12 @@ fun AppCard(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val shape = MaterialTheme.shapes.extraLarge
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape),
+        shape = shape,
         color = AppTheme.extendedColors.card
     ) {
         Column(
@@ -38,18 +45,7 @@ fun AppCard(
     }
 }
 
-/** A block inside an [AppCard] that comments on the card's content. */
-@Composable
-fun CardNote(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-    ) {
-        Column(modifier = Modifier.padding(Spacing.large), content = content)
-    }
-}
-
+/** The text of a note on a card or a group, which comments on what is shown above it. */
 @Composable
 fun CardNoteText(text: String) {
     Text(

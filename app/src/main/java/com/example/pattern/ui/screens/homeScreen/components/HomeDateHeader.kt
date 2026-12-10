@@ -28,7 +28,7 @@ import com.example.pattern.ui.theme.Spacing
 import com.example.pattern.ui.utils.completionText
 import com.example.pattern.ui.utils.currentLocale
 import com.example.pattern.ui.utils.labelRes
-import com.example.pattern.utils.TimePeriod
+import com.example.pattern.domain.model.TimePeriod
 import com.example.pattern.utils.toFullDisplayName
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
