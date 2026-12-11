@@ -4,14 +4,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.emreuyar.pattern.domain.usecase.RescheduleRemindersUseCase
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 private const val TAG = "BootReceiver"
 
@@ -24,16 +21,13 @@ private val RescheduleActions = setOf(
 )
 
 /** Sets every habit's reminder again after a reboot or a change of time or time zone. */
-@AndroidEntryPoint
 class BootReceiver : BroadcastReceiver() {
-
-    @Inject
-    lateinit var rescheduleReminders: RescheduleRemindersUseCase
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in RescheduleActions) return
+        val rescheduleReminders = context.receiverEntryPoint()?.rescheduleReminders() ?: return
 
         val pendingResult = goAsync()
         scope.launch {
