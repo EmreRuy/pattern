@@ -4,5 +4,6 @@
     <string name="developer_section" translatable="false">Developer</string>
     <string name="developer_pro_default" translatable="false">Pretend Pro: Default (Google Play)</string>
     <string name="developer_pro_force_free" translatable="false">Pretend Pro: Force free</string>
+    <string name="developer_pro_force_subscription" translatable="false">Pretend Pro: Force subscription</string>
     <string name="developer_pro_force_pro" translatable="false">Pretend Pro: Force Pro</string>
 </resources>

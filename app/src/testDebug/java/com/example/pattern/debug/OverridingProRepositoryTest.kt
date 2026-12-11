@@ -40,6 +40,8 @@ class OverridingProRepositoryTest {
         "SUBSCRIPTION, DEFAULT, SUBSCRIPTION",
         "FREE, DEFAULT, FREE",
         "SUBSCRIPTION, FORCE_FREE, FREE",
+        "FREE, FORCE_SUBSCRIPTION, SUBSCRIPTION",
+        "LIFETIME, FORCE_SUBSCRIPTION, SUBSCRIPTION",
         "FREE, FORCE_PRO, LIFETIME"
     )
     fun `the override replaces what the store says`(fromStore: ProAccess, override: ProOverride, expected: ProAccess) =
@@ -54,6 +56,18 @@ class OverridingProRepositoryTest {
     @Test
     fun `without an override the store decides`() = runTest {
         assertEquals(ProAccess.SUBSCRIPTION, OverridingProRepository(store, overrideStore()).access.first())
+    }
+
+    @Test
+    fun `a forced subscription unlocks Pro as a subscription`() = runTest {
+        storeAccess.value = ProAccess.FREE
+        val overrides = overrideStore().apply { set(ProOverride.FORCE_SUBSCRIPTION) }
+
+        val access = OverridingProRepository(store, overrides).access.first()
+
+        // What the settings show the subscription management for.
+        assertEquals(ProAccess.SUBSCRIPTION, access)
+        assertEquals(true, access.isPro)
     }
 
     @Test

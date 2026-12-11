@@ -35,5 +35,6 @@ private val ProOverride.labelRes: Int
     get() = when (this) {
         ProOverride.DEFAULT -> R.string.developer_pro_default
         ProOverride.FORCE_FREE -> R.string.developer_pro_force_free
+        ProOverride.FORCE_SUBSCRIPTION -> R.string.developer_pro_force_subscription
         ProOverride.FORCE_PRO -> R.string.developer_pro_force_pro
     }

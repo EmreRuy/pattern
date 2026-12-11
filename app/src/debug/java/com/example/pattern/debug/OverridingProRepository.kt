@@ -22,6 +22,7 @@ class OverridingProRepository @Inject constructor(
         when (override) {
             ProOverride.DEFAULT -> access
             ProOverride.FORCE_FREE -> ProAccess.FREE
+            ProOverride.FORCE_SUBSCRIPTION -> ProAccess.SUBSCRIPTION
             // Everything Pro has, with nothing left to manage.
             ProOverride.FORCE_PRO -> ProAccess.LIFETIME
         }
