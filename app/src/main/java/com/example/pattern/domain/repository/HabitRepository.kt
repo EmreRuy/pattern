@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface HabitRepository {
     fun getAllHabitsStream(): Flow<List<Habit>>
+    fun getHabitCountStream(): Flow<Int>
     fun getHabitStream(id: Int): Flow<Habit?>
     fun getHabitWithHistoryStream(id: Int): Flow<HabitWithHistory?>
     suspend fun getHabitOnce(id: Int): Habit?

@@ -2,12 +2,15 @@ package com.example.pattern
 
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.Configuration
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.example.pattern.data.billing.ProAccessRefresher
 import com.example.pattern.notifications.DailyEngagementWorker
 import com.example.pattern.notifications.NotificationHelper
+import com.example.pattern.platform.ResumedActivityTracker
 import dagger.hilt.android.HiltAndroidApp
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -21,6 +24,12 @@ class PatternApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 
+    @Inject
+    lateinit var resumedActivityTracker: ResumedActivityTracker
+
+    @Inject
+    lateinit var proAccessRefresher: ProAccessRefresher
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
@@ -30,7 +39,9 @@ class PatternApplication : Application(), Configuration.Provider {
         super.onCreate()
         // Accessing notificationHelper ensures it's initialized and the channel is created.
         notificationHelper.javaClass
-        
+
+        registerActivityLifecycleCallbacks(resumedActivityTracker)
+        ProcessLifecycleOwner.get().lifecycle.addObserver(proAccessRefresher)
         scheduleDailyEngagementWork()
     }
 

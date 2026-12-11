@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in the debug build, for the developer, so not translated. -->
+<resources>
+    <string name="developer_section" translatable="false">Developer</string>
+    <string name="developer_pro_default" translatable="false">Pretend Pro: Default (Google Play)</string>
+    <string name="developer_pro_force_free" translatable="false">Pretend Pro: Force free</string>
+    <string name="developer_pro_force_pro" translatable="false">Pretend Pro: Force Pro</string>
+</resources>

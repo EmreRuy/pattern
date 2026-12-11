@@ -24,6 +24,8 @@ data class ProfileUiState(
     val lastWeek: WeekSummaryUiState = WeekSummaryUiState(),
     /** Whether any habit was added. Without one, the page has nothing to tell yet. */
     val hasHabits: Boolean = false,
+    /** Insights are part of Pro: without it they are shown only blurred. */
+    val isLocked: Boolean = false,
     val isLoading: Boolean = false
 ) {
     /** Whether the page asks to add a first habit instead of showing empty insights. */

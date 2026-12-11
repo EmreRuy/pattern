@@ -21,6 +21,8 @@ class HabitRepositoryImpl @Inject constructor(
     private val settingsDao: SettingsDao
 ) : HabitRepository {
 
+    override fun getHabitCountStream(): Flow<Int> = habitDao.getHabitCount().distinctUntilChanged()
+
     override fun getAllHabitsStream(): Flow<List<Habit>> {
         return habitDao.getAllHabits()
             .distinctUntilChanged { old, new ->

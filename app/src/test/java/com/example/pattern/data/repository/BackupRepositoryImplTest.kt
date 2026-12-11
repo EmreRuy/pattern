@@ -11,13 +11,17 @@ import com.example.pattern.data.local.entity.HabitType
 import com.example.pattern.data.model.BackupDto
 import com.example.pattern.data.model.InvalidBackupException
 import com.example.pattern.data.model.requireValid
+import com.example.pattern.domain.pro.FreeTier
 import com.google.gson.Gson
 import io.mockk.Called
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import androidx.room.withTransaction
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -138,5 +142,31 @@ class BackupRepositoryImplTest {
         assertInstanceOf(InvalidBackupException::class.java, result.exceptionOrNull())
         // No transaction was started and nothing was deleted or written.
         verify { listOf(database, habitDao, settingsDao) wasNot Called }
+    }
+
+    @Test
+    fun `a backup with more habits than the free tier is imported in full`() = runTest {
+        val habits = (1..FreeTier.MAX_HABITS + 3).map { habit(it, 0b1111111) }
+        val repository = repositoryReading(gson.toJson(backup(*habits.toTypedArray())), StandardTestDispatcher(testScheduler))
+        mockkStatic(RoomTransactions) {
+            coEvery { database.withTransaction(captureLambda<suspend () -> Any?>()) } coAnswers {
+                lambda<suspend () -> Any?>().captured.invoke()
+            }
+            coEvery { habitDao.deleteAllHabits() } returns Unit
+            coEvery { habitDao.deleteAllDailyStates() } returns Unit
+            coEvery { settingsDao.deleteAllSettings() } returns Unit
+            coEvery { habitDao.upsertHabit(any()) } returns 0L
+
+            val result = repository.importFrom("content://backup.json")
+
+            assertTrue(result.isSuccess)
+            // The free tier is only checked when adding a habit, never when importing.
+            coVerify(exactly = habits.size) { habitDao.upsertHabit(any()) }
+        }
+    }
+
+    private companion object {
+        /** Where Room's withTransaction is declared. */
+        const val RoomTransactions = "androidx.room.RoomDatabaseKt"
     }
 }

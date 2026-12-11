@@ -2,6 +2,7 @@ package com.example.pattern
 
 import com.example.pattern.domain.repository.UserPreferencesRepository
 import com.example.pattern.domain.model.ThemeConfig
+import com.example.pattern.domain.usecase.ObserveCanAddHabitUseCase
 import com.example.pattern.ui.navigation.Destination
 import io.mockk.every
 import io.mockk.mockk
@@ -31,6 +32,11 @@ class MainViewModelTest {
         every { themeConfig } returns this@MainViewModelTest.themeConfig
     }
 
+    private val canAddHabit = MutableStateFlow(true)
+    private val observeCanAddHabit = mockk<ObserveCanAddHabitUseCase> {
+        every { this@mockk.invoke() } returns canAddHabit
+    }
+
     @BeforeEach
     fun setup() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
@@ -39,7 +45,7 @@ class MainViewModelTest {
 
     @Test
     fun `nothing is shown before the theme is known`() = runTest {
-        val viewModel = MainViewModel(userPreferences)
+        val viewModel = MainViewModel(userPreferences, observeCanAddHabit)
         assertNull(viewModel.uiState.value)
 
         themeConfig.emit(ThemeConfig.DARK)
@@ -50,7 +56,7 @@ class MainViewModelTest {
     fun `finishing the onboarding does not change the start destination`() = runTest {
         isFirstRun.value = true
         themeConfig.emit(ThemeConfig.LIGHT)
-        val viewModel = MainViewModel(userPreferences)
+        val viewModel = MainViewModel(userPreferences, observeCanAddHabit)
 
         isFirstRun.value = false
 
@@ -60,12 +66,22 @@ class MainViewModelTest {
     @Test
     fun `only the home page has to load before it is shown`() = runTest {
         themeConfig.emit(ThemeConfig.LIGHT)
-        val home = MainViewModel(userPreferences)
+        val home = MainViewModel(userPreferences, observeCanAddHabit)
         assertFalse(home.isContentReady)
         home.onHomeReady()
         assertTrue(home.isContentReady)
 
         isFirstRun.value = true
-        assertTrue(MainViewModel(userPreferences).isContentReady)
+        assertTrue(MainViewModel(userPreferences, observeCanAddHabit).isContentReady)
+    }
+
+    @Test
+    fun `the add button follows whether another habit can be added`() = runTest {
+        val viewModel = MainViewModel(userPreferences, observeCanAddHabit)
+        assertTrue(viewModel.canAddHabit.value)
+
+        canAddHabit.value = false
+
+        assertFalse(viewModel.canAddHabit.value)
     }
 }

@@ -1,0 +1,284 @@
+package com.example.pattern.data.repository
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.example.pattern.data.billing.BillingException
+import com.example.pattern.data.billing.BillingGateway
+import com.example.pattern.data.billing.BillingResponse
+import com.example.pattern.data.billing.ProAccessStore
+import com.example.pattern.data.billing.PurchaseUpdate
+import com.example.pattern.data.billing.StorePurchase
+import com.example.pattern.domain.model.ProAccess
+import com.example.pattern.domain.model.ProOffer
+import com.example.pattern.domain.model.ProPlan
+import com.example.pattern.domain.model.PurchaseOutcome
+import com.example.pattern.domain.model.RestoreOutcome
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ProRepositoryImplTest {
+
+    @TempDir
+    lateinit var directory: File
+
+    private val billing = FakeBillingGateway()
+
+    /** The repository of one launch of the app, which ends with the [scope]. */
+    private fun TestScope.repository(scope: CoroutineScope = backgroundScope): ProRepositoryImpl {
+        val dataStore = PreferenceDataStoreFactory.create(scope = scope) {
+            directory.resolve("pro_access.preferences_pb")
+        }
+        return ProRepositoryImpl(billing, ProAccessStore(dataStore), scope).also { runCurrent() }
+    }
+
+    private suspend fun ProRepositoryImpl.currentAccess() = access.first()
+
+    @Test
+    fun `without purchases the app is free`() = runTest {
+        assertEquals(ProAccess.FREE, repository().currentAccess())
+    }
+
+    @Test
+    fun `restoring unlocks what was bought and confirms it`() = runTest {
+        billing.purchases = listOf(purchase(LIFETIME, token = "a", isAcknowledged = false))
+        val repository = repository()
+
+        assertEquals(RestoreOutcome.RESTORED, repository.restorePurchases())
+
+        assertEquals(ProAccess.LIFETIME, repository.currentAccess())
+        assertEquals(listOf("a"), billing.acknowledged)
+    }
+
+    @Test
+    fun `the lifetime purchase counts more than a subscription`() = runTest {
+        billing.purchases = listOf(purchase(SUBSCRIPTION), purchase(LIFETIME))
+        val repository = repository()
+
+        repository.restorePurchases()
+
+        assertEquals(ProAccess.LIFETIME, repository.currentAccess())
+    }
+
+    @Test
+    fun `an ended subscription locks Pro again`() = runTest {
+        billing.purchases = listOf(purchase(SUBSCRIPTION))
+        val repository = repository()
+        repository.restorePurchases()
+        assertEquals(ProAccess.SUBSCRIPTION, repository.currentAccess())
+
+        billing.purchases = emptyList()
+
+        assertEquals(RestoreOutcome.NOTHING_TO_RESTORE, repository.restorePurchases())
+        assertEquals(ProAccess.FREE, repository.currentAccess())
+    }
+
+    @Test
+    fun `a refunded purchase locks Pro again`() = runTest {
+        billing.purchases = listOf(purchase(LIFETIME))
+        val repository = repository()
+        repository.restorePurchases()
+
+        // Refunded purchases are no longer among the user's purchases.
+        billing.purchases = emptyList()
+        repository.restorePurchases()
+
+        assertEquals(ProAccess.FREE, repository.currentAccess())
+    }
+
+    @Test
+    fun `Pro is known at the next launch without asking the store`() = runTest {
+        billing.purchases = listOf(purchase(SUBSCRIPTION))
+        val firstLaunch = CoroutineScope(coroutineContext + Job())
+        repository(firstLaunch).restorePurchases()
+        firstLaunch.coroutineContext.job.cancelAndJoin()
+
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+
+        assertEquals(ProAccess.SUBSCRIPTION, repository().currentAccess())
+    }
+
+    @Test
+    fun `Pro stays unlocked while the store cannot be reached`() = runTest {
+        billing.purchases = listOf(purchase(SUBSCRIPTION))
+        val repository = repository()
+        repository.restorePurchases()
+
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+
+        assertEquals(RestoreOutcome.FAILED, repository.restorePurchases())
+        assertEquals(ProAccess.SUBSCRIPTION, repository.currentAccess())
+    }
+
+    @Test
+    fun `a pending payment is neither unlocked nor confirmed`() = runTest {
+        billing.purchases = listOf(purchase(LIFETIME, state = StorePurchase.State.PENDING, isAcknowledged = false))
+        val repository = repository()
+
+        assertEquals(RestoreOutcome.NOTHING_TO_RESTORE, repository.restorePurchases())
+
+        assertEquals(ProAccess.FREE, repository.currentAccess())
+        assertEquals(emptyList<String>(), billing.acknowledged)
+    }
+
+    @Test
+    fun `a purchase ends once the store reports it`() = runTest {
+        val repository = repository()
+
+        val outcome = async { repository.purchase(ProPlan.LIFETIME) }
+        runCurrent()
+        billing.report(BillingResponse.OK, purchase(LIFETIME, token = "b", isAcknowledged = false))
+        advanceUntilIdle()
+
+        assertEquals(PurchaseOutcome.PURCHASED, outcome.await())
+        assertEquals(ProAccess.LIFETIME, repository.currentAccess())
+        assertEquals(listOf("b"), billing.acknowledged)
+        assertEquals(listOf(ProPlan.LIFETIME), billing.launchedPlans)
+    }
+
+    @Test
+    fun `a purchase that could not be confirmed is still unlocked`() = runTest {
+        billing.acknowledgeError = BillingException(BillingResponse.ERROR, "Failed")
+        val repository = repository()
+
+        val outcome = async { repository.purchase(ProPlan.MONTHLY) }
+        runCurrent()
+        billing.report(BillingResponse.OK, purchase(SUBSCRIPTION, isAcknowledged = false))
+        advanceUntilIdle()
+
+        assertEquals(PurchaseOutcome.PURCHASED, outcome.await())
+        assertEquals(ProAccess.SUBSCRIPTION, repository.currentAccess())
+    }
+
+    @Test
+    fun `a pending purchase is reported as pending`() = runTest {
+        val repository = repository()
+
+        val outcome = async { repository.purchase(ProPlan.LIFETIME) }
+        runCurrent()
+        billing.report(BillingResponse.OK, purchase(LIFETIME, state = StorePurchase.State.PENDING))
+        advanceUntilIdle()
+
+        assertEquals(PurchaseOutcome.PENDING, outcome.await())
+        assertEquals(ProAccess.FREE, repository.currentAccess())
+    }
+
+    @Test
+    fun `leaving the purchase screen cancels`() = runTest {
+        val repository = repository()
+
+        val outcome = async { repository.purchase(ProPlan.ANNUAL) }
+        runCurrent()
+        billing.report(BillingResponse.USER_CANCELED)
+        advanceUntilIdle()
+
+        assertEquals(PurchaseOutcome.CANCELLED, outcome.await())
+    }
+
+    @Test
+    fun `a purchase screen that cannot open fails`() = runTest {
+        billing.launchResponse = BillingResponse.UNAVAILABLE
+
+        assertEquals(PurchaseOutcome.FAILED, repository().purchase(ProPlan.ANNUAL))
+    }
+
+    @Test
+    fun `buying what is already owned restores it`() = runTest {
+        billing.launchResponse = BillingResponse.ITEM_ALREADY_OWNED
+        billing.purchases = listOf(purchase(LIFETIME))
+        val repository = repository()
+
+        assertEquals(PurchaseOutcome.PURCHASED, repository.purchase(ProPlan.LIFETIME))
+        assertEquals(ProAccess.LIFETIME, repository.currentAccess())
+    }
+
+    @Test
+    fun `buying what is owned fails if it cannot be restored`() = runTest {
+        billing.launchResponse = BillingResponse.ITEM_ALREADY_OWNED
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+
+        assertEquals(PurchaseOutcome.FAILED, repository().purchase(ProPlan.LIFETIME))
+    }
+
+    @Test
+    fun `a purchase reported later is unlocked`() = runTest {
+        val repository = repository()
+
+        // A pending payment that cleared while no purchase screen was open.
+        billing.report(BillingResponse.OK, purchase(SUBSCRIPTION, token = "c", isAcknowledged = false))
+
+        // Written to the disk on another thread, after the update was handed over.
+        repository.access.first { it == ProAccess.SUBSCRIPTION }
+        assertEquals(listOf("c"), billing.acknowledged)
+    }
+
+    @Test
+    fun `no offers while the store cannot be reached`() = runTest {
+        billing.offers = listOf(ProOffer(ProPlan.MONTHLY, "€4.99"))
+        val repository = repository()
+        assertEquals(billing.offers, repository.getOffers())
+
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+
+        assertEquals(emptyList<ProOffer>(), repository.getOffers())
+    }
+
+    private fun purchase(
+        productId: String,
+        state: StorePurchase.State = StorePurchase.State.PURCHASED,
+        token: String = productId,
+        isAcknowledged: Boolean = true
+    ) = StorePurchase(listOf(productId), state, token, isAcknowledged)
+
+    private companion object {
+        const val SUBSCRIPTION = "pattern_pro"
+        const val LIFETIME = "pattern_pro_lifetime"
+    }
+}
+
+private class FakeBillingGateway : BillingGateway {
+
+    override val purchaseUpdates = MutableSharedFlow<PurchaseUpdate>()
+
+    var purchases: List<StorePurchase> = emptyList()
+    var offers: List<ProOffer> = emptyList()
+    var launchResponse = BillingResponse.OK
+
+    /** Thrown by every call that asks the store. */
+    var error: BillingException? = null
+    var acknowledgeError: BillingException? = null
+
+    val acknowledged = mutableListOf<String>()
+    val launchedPlans = mutableListOf<ProPlan>()
+
+    /** What the store's purchase screen reports. */
+    suspend fun report(response: BillingResponse, vararg purchases: StorePurchase) =
+        purchaseUpdates.emit(PurchaseUpdate(response, purchases.toList()))
+
+    override suspend fun queryPurchases(): List<StorePurchase> = error?.let { throw it } ?: purchases
+
+    override suspend fun queryOffers(): List<ProOffer> = error?.let { throw it } ?: offers
+
+    override suspend fun launchPurchase(plan: ProPlan): BillingResponse {
+        launchedPlans += plan
+        return launchResponse
+    }
+
+    override suspend fun acknowledge(purchaseToken: String) {
+        (error ?: acknowledgeError)?.let { throw it }
+        acknowledged += purchaseToken
+    }
+}

@@ -8,7 +8,11 @@ import com.example.pattern.domain.model.HabitDraft
 import com.example.pattern.domain.model.HabitEmoji
 import com.example.pattern.domain.model.HabitType
 import com.example.pattern.domain.repository.EmojiRepository
+import com.example.pattern.domain.model.ProAccess
 import com.example.pattern.domain.repository.HabitRepository
+import com.example.pattern.testing.FakeProRepository
+import com.example.pattern.ui.theme.HabitPalette
+import com.example.pattern.domain.usecase.CreateHabitResult
 import com.example.pattern.domain.usecase.CreateHabitUseCase
 import com.example.pattern.domain.usecase.UpdateHabitUseCase
 import io.mockk.coEvery
@@ -53,7 +57,10 @@ class HabitFormViewModelTest {
     )
 
     private val habitRepository = mockk<HabitRepository>()
-    private val createHabit = mockk<CreateHabitUseCase>(relaxUnitFun = true)
+    private val createHabit = mockk<CreateHabitUseCase> {
+        coEvery { this@mockk.invoke(any()) } returns CreateHabitResult.Created
+    }
+    private val proRepository = FakeProRepository()
     private val updateHabit = mockk<UpdateHabitUseCase>(relaxUnitFun = true)
     private val emojiRepository = mockk<EmojiRepository> {
         every { getAllEmojis() } returns flowOf(listOf(water, run))
@@ -70,7 +77,7 @@ class HabitFormViewModelTest {
         SavedStateHandle(if (habitId == null) emptyMap() else mapOf("habitId" to habitId))
 
     private fun viewModel(habitId: Int? = null, savedState: SavedStateHandle = savedState(habitId)) =
-        HabitFormViewModel(habitRepository, emojiRepository, createHabit, updateHabit, savedState)
+        HabitFormViewModel(habitRepository, emojiRepository, createHabit, updateHabit, proRepository, savedState)
 
     private val HabitFormViewModel.state get() = uiState.value
 
@@ -155,7 +162,7 @@ class HabitFormViewModelTest {
 
     @Test
     fun `saving can be retried after a failure`() = runTest {
-        coEvery { createHabit(any()) } throws IOException() andThen Unit
+        coEvery { createHabit(any()) } throws IOException() andThen CreateHabitResult.Created
         val viewModel = viewModel()
         viewModel.onNameChange("Run")
         viewModel.save()
@@ -209,7 +216,7 @@ class HabitFormViewModelTest {
     }
 
     @Test
-    fun `a restored edit keeps the user's changes instead of loading the habit again`() = runTest {
+    fun `a restored edit keeps the user's changes instead of the stored habit`() = runTest {
         coEvery { habitRepository.getHabitOnce(7) } returns draft.toHabit(7, 0, LocalDate.of(2026, 1, 5))
         val savedState = savedState(habitId = 7)
         viewModel(habitId = 7, savedState).apply {
@@ -223,7 +230,6 @@ class HabitFormViewModelTest {
 
         assertFalse(restored.state.isLoading)
         assertEquals("Read more", restored.state.habitName)
-        coVerify(exactly = 1) { habitRepository.getHabitOnce(7) }
     }
 
     @Test
@@ -260,5 +266,85 @@ class HabitFormViewModelTest {
         viewModel.onResume(canNotify = true)
         assertTrue(viewModel.state.reminderEnabled)
         assertFalse(viewModel.state.showPermissionDialog)
+    }
+
+    @Test
+    fun `a free color is picked`() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onColorSelected(HabitPalette.SAGE)
+
+        assertEquals(HabitPalette.SAGE, viewModel.state.selectedColor)
+        assertFalse(viewModel.state.isProRequested)
+    }
+
+    @Test
+    fun `a Pro color asks for Pro without Pro`() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onColorSelected(HabitPalette.MAUVE)
+
+        assertEquals(HabitPalette.DEFAULT, viewModel.state.selectedColor)
+        assertTrue(viewModel.state.isProRequested)
+        viewModel.onProRequestHandled()
+        assertFalse(viewModel.state.isProRequested)
+    }
+
+    @Test
+    fun `every color can be picked with Pro`() = runTest {
+        proRepository.access.value = ProAccess.SUBSCRIPTION
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.lockedColors.isEmpty())
+        viewModel.onColorSelected(HabitPalette.MAUVE)
+        assertEquals(HabitPalette.MAUVE, viewModel.state.selectedColor)
+    }
+
+    @Test
+    fun `colors unlock as soon as Pro is bought`() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertTrue(HabitPalette.MAUVE in viewModel.state.lockedColors)
+
+        proRepository.access.value = ProAccess.LIFETIME
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.lockedColors.isEmpty())
+    }
+
+    @Test
+    fun `a habit keeps its Pro color after Pro has ended`() = runTest {
+        val habit = draft.copy(accentColorHex = HabitPalette.MAUVE).toHabit(7, 0, LocalDate.of(2026, 1, 5))
+        coEvery { habitRepository.getHabitOnce(7) } returns habit
+        val viewModel = viewModel(habitId = 7)
+        advanceUntilIdle()
+
+        assertFalse(HabitPalette.MAUVE in viewModel.state.lockedColors)
+        assertTrue(HabitPalette.IRIS in viewModel.state.lockedColors)
+        viewModel.save()
+        advanceUntilIdle()
+
+        coVerify { updateHabit(7, draft.copy(accentColorHex = HabitPalette.MAUVE)) }
+        assertTrue(viewModel.state.isFinished)
+    }
+
+    @Test
+    fun `a full free tier asks for Pro and lets the user save again`() = runTest {
+        coEvery { createHabit(any()) } returns CreateHabitResult.LimitReached andThen CreateHabitResult.Created
+        val viewModel = viewModel()
+        viewModel.onNameChange("Run")
+
+        viewModel.save()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.isProRequested)
+        assertFalse(viewModel.state.isFinished)
+
+        viewModel.onProRequestHandled()
+        viewModel.save()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.isFinished)
     }
 }

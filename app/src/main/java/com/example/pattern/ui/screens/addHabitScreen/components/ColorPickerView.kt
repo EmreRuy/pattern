@@ -15,21 +15,32 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.example.pattern.R
 import com.example.pattern.ui.theme.HabitPalette
 import com.example.pattern.ui.theme.Spacing
 import com.example.pattern.ui.theme.habitColor
 import com.example.pattern.ui.theme.rememberAccentTones
+import kotlinx.collections.immutable.ImmutableSet
 
+private val LockIconSize = 18.dp
+
+/** The palette; a tap on one of the [lockedColors] asks for Pro instead of picking it. */
 @Composable
-fun ColorPickerView(selectedColor: String, onColorSelected: (String) -> Unit) {
+fun ColorPickerView(
+    selectedColor: String,
+    lockedColors: ImmutableSet<String>,
+    onColorSelected: (String) -> Unit
+) {
     val selectedPaletteColor = HabitPalette.closestTo(selectedColor)
 
     LazyVerticalGrid(
@@ -45,6 +56,7 @@ fun ColorPickerView(selectedColor: String, onColorSelected: (String) -> Unit) {
             ColorOption(
                 colorHex = colorHex,
                 isSelected = colorHex == selectedPaletteColor,
+                isLocked = colorHex in lockedColors,
                 onClick = { onColorSelected(colorHex) }
             )
         }
@@ -52,7 +64,7 @@ fun ColorPickerView(selectedColor: String, onColorSelected: (String) -> Unit) {
 }
 
 @Composable
-private fun ColorOption(colorHex: String, isSelected: Boolean, onClick: () -> Unit) {
+private fun ColorOption(colorHex: String, isSelected: Boolean, isLocked: Boolean, onClick: () -> Unit) {
     val tones = rememberAccentTones(habitColor(colorHex))
 
     Box(
@@ -64,11 +76,18 @@ private fun ColorOption(colorHex: String, isSelected: Boolean, onClick: () -> Un
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        if (isSelected) {
-            Icon(
+        when {
+            isSelected -> Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
+                tint = tones.onBase
+            )
+
+            isLocked -> Icon(
+                imageVector = Icons.Rounded.Lock,
+                contentDescription = stringResource(R.string.pro_color_locked),
+                modifier = Modifier.size(LockIconSize),
                 tint = tones.onBase
             )
         }

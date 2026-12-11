@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pattern.domain.repository.UserPreferencesRepository
 import com.example.pattern.domain.model.ThemeConfig
+import com.example.pattern.domain.usecase.ObserveCanAddHabitUseCase
 import com.example.pattern.ui.navigation.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,7 +25,8 @@ data class MainUiState(
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val userPreferences: UserPreferencesRepository
+    private val userPreferences: UserPreferencesRepository,
+    observeCanAddHabit: ObserveCanAddHabitUseCase
 ) : ViewModel() {
 
     /** Decided once per launch: changing it later would rebuild the navigation and restart the page. */
@@ -36,6 +38,13 @@ class MainViewModel @Inject constructor(
     val uiState: StateFlow<MainUiState?> =
         combine(startDestination, userPreferences.themeConfig, ::MainUiState)
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /**
+     * Whether the add button opens the habit form or the Pro page. True until known, since adding
+     * a habit is refused anyway once the free habits are used up.
+     */
+    val canAddHabit: StateFlow<Boolean> = observeCanAddHabit()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     private var isHomeReady = false
 

@@ -6,12 +6,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pattern.R
 import com.example.pattern.domain.model.EmojiCategory
+import com.example.pattern.domain.model.Habit
+import com.example.pattern.domain.model.HabitDraft
 import com.example.pattern.domain.model.HabitType
 import com.example.pattern.domain.model.search
 import com.example.pattern.domain.repository.EmojiRepository
 import com.example.pattern.domain.repository.HabitRepository
+import com.example.pattern.domain.repository.ProRepository
+import com.example.pattern.domain.usecase.CreateHabitResult
 import com.example.pattern.domain.usecase.CreateHabitUseCase
 import com.example.pattern.domain.usecase.UpdateHabitUseCase
+import com.example.pattern.ui.theme.HabitPalette
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
@@ -41,6 +46,7 @@ class HabitFormViewModel @Inject constructor(
     private val emojiRepository: EmojiRepository,
     private val createHabit: CreateHabitUseCase,
     private val updateHabit: UpdateHabitUseCase,
+    private val proRepository: ProRepository,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -64,9 +70,9 @@ class HabitFormViewModel @Inject constructor(
     private var isSaving = false
 
     init {
-        // A restored form keeps the user's changes instead of the habit as it is stored.
-        if (habitId != null && restoredInput == null) loadHabit(habitId)
+        if (habitId != null) loadHabit(habitId)
         observeEmojis()
+        observePro()
         keepInput()
     }
 
@@ -74,9 +80,22 @@ class HabitFormViewModel @Inject constructor(
         viewModelScope.launch {
             val habit = habitRepository.getHabitOnce(id)
             _uiState.update {
-                if (habit == null) it.copy(isFinished = true) else it.withHabit(habit).copy(isLoading = false)
+                when {
+                    habit == null -> it.copy(isFinished = true)
+                    // A restored form keeps the user's changes instead of the habit as it is stored.
+                    restoredInput != null -> it.withStoredColor(habit.paletteColor)
+                    else -> it.withHabit(habit).withStoredColor(habit.paletteColor).copy(isLoading = false)
+                }
             }
         }
+    }
+
+    private fun observePro() {
+        proRepository.access
+            .map { it.isPro }
+            .distinctUntilChanged()
+            .onEach { isPro -> _uiState.update { it.withPro(isPro) } }
+            .launchIn(viewModelScope)
     }
 
     /** Keeps the input in the saved state, once the habit being edited has been filled in. */
@@ -129,8 +148,14 @@ class HabitFormViewModel @Inject constructor(
     fun onMotivationChange(motivation: String) =
         _uiState.update { it.copy(motivation = motivation.take(MaxMotivationLength)) }
 
-    fun onColorSelected(color: String) =
-        _uiState.update { it.copy(selectedColor = color, currentStep = HabitFormStep.Main) }
+    /** Picks the [color], or opens the Pro page for a color that needs Pro. */
+    fun onColorSelected(color: String) = _uiState.update {
+        if (color in it.lockedColors) {
+            it.copy(isProRequested = true)
+        } else {
+            it.copy(selectedColor = color, currentStep = HabitFormStep.Main)
+        }
+    }
 
     fun onEmojiSelected(emoji: String) = _uiState.update {
         it.copy(emoji = emoji, currentStep = HabitFormStep.Main, showCustomEmojiDialog = false)
@@ -169,6 +194,8 @@ class HabitFormViewModel @Inject constructor(
 
     fun onMessageShown() = _uiState.update { it.copy(message = null) }
 
+    fun onProRequestHandled() = _uiState.update { it.copy(isProRequested = false) }
+
     fun save() {
         val state = _uiState.value
         // Still true after success, so that tapping again while the page closes adds no second habit.
@@ -177,13 +204,21 @@ class HabitFormViewModel @Inject constructor(
             _uiState.update { it.copy(message = state.inputErrorRes) }
             return
         }
+        // Picked with Pro before the form was restored, and Pro has ended since.
+        if (state.selectedColor in state.lockedColors) {
+            _uiState.update { it.copy(isProRequested = true) }
+            return
+        }
 
         isSaving = true
         viewModelScope.launch {
             try {
-                val draft = state.toDraft()
-                if (habitId == null) createHabit(draft) else updateHabit(habitId, draft)
-                _uiState.update { it.copy(isFinished = true) }
+                if (store(state.toDraft())) {
+                    _uiState.update { it.copy(isFinished = true) }
+                } else {
+                    isSaving = false
+                    _uiState.update { it.copy(isProRequested = true) }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -193,4 +228,19 @@ class HabitFormViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * Adds or updates the habit. False if it could not be added because the free habits are used
+     * up, which the add button normally prevents, but not for a form that was open before.
+     */
+    private suspend fun store(draft: HabitDraft): Boolean {
+        if (habitId != null) {
+            updateHabit(habitId, draft)
+            return true
+        }
+        return createHabit(draft) == CreateHabitResult.Created
+    }
 }
+
+/** The color the habit is shown in, which may differ from the stored one; see [HabitPalette.closestTo]. */
+private val Habit.paletteColor: String get() = HabitPalette.closestTo(accentColorHex)

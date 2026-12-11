@@ -15,8 +15,10 @@ import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pattern.R
+import com.example.pattern.domain.model.ProAccess
 import com.example.pattern.domain.model.Settings
 import com.example.pattern.domain.model.ThemeConfig
 import com.example.pattern.ui.components.CardGroup
@@ -47,6 +50,7 @@ import com.example.pattern.ui.screens.settings.components.SettingsScaffold
 import com.example.pattern.ui.screens.settings.components.SettingsSwitchItem
 import com.example.pattern.ui.theme.Spacing
 import com.example.pattern.ui.utils.currentLanguage
+import com.example.pattern.utils.PlayStoreUtils
 import com.example.pattern.utils.ReviewUtils
 import com.example.pattern.utils.ShareUtils
 import com.example.pattern.utils.SupportUtils
@@ -57,6 +61,7 @@ fun SettingsScreen(
     onThemeClick: () -> Unit,
     onLanguageClick: () -> Unit,
     onLicensesClick: () -> Unit,
+    onProClick: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
     backupViewModel: BackupViewModel = hiltViewModel()
 ) {
@@ -72,6 +77,14 @@ fun SettingsScreen(
         }
     }
 
+    val restoreMessage = uiState.restore.message?.let { stringResource(it) }
+    LaunchedEffect(restoreMessage) {
+        if (restoreMessage != null) {
+            snackbarHostState.showSnackbar(restoreMessage)
+            viewModel.onRestoreMessageShown()
+        }
+    }
+
     SettingsScaffold(
         title = stringResource(R.string.settings_title),
         onBack = onBack,
@@ -79,6 +92,12 @@ fun SettingsScreen(
     ) {
         // Waits for the stored settings, or the switch would visibly change after opening.
         if (!uiState.isLoading) {
+            ProGroup(
+                access = uiState.proAccess,
+                isRestoring = uiState.restore.isRestoring,
+                onProClick = onProClick,
+                onRestoreClick = viewModel::restorePurchases
+            )
             PreferencesGroup(uiState.themeConfig, onThemeClick, onLanguageClick)
             NotificationsGroup(uiState.settings, viewModel::updateQuietHours)
             BackupGroup(
@@ -87,6 +106,51 @@ fun SettingsScreen(
                 onImport = backupViewModel::importBackup
             )
             AboutGroup(onLicensesClick)
+            // Only in the debug build; nothing in release builds.
+            DeveloperSettings()
+        }
+    }
+}
+
+@Composable
+private fun ProGroup(
+    access: ProAccess,
+    isRestoring: Boolean,
+    onProClick: () -> Unit,
+    onRestoreClick: () -> Unit
+) {
+    val context = LocalContext.current
+
+    CardGroup(title = stringResource(R.string.settings_section_pro)) {
+        SettingsItem(
+            icon = Icons.Outlined.WorkspacePremium,
+            title = stringResource(R.string.settings_item_pro),
+            subtitle = when (access) {
+                ProAccess.FREE -> stringResource(R.string.settings_item_pro_free_desc)
+                ProAccess.SUBSCRIPTION -> stringResource(R.string.settings_item_pro_subscription_desc)
+                ProAccess.LIFETIME -> null
+            },
+            value = stringResource(
+                when (access) {
+                    ProAccess.FREE -> R.string.settings_pro_free
+                    ProAccess.SUBSCRIPTION -> R.string.settings_pro_subscription
+                    ProAccess.LIFETIME -> R.string.settings_pro_lifetime
+                }
+            ),
+            onClick = when (access) {
+                ProAccess.FREE -> onProClick
+                ProAccess.SUBSCRIPTION -> { { PlayStoreUtils.openSubscriptions(context) } }
+                ProAccess.LIFETIME -> null
+            }
+        )
+        if (access != ProAccess.LIFETIME) {
+            SettingsItem(
+                icon = Icons.Outlined.Restore,
+                title = stringResource(R.string.settings_item_restore),
+                subtitle = stringResource(R.string.settings_item_restore_desc),
+                enabled = !isRestoring,
+                onClick = onRestoreClick
+            )
         }
     }
 }

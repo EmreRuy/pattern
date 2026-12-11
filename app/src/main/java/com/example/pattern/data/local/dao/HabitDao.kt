@@ -38,6 +38,9 @@ interface HabitDao {
     @Query("SELECT * FROM habits ORDER BY created_at ASC, id ASC")
     fun getAllHabits(): Flow<List<Habit>>
 
+    @Query("SELECT COUNT(*) FROM habits")
+    fun getHabitCount(): Flow<Int>
+
     @Query("SELECT * FROM habits")
     suspend fun getAllHabitsOnce(): List<Habit>
 

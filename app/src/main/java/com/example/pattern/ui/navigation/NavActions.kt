@@ -3,11 +3,18 @@ package com.example.pattern.ui.navigation
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 
-class NavActions(private val navController: NavHostController) {
+/**
+ * @param canAddHabit whether another habit can be added now; without Pro, the habit form is
+ *   replaced by the Pro page once the free habits are used up.
+ */
+class NavActions(
+    private val navController: NavHostController,
+    private val canAddHabit: () -> Boolean = { true }
+) {
 
     fun navigateToBottomBarRoute(route: Any) {
         if (route is Destination.Add) {
-            open(route)
+            open(if (canAddHabit()) route else Destination.Pro)
             return
         }
 
@@ -44,7 +51,7 @@ class NavActions(private val navController: NavHostController) {
 
     fun navigateToLicenses() = open(Destination.Licenses)
 
-    fun navigateToPremium() = open(Destination.Premium)
+    fun navigateToPro() = open(Destination.Pro)
 
     fun navigateToHabitList() = open(Destination.HabitList)
 

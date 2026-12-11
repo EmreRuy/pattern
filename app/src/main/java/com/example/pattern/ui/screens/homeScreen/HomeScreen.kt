@@ -45,7 +45,6 @@ fun HomeScreen(
     onOpenMenuScreen: () -> Unit,
     onSettingsClick: () -> Unit,
     onHabitClick: (Int) -> Unit,
-    onPremiumClick: () -> Unit,
     onHomeReady: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -68,8 +67,7 @@ fun HomeScreen(
             onEvent = viewModel::onEvent,
             onOpenMenuScreen = onOpenMenuScreen,
             onSettingsClick = onSettingsClick,
-            onHabitClick = onHabitClick,
-            onPremiumClick = onPremiumClick
+            onHabitClick = onHabitClick
         )
         HomeUiState.Error -> ErrorScreen()
     }
@@ -83,8 +81,7 @@ private fun HomeContent(
     onEvent: (HomeUiEvent) -> Unit,
     onOpenMenuScreen: () -> Unit,
     onSettingsClick: () -> Unit,
-    onHabitClick: (Int) -> Unit,
-    onPremiumClick: () -> Unit
+    onHabitClick: (Int) -> Unit
 ) {
     val actions = LocalNavActions.current
 
@@ -162,8 +159,7 @@ private fun HomeContent(
             ) {
                 HomeTopBar(
                     onMenuClick = onOpenMenuScreen,
-                    onSettingsClick = onSettingsClick,
-                    onPremiumClick = onPremiumClick
+                    onSettingsClick = onSettingsClick
                 )
                 HomeCalendarSelector(
                     pagerState = calendarPagerState,

@@ -355,24 +355,51 @@
     <string name="notification_tip_stacking_title">Habit Tip</string>
     <string name="notification_tip_stacking_message">Try “Habit Stacking” by linking a new habit to an old one.</string>
 
-    <!-- Premium screen -->
-    <string name="premium_title">Pattern Pro</string>
-    <string name="premium_subtitle">Master your discipline with total control.</string>
-    <string name="premium_lifetime">Lifetime access</string>
-    <string name="premium_lifetime_desc">Pay once, use forever</string>
-    <string name="premium_annual">Annual membership</string>
-    <string name="premium_price_per_month">%1$s / month</string>
-    <string name="premium_best_value">Best value</string>
-    <string name="premium_monthly">Monthly access</string>
-    <string name="premium_monthly_desc">Full access, billed monthly</string>
-    <string name="premium_features">Features</string>
-    <string name="premium_free">Free</string>
-    <string name="premium_pro">Pro</string>
-    <string name="premium_feature_unlimited">Unlimited patterns</string>
-    <string name="premium_feature_analysis">AI pattern analysis</string>
-    <string name="premium_feature_backup">Local-first backup</string>
-    <string name="premium_feature_themes">Custom themes</string>
-    <string name="premium_unlock">Unlock</string>
-    <string name="premium_unlock_forever">Unlock everything forever</string>
-    <string name="premium_cancel_anytime">Cancel anytime.</string>
+    <!-- Pro -->
+    <string name="pro_title">Pattern Pro</string>
+    <string name="pro_subtitle">Master your discipline with total control.</string>
+    <string name="pro_lifetime">Lifetime access</string>
+    <string name="pro_lifetime_desc">Pay once, use forever</string>
+    <string name="pro_annual">Annual membership</string>
+    <string name="pro_price_per_month">%1$s / month</string>
+    <string name="pro_best_value">Best value</string>
+    <string name="pro_monthly">Monthly access</string>
+    <string name="pro_monthly_desc">Full access, billed monthly</string>
+    <string name="pro_features">Features</string>
+    <string name="pro_free">Free</string>
+    <string name="pro_pro">Pro</string>
+    <string name="pro_feature_habits">Unlimited habits</string>
+    <string name="pro_feature_colors">All colors</string>
+    <string name="pro_feature_insights">Insights</string>
+    <string name="pro_close">Close</string>
+    <string name="pro_period_month">per month</string>
+    <string name="pro_period_year">per year</string>
+    <string name="pro_period_once">one-time</string>
+    <string name="pro_privacy_policy">Privacy policy</string>
+    <string name="pro_terms">Terms of use</string>
+    <string name="pro_unlock">Unlock</string>
+    <string name="pro_unlock_forever">Unlock everything forever</string>
+    <string name="pro_subscription_terms">Renews automatically. Cancel anytime in Google Play.</string>
+    <string name="pro_lifetime_terms">One-time payment. No subscription.</string>
+    <string name="pro_store_unavailable">Google Play can’t be reached right now.</string>
+    <string name="pro_retry">Try again</string>
+    <string name="pro_purchase_pending">Your payment is pending. Pro unlocks once it clears.</string>
+    <string name="pro_purchase_failed">The purchase couldn’t be completed. Please try again.</string>
+    <string name="pro_insights_locked_title">Insights are part of Pro</string>
+    <string name="pro_insights_locked_message">See how your habits are going, which ones carry you and when you do them best.</string>
+    <string name="pro_unlock_with_pro">Unlock with Pro</string>
+    <string name="pro_color_locked">Pro color</string>
+
+    <!-- Pro in the settings -->
+    <string name="settings_section_pro">Pattern Pro</string>
+    <string name="settings_item_pro">Pattern Pro</string>
+    <string name="settings_pro_free">Free</string>
+    <string name="settings_pro_subscription">Active</string>
+    <string name="settings_pro_lifetime">Lifetime</string>
+    <string name="settings_item_pro_free_desc">Unlimited habits, all colors and insights</string>
+    <string name="settings_item_pro_subscription_desc">Manage your subscription in Google Play</string>
+    <string name="settings_item_restore">Restore purchases</string>
+    <string name="settings_item_restore_desc">After reinstalling or on a new device</string>
+    <string name="settings_restore_done">Pattern Pro is restored.</string>
+    <string name="settings_restore_none">No purchases found for this Google account.</string>
 </resources>

@@ -22,6 +22,7 @@ import com.example.pattern.ui.navigation.LocalNavActions
 import com.example.pattern.ui.screens.homeScreen.components.CustomBottomBar
 import com.example.pattern.ui.screens.homeScreen.components.EmptyStateMessage
 import com.example.pattern.ui.screens.homeScreen.components.HomeTopBar
+import com.example.pattern.ui.screens.profileScreen.components.LockedInsights
 import com.example.pattern.ui.screens.profileScreen.components.StreakPerformanceCard
 import com.example.pattern.ui.screens.profileScreen.components.XPDistributionCard
 import com.example.pattern.ui.screens.profileScreen.components.dashboard.ConsistencyCard
@@ -36,7 +37,7 @@ fun ProfileScreen(
     navController: NavHostController,
     viewModel: ProfileViewModel = hiltViewModel(),
     onOpenMenuSheet: () -> Unit,
-    onPremiumClick: () -> Unit,
+    onProClick: () -> Unit,
     onConsistencyClick: () -> Unit,
     onRhythmClick: () -> Unit,
     onWeeklyReportClick: () -> Unit,
@@ -57,8 +58,7 @@ fun ProfileScreen(
         val topBar = @Composable {
             HomeTopBar(
                 onMenuClick = onOpenMenuSheet,
-                onSettingsClick = onOpenSettings,
-                onPremiumClick = onPremiumClick
+                onSettingsClick = onOpenSettings
             )
         }
         val modifier = Modifier
@@ -71,6 +71,25 @@ fun ProfileScreen(
             Column(modifier = modifier) {
                 topBar()
                 EmptyStateMessage(PaddingValues(), stringResource(R.string.insights_empty_no_habits))
+            }
+            return@Scaffold
+        }
+
+        if (uiState.isLocked) {
+            Column(modifier = modifier) {
+                topBar()
+                LockedInsights(onUnlockClick = onProClick, modifier = Modifier.weight(1f)) {
+                    LazyColumn(userScrollEnabled = false) {
+                        if (!uiState.isLoading) {
+                            insightCards(
+                                uiState = uiState,
+                                onConsistencyClick = {},
+                                onRhythmClick = {},
+                                onWeeklyReportClick = {}
+                            )
+                        }
+                    }
+                }
             }
             return@Scaffold
         }

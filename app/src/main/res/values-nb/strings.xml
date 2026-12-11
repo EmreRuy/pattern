@@ -351,24 +351,51 @@
     <string name="notification_tip_stacking_title">Vanetips</string>
     <string name="notification_tip_stacking_message">Prøv «vanestabling» ved å koble en ny vane til en gammel.</string>
 
-    <!-- Premium screen -->
-    <string name="premium_title">Pattern Pro</string>
-    <string name="premium_subtitle">Mestre disiplinen med full kontroll.</string>
-    <string name="premium_lifetime">Livstidstilgang</string>
-    <string name="premium_lifetime_desc">Betal én gang, bruk for alltid</string>
-    <string name="premium_annual">Årsmedlemskap</string>
-    <string name="premium_price_per_month">%1$s / måned</string>
-    <string name="premium_best_value">Best verdi</string>
-    <string name="premium_monthly">Månedstilgang</string>
-    <string name="premium_monthly_desc">Full tilgang, betales månedlig</string>
-    <string name="premium_features">Funksjoner</string>
-    <string name="premium_free">Gratis</string>
-    <string name="premium_pro">Pro</string>
-    <string name="premium_feature_unlimited">Ubegrensede vaner</string>
-    <string name="premium_feature_analysis">AI-analyse av vaner</string>
-    <string name="premium_feature_backup">Lokal sikkerhetskopiering</string>
-    <string name="premium_feature_themes">Egne temaer</string>
-    <string name="premium_unlock">Lås opp</string>
-    <string name="premium_unlock_forever">Lås opp alt for alltid</string>
-    <string name="premium_cancel_anytime">Avslutt når som helst.</string>
+    <!-- Pro -->
+    <string name="pro_title">Pattern Pro</string>
+    <string name="pro_subtitle">Mestre disiplinen med full kontroll.</string>
+    <string name="pro_lifetime">Livstidstilgang</string>
+    <string name="pro_lifetime_desc">Betal én gang, bruk for alltid</string>
+    <string name="pro_annual">Årsmedlemskap</string>
+    <string name="pro_price_per_month">%1$s / måned</string>
+    <string name="pro_best_value">Best verdi</string>
+    <string name="pro_monthly">Månedstilgang</string>
+    <string name="pro_monthly_desc">Full tilgang, betales månedlig</string>
+    <string name="pro_features">Funksjoner</string>
+    <string name="pro_free">Gratis</string>
+    <string name="pro_pro">Pro</string>
+    <string name="pro_feature_habits">Ubegrensede vaner</string>
+    <string name="pro_feature_colors">Alle farger</string>
+    <string name="pro_feature_insights">Innsikt</string>
+    <string name="pro_close">Lukk</string>
+    <string name="pro_period_month">per måned</string>
+    <string name="pro_period_year">per år</string>
+    <string name="pro_period_once">engangs</string>
+    <string name="pro_privacy_policy">Personvernerklæring</string>
+    <string name="pro_terms">Vilkår for bruk</string>
+    <string name="pro_unlock">Lås opp</string>
+    <string name="pro_unlock_forever">Lås opp alt for alltid</string>
+    <string name="pro_subscription_terms">Fornyes automatisk. Avslutt når som helst i Google Play.</string>
+    <string name="pro_lifetime_terms">Engangsbetaling. Ingen abonnement.</string>
+    <string name="pro_store_unavailable">Google Play kan ikke nås akkurat nå.</string>
+    <string name="pro_retry">Prøv igjen</string>
+    <string name="pro_purchase_pending">Betalingen venter. Pro låses opp når den er gjennomført.</string>
+    <string name="pro_purchase_failed">Kjøpet kunne ikke fullføres. Prøv igjen.</string>
+    <string name="pro_insights_locked_title">Innsikt er en del av Pro</string>
+    <string name="pro_insights_locked_message">Se hvordan vanene dine går, hvilke som bærer deg, og når du gjør dem best.</string>
+    <string name="pro_unlock_with_pro">Lås opp med Pro</string>
+    <string name="pro_color_locked">Pro-farge</string>
+
+    <!-- Pro in the settings -->
+    <string name="settings_section_pro">Pattern Pro</string>
+    <string name="settings_item_pro">Pattern Pro</string>
+    <string name="settings_pro_free">Gratis</string>
+    <string name="settings_pro_subscription">Aktiv</string>
+    <string name="settings_pro_lifetime">Livstid</string>
+    <string name="settings_item_pro_free_desc">Ubegrensede vaner, alle farger og innsikt</string>
+    <string name="settings_item_pro_subscription_desc">Administrer abonnementet i Google Play</string>
+    <string name="settings_item_restore">Gjenopprett kjøp</string>
+    <string name="settings_item_restore_desc">Etter ny installasjon eller på en ny enhet</string>
+    <string name="settings_restore_done">Pattern Pro er gjenopprettet.</string>
+    <string name="settings_restore_none">Fant ingen kjøp for denne Google-kontoen.</string>
 </resources>

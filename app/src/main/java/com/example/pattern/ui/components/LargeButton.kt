@@ -11,9 +11,15 @@ import com.example.pattern.ui.theme.Sizes
 
 /** The main action of a page or sheet. */
 @Composable
-fun LargeButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun LargeButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = Sizes.largeButton)

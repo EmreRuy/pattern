@@ -24,6 +24,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -119,7 +120,9 @@ class MainActivity : AppCompatActivity() {
     private fun MainContent(startDestination: Destination) {
         val context = LocalContext.current
         val navController = rememberNavController()
-        val actions = remember(navController) { NavActions(navController) }
+        val canAddHabit by viewModel.canAddHabit.collectAsStateWithLifecycle()
+        val currentCanAddHabit by rememberUpdatedState(canAddHabit)
+        val actions = remember(navController) { NavActions(navController) { currentCanAddHabit } }
 
         LaunchedEffect(navController) {
             val habitId = intent.getIntExtra("HABIT_ID", -1)

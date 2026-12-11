@@ -46,5 +46,5 @@ sealed interface Destination {
     data object Licenses : Destination
 
     @Serializable
-    data object Premium : Destination
+    data object Pro : Destination
 }

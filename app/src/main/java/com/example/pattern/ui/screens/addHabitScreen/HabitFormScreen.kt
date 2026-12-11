@@ -64,12 +64,14 @@ import com.example.pattern.ui.theme.supportingText
 @Composable
 fun HabitFormScreen(
     onClose: () -> Unit,
+    onOpenPro: () -> Unit,
     viewModel: HabitFormViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val currentOnClose by rememberUpdatedState(onClose)
+    val currentOnOpenPro by rememberUpdatedState(onOpenPro)
 
     LifecycleResumeEffect(viewModel) {
         viewModel.onResume(canNotify = context.canNotify())
@@ -78,6 +80,13 @@ fun HabitFormScreen(
 
     LaunchedEffect(uiState.isFinished) {
         if (uiState.isFinished) currentOnClose()
+    }
+
+    LaunchedEffect(uiState.isProRequested) {
+        if (uiState.isProRequested) {
+            currentOnOpenPro()
+            viewModel.onProRequestHandled()
+        }
     }
 
     val message = uiState.message?.let { stringResource(it) }
@@ -141,6 +150,7 @@ fun HabitFormScreen(
 
                     HabitFormStep.Color -> ColorPickerView(
                         selectedColor = uiState.selectedColor,
+                        lockedColors = uiState.lockedColors,
                         onColorSelected = viewModel::onColorSelected
                     )
 

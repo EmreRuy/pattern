@@ -21,6 +21,9 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "com.example.pattern.runner.HiltTestRunner"
+
+        buildConfigField("String", "PRIVACY_POLICY_URL", gradleString("pattern.privacyPolicyUrl"))
+        buildConfigField("String", "TERMS_URL", gradleString("pattern.termsUrl"))
     }
 
     buildTypes {
@@ -41,6 +44,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 
@@ -85,6 +89,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -114,6 +119,7 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
 
+    implementation(libs.google.play.billing)
     implementation(libs.google.play.review)
     implementation(libs.gson)
 
@@ -136,3 +142,7 @@ dependencies {
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.compiler)
 }
+
+/** A property from gradle.properties as a Java string literal for BuildConfig, empty if it is not set. */
+fun gradleString(name: String): String =
+    "\"" + providers.gradleProperty(name).getOrElse("").replace("\"", "\\\"") + "\""

@@ -56,6 +56,9 @@ object HabitPalette {
 
     val colors = listOf(STONE) + softPastels + airyPastels + dustyPastels
 
+    /** The colors without Pro: the gray, the default and a soft pastel from across the hues. */
+    val freeColors: Set<String> = setOf(STONE, ROSE, APRICOT, SAND, SAGE, TEAL, BLUE, LAVENDER)
+
     /**
      * The palette's version of any color, so that habits from before the palette, or from an old
      * backup, fit in without changing what is stored. They become soft pastels, and a malformed

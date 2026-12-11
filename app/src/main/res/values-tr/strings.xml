@@ -351,24 +351,51 @@
     <string name="notification_tip_stacking_title">Alışkanlık İpucu</string>
     <string name="notification_tip_stacking_message">Yeni bir alışkanlığı eskisine bağlayarak “alışkanlık zinciri” oluşturmayı dene.</string>
 
-    <!-- Premium screen -->
-    <string name="premium_title">Pattern Pro</string>
-    <string name="premium_subtitle">Tam kontrolle disiplininde ustalaş.</string>
-    <string name="premium_lifetime">Ömür boyu erişim</string>
-    <string name="premium_lifetime_desc">Bir kez öde, hep kullan</string>
-    <string name="premium_annual">Yıllık üyelik</string>
-    <string name="premium_price_per_month">%1$s / ay</string>
-    <string name="premium_best_value">En avantajlı</string>
-    <string name="premium_monthly">Aylık erişim</string>
-    <string name="premium_monthly_desc">Tam erişim, aylık ödeme</string>
-    <string name="premium_features">Özellikler</string>
-    <string name="premium_free">Ücretsiz</string>
-    <string name="premium_pro">Pro</string>
-    <string name="premium_feature_unlimited">Sınırsız alışkanlık</string>
-    <string name="premium_feature_analysis">Yapay zekâ ile alışkanlık analizi</string>
-    <string name="premium_feature_backup">Cihazda yedekleme</string>
-    <string name="premium_feature_themes">Özel temalar</string>
-    <string name="premium_unlock">Kilidi aç</string>
-    <string name="premium_unlock_forever">Her şeyin kilidini sonsuza dek aç</string>
-    <string name="premium_cancel_anytime">İstediğin zaman iptal et.</string>
+    <!-- Pro -->
+    <string name="pro_title">Pattern Pro</string>
+    <string name="pro_subtitle">Tam kontrolle disiplininde ustalaş.</string>
+    <string name="pro_lifetime">Ömür boyu erişim</string>
+    <string name="pro_lifetime_desc">Bir kez öde, hep kullan</string>
+    <string name="pro_annual">Yıllık üyelik</string>
+    <string name="pro_price_per_month">%1$s / ay</string>
+    <string name="pro_best_value">En avantajlı</string>
+    <string name="pro_monthly">Aylık erişim</string>
+    <string name="pro_monthly_desc">Tam erişim, aylık ödeme</string>
+    <string name="pro_features">Özellikler</string>
+    <string name="pro_free">Ücretsiz</string>
+    <string name="pro_pro">Pro</string>
+    <string name="pro_feature_habits">Sınırsız alışkanlık</string>
+    <string name="pro_feature_colors">Tüm renkler</string>
+    <string name="pro_feature_insights">Analiz</string>
+    <string name="pro_close">Kapat</string>
+    <string name="pro_period_month">aylık</string>
+    <string name="pro_period_year">yıllık</string>
+    <string name="pro_period_once">tek seferlik</string>
+    <string name="pro_privacy_policy">Gizlilik politikası</string>
+    <string name="pro_terms">Kullanım koşulları</string>
+    <string name="pro_unlock">Kilidi aç</string>
+    <string name="pro_unlock_forever">Her şeyin kilidini sonsuza dek aç</string>
+    <string name="pro_subscription_terms">Otomatik yenilenir. İstediğin zaman Google Play’den iptal edebilirsin.</string>
+    <string name="pro_lifetime_terms">Tek seferlik ödeme. Abonelik yok.</string>
+    <string name="pro_store_unavailable">Google Play’e şu an ulaşılamıyor.</string>
+    <string name="pro_retry">Tekrar dene</string>
+    <string name="pro_purchase_pending">Ödemen bekleniyor. Tamamlanınca Pro açılacak.</string>
+    <string name="pro_purchase_failed">Satın alma tamamlanamadı. Lütfen tekrar dene.</string>
+    <string name="pro_insights_locked_title">Analiz, Pro’ya dahil</string>
+    <string name="pro_insights_locked_message">Alışkanlıklarının nasıl gittiğini, hangilerinin seni taşıdığını ve onları en iyi ne zaman yaptığını gör.</string>
+    <string name="pro_unlock_with_pro">Pro ile aç</string>
+    <string name="pro_color_locked">Pro rengi</string>
+
+    <!-- Pro in the settings -->
+    <string name="settings_section_pro">Pattern Pro</string>
+    <string name="settings_item_pro">Pattern Pro</string>
+    <string name="settings_pro_free">Ücretsiz</string>
+    <string name="settings_pro_subscription">Aktif</string>
+    <string name="settings_pro_lifetime">Ömür boyu</string>
+    <string name="settings_item_pro_free_desc">Sınırsız alışkanlık, tüm renkler ve analiz</string>
+    <string name="settings_item_pro_subscription_desc">Aboneliğini Google Play’de yönet</string>
+    <string name="settings_item_restore">Satın alımları geri yükle</string>
+    <string name="settings_item_restore_desc">Yeniden yükledikten sonra ya da yeni bir cihazda</string>
+    <string name="settings_restore_done">Pattern Pro geri yüklendi.</string>
+    <string name="settings_restore_none">Bu Google hesabında satın alım bulunamadı.</string>
 </resources>

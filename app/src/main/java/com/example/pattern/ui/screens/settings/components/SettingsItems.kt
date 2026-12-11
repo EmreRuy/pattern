@@ -41,24 +41,18 @@ internal val SettingsIconSize = 20.dp
 
 /**
  * An item that opens something, with the current [value] of the setting, if any. Without an [icon], it reads
- * as a detail of the item above it.
+ * as a detail of the item above it. Without [onClick], it only informs.
  */
 @Composable
 fun SettingsItem(
     title: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     icon: ImageVector? = null,
     subtitle: String? = null,
     value: String? = null,
     enabled: Boolean = true
 ) {
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        shape = MaterialTheme.shapes.extraSmall,
-        color = AppTheme.extendedColors.card,
-        modifier = Modifier.semantics { role = Role.Button }
-    ) {
+    val content = @Composable {
         SettingsItemContent(
             title = title,
             subtitle = subtitle,
@@ -73,6 +67,19 @@ fun SettingsItem(
                 )
             }
         }
+    }
+
+    if (onClick == null) {
+        Surface(shape = MaterialTheme.shapes.extraSmall, color = AppTheme.extendedColors.card, content = content)
+    } else {
+        Surface(
+            onClick = onClick,
+            enabled = enabled,
+            shape = MaterialTheme.shapes.extraSmall,
+            color = AppTheme.extendedColors.card,
+            modifier = Modifier.semantics { role = Role.Button },
+            content = content
+        )
     }
 }
 
