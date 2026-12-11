@@ -64,11 +64,16 @@ class PlayBillingGateway @Inject constructor(
             updates.tryEmit(PurchaseUpdate(result.response, purchases.orEmpty().map { it.toStorePurchase() }))
         }
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
-        // Reconnects on the next call after the store service went away.
+        // Reconnects on the next call after the store service went away, so that only the
+        // first connection is made here.
         .enableAutoServiceReconnection()
         .build()
 
     private val connection = Mutex()
+
+    /** Set once the first connection is made; the client reconnects on its own after that. */
+    @Volatile
+    private var isConnected = false
 
     /** The products of the last [queryOffers], which the purchase screen is opened with. */
     @Volatile
@@ -123,14 +128,19 @@ class PlayBillingGateway @Inject constructor(
         throw BillingException(BillingResponse.UNAVAILABLE, "The store did not answer: ${e.message}")
     }
 
+    /**
+     * Makes the first connection. Until one succeeds, for example while Google Play is missing,
+     * each call tries again; after that the client keeps itself connected.
+     */
     private suspend fun connect() = connection.withLock {
-        if (client.isReady) return@withLock
+        if (isConnected) return@withLock
         suspendCancellableCoroutine { continuation ->
             client.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(result: BillingResult) {
                     // Called again after each automatic reconnection, when nobody waits anymore.
                     if (!continuation.isActive) return
                     if (result.response == BillingResponse.OK) {
+                        isConnected = true
                         continuation.resume(Unit)
                     } else {
                         continuation.resumeWithException(result.toException())
