@@ -1,4 +1,5 @@
 import java.net.URI
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -9,6 +10,26 @@ plugins {
     alias(libs.plugins.room)
     alias(libs.plugins.hilt)
     alias(libs.plugins.aboutlibraries)
+}
+
+// Read before android {}, which signs release builds with it.
+val uploadKey: UploadKey = run {
+    val file = Properties().apply {
+        providers.fileContents(rootProject.layout.projectDirectory.file("keystore.properties"))
+            .asText.orNull?.let { load(it.reader()) }
+    }
+    fun value(key: String, variable: String): String? =
+        providers.environmentVariable(variable).orNull?.takeIf { it.isNotBlank() }
+            ?: file.getProperty(key)?.takeIf { it.isNotBlank() }
+
+    val storeFile = value("storeFile", "PATTERN_UPLOAD_STORE_FILE")
+    UploadKey(
+        storeFile = storeFile,
+        storePassword = value("storePassword", "PATTERN_UPLOAD_STORE_PASSWORD"),
+        keyAlias = value("keyAlias", "PATTERN_UPLOAD_KEY_ALIAS"),
+        keyPassword = value("keyPassword", "PATTERN_UPLOAD_KEY_PASSWORD"),
+        storeFileExists = storeFile != null && rootProject.file(storeFile).isFile
+    )
 }
 
 android {
@@ -27,6 +48,15 @@ android {
         buildConfigField("String", "TERMS_URL", gradleString("pattern.termsUrl"))
     }
 
+    signingConfigs {
+        create("release") {
+            uploadKey.storeFile?.let { storeFile = rootProject.file(it) }
+            storePassword = uploadKey.storePassword
+            keyAlias = uploadKey.keyAlias
+            keyPassword = uploadKey.keyPassword
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -35,7 +65,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            // Unsigned until the upload key is set; checkReleaseSigning then stops the build.
+            signingConfig = if (uploadKey.isComplete) signingConfigs.getByName("release") else null
         }
     }
 
@@ -152,8 +183,18 @@ val checkLegalLinks = tasks.register<CheckLegalLinks>("checkLegalLinks") {
         links.put(name, providers.gradleProperty(name).orElse(""))
     }
 }
-tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach { dependsOn(checkLegalLinks) }
-tasks.named { it == "preReleaseBuild" }.configureEach { mustRunAfter(checkLegalLinks) }
+
+// A release build must be signed with the upload key (see README), so that a build without it
+// stops with what is missing instead of producing an unsigned app.
+val checkReleaseSigning = tasks.register<CheckReleaseSigning>("checkReleaseSigning") {
+    description = "Fails unless the upload key and its passwords are set."
+    missing.set(uploadKey.missing)
+}
+
+tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach {
+    dependsOn(checkLegalLinks, checkReleaseSigning)
+}
+tasks.named { it == "preReleaseBuild" }.configureEach { mustRunAfter(checkLegalLinks, checkReleaseSigning) }
 
 abstract class CheckLegalLinks : DefaultTask() {
     /** Each property name with its value, empty if it is not set. */
@@ -176,6 +217,48 @@ abstract class CheckLegalLinks : DefaultTask() {
 
     private fun isHttpsUrl(value: String): Boolean =
         runCatching { URI(value) }.getOrNull()?.let { it.scheme == "https" && !it.host.isNullOrBlank() } == true
+}
+
+abstract class CheckReleaseSigning : DefaultTask() {
+    /** What is not set or not found, empty when the upload key can sign. */
+    @get:Input
+    abstract val missing: ListProperty<String>
+
+    @TaskAction
+    fun check() {
+        val missing = missing.get()
+        if (missing.isEmpty()) return
+        throw GradleException(
+            buildString {
+                appendLine("A release build is signed with the upload key, but this is missing:")
+                missing.forEach { appendLine("  $it") }
+                appendLine("Set it in keystore.properties in the project root, or as an environment variable.")
+                append("See \"Release signing\" in README.md.")
+            }
+        )
+    }
+}
+
+/**
+ * The upload key that signs release builds. Each value comes from its environment variable, else
+ * from keystore.properties in the project root; neither is in git. Null values are not set.
+ */
+class UploadKey(
+    val storeFile: String?,
+    val storePassword: String?,
+    val keyAlias: String?,
+    val keyPassword: String?,
+    storeFileExists: Boolean
+) {
+    val missing: List<String> = buildList {
+        if (storeFile == null) add("storeFile / PATTERN_UPLOAD_STORE_FILE")
+        else if (!storeFileExists) add("storeFile: no keystore at $storeFile")
+        if (storePassword == null) add("storePassword / PATTERN_UPLOAD_STORE_PASSWORD")
+        if (keyAlias == null) add("keyAlias / PATTERN_UPLOAD_KEY_ALIAS")
+        if (keyPassword == null) add("keyPassword / PATTERN_UPLOAD_KEY_PASSWORD")
+    }
+
+    val isComplete: Boolean get() = missing.isEmpty()
 }
 
 /** A property from gradle.properties as a Java string literal for BuildConfig, empty if it is not set. */
