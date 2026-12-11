@@ -26,10 +26,8 @@ object DatabaseModule {
             AppDataBase::class.java,
             "habit_database"
         )
-            // Destructive: if no migration leads from the installed version, Room drops its tables and
-            // all habit data is lost. Acceptable only until the first release (see AppDataBase).
-            // false: tables in this database that Room does not manage are kept.
-            .fallbackToDestructiveMigration(false)
+            // No destructive fallback: a version without a migration fails loudly in tests instead
+            // of deleting the habits on users' phones (see AppDataBase).
             .build()
     }
 
