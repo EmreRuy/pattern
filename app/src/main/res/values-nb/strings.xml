@@ -371,8 +371,8 @@
     <string name="pro_period_month">per måned</string>
     <string name="pro_period_year">per år</string>
     <string name="pro_period_once">engangs</string>
-    <string name="pro_privacy_policy">Personvernerklæring</string>
-    <string name="pro_terms">Vilkår for bruk</string>
+    <string name="legal_privacy_policy">Personvernerklæring</string>
+    <string name="legal_terms">Vilkår for bruk</string>
     <string name="pro_unlock">Lås opp</string>
     <string name="pro_unlock_forever">Lås opp alt for alltid</string>
     <string name="pro_subscription_terms">Fornyes automatisk. Avslutt når som helst i Google Play.</string>

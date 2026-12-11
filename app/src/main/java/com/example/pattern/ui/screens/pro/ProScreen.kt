@@ -61,6 +61,7 @@ import com.example.pattern.ui.theme.Spacing
 import com.example.pattern.ui.theme.emphasized
 import com.example.pattern.ui.theme.itemTitle
 import com.example.pattern.ui.theme.supportingText
+import com.example.pattern.ui.utils.LegalLinks
 import kotlinx.collections.immutable.ImmutableList
 
 private val FreeColumnWidth = 72.dp
@@ -380,8 +381,8 @@ private fun PurchaseSection(selectedPlan: ProPlan, isEnabled: Boolean, onPurchas
 @Composable
 private fun LegalLinksRow() {
     val links = listOfNotNull(
-        LegalLinks.privacyPolicy?.let { R.string.pro_privacy_policy to it },
-        LegalLinks.terms?.let { R.string.pro_terms to it }
+        LegalLinks.privacyPolicy?.let { R.string.legal_privacy_policy to it },
+        LegalLinks.terms?.let { R.string.legal_terms to it }
     )
     if (links.isEmpty()) return
 

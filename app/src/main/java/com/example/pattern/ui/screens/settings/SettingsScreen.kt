@@ -12,9 +12,11 @@ import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarOutline
@@ -36,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,6 +52,7 @@ import com.example.pattern.ui.screens.settings.components.SettingsItem
 import com.example.pattern.ui.screens.settings.components.SettingsScaffold
 import com.example.pattern.ui.screens.settings.components.SettingsSwitchItem
 import com.example.pattern.ui.theme.Spacing
+import com.example.pattern.ui.utils.LegalLinks
 import com.example.pattern.ui.utils.currentLanguage
 import com.example.pattern.utils.PlayStoreUtils
 import com.example.pattern.utils.ReviewUtils
@@ -301,6 +305,7 @@ private fun ImportConfirmationDialog(onConfirm: () -> Unit, onDismiss: () -> Uni
 @Composable
 private fun AboutGroup(onLicensesClick: () -> Unit) {
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
 
     CardGroup(title = stringResource(R.string.settings_section_about)) {
@@ -319,6 +324,20 @@ private fun AboutGroup(onLicensesClick: () -> Unit) {
             title = stringResource(R.string.settings_item_contact_support),
             onClick = { SupportUtils.sendSupportEmail(context) }
         )
+        LegalLinks.privacyPolicy?.let { url ->
+            SettingsItem(
+                icon = Icons.Outlined.PrivacyTip,
+                title = stringResource(R.string.legal_privacy_policy),
+                onClick = { uriHandler.openUri(url) }
+            )
+        }
+        LegalLinks.terms?.let { url ->
+            SettingsItem(
+                icon = Icons.Outlined.Gavel,
+                title = stringResource(R.string.legal_terms),
+                onClick = { uriHandler.openUri(url) }
+            )
+        }
         SettingsItem(
             icon = Icons.Outlined.Description,
             title = stringResource(R.string.settings_item_licenses),

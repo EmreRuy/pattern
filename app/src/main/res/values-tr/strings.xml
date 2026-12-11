@@ -371,8 +371,8 @@
     <string name="pro_period_month">aylık</string>
     <string name="pro_period_year">yıllık</string>
     <string name="pro_period_once">tek seferlik</string>
-    <string name="pro_privacy_policy">Gizlilik politikası</string>
-    <string name="pro_terms">Kullanım koşulları</string>
+    <string name="legal_privacy_policy">Gizlilik politikası</string>
+    <string name="legal_terms">Kullanım koşulları</string>
     <string name="pro_unlock">Kilidi aç</string>
     <string name="pro_unlock_forever">Her şeyin kilidini sonsuza dek aç</string>
     <string name="pro_subscription_terms">Otomatik yenilenir. İstediğin zaman Google Play’den iptal edebilirsin.</string>
