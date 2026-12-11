@@ -1,0 +1,101 @@
+package com.emreuyar.pattern.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Query
+import androidx.room.Update
+import androidx.room.Upsert
+import com.emreuyar.pattern.data.local.entity.Habit
+import com.emreuyar.pattern.data.local.entity.HabitDailyState
+import com.emreuyar.pattern.data.local.entity.HabitWithHistory
+import com.emreuyar.pattern.data.local.entity.HabitCompletionDate
+import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
+
+/** Access to the habits and their days. */
+@Dao
+interface HabitDao {
+
+    @Upsert
+    suspend fun upsertHabit(habit: Habit): Long
+
+    @Update
+    suspend fun updateHabit(habit: Habit)
+
+    @Delete
+    suspend fun deleteHabit(habit: Habit)
+
+    @Transaction
+    @Query("SELECT * FROM habits WHERE id = :id")
+    fun getHabitWithHistory(id: Int): Flow<HabitWithHistory?>
+
+    @Query("SELECT * FROM habits WHERE id = :id")
+    fun getHabit(id: Int): Flow<Habit?>
+
+    @Query("SELECT * FROM habits WHERE id = :id")
+    suspend fun getHabitOnce(id: Int): Habit?
+
+    @Query("SELECT * FROM habits ORDER BY created_at ASC, id ASC")
+    fun getAllHabits(): Flow<List<Habit>>
+
+    @Query("SELECT COUNT(*) FROM habits")
+    fun getHabitCount(): Flow<Int>
+
+    @Query("SELECT * FROM habits")
+    suspend fun getAllHabitsOnce(): List<Habit>
+
+    @Query("DELETE FROM habits")
+    suspend fun deleteAllHabits()
+
+    @Query("DELETE FROM habit_daily_state")
+    suspend fun deleteAllDailyStates()
+
+    // Daily State
+
+    @Upsert
+    suspend fun upsertDailyState(state: HabitDailyState)
+
+    @Query("""
+        SELECT * FROM habit_daily_state
+        WHERE habit_id = :habitId AND date = :date
+        LIMIT 1
+    """)
+    suspend fun getDailyStateOnce(
+        habitId: Int,
+        date: String
+    ): HabitDailyState?
+
+    @Query("""
+        SELECT * FROM habit_daily_state
+        WHERE date = :date
+    """)
+    fun getDailyStatesForDate(
+        date: String
+    ): Flow<List<HabitDailyState>>
+
+    @Query("""
+        SELECT * FROM habit_daily_state
+        WHERE habit_id = :habitId
+        ORDER BY date DESC
+    """)
+    fun getDailyStatesForHabit(habitId: Int): Flow<List<HabitDailyState>>
+
+    @Query("SELECT * FROM habit_daily_state")
+    fun getAllDailyStates(): Flow<List<HabitDailyState>>
+
+    @Query("""
+        SELECT habit_id AS habitId, date FROM habit_daily_state
+        WHERE is_completed = 1
+    """)
+    fun getAllCompletedDates(): Flow<List<HabitCompletionDate>>
+
+    @Query("SELECT * FROM habit_daily_state WHERE date >= :startDate AND date <= :endDate")
+    fun getDailyStatesInRange(startDate: String, endDate: String): Flow<List<HabitDailyState>>
+
+    @Query("""
+        SELECT * FROM habit_daily_state
+        WHERE habit_id = :habitId
+        ORDER BY date DESC
+    """)
+    suspend fun getDailyStatesForHabitOnce(habitId: Int): List<HabitDailyState>
+}

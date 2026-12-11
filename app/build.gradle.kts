@@ -12,16 +12,16 @@ plugins {
 }
 
 android {
-    namespace = "com.example.pattern"
+    namespace = "com.emreuyar.pattern"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.example.pattern"
+        applicationId = "com.emreuyar.pattern"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-        testInstrumentationRunner = "com.example.pattern.runner.HiltTestRunner"
+        testInstrumentationRunner = "com.emreuyar.pattern.runner.HiltTestRunner"
 
         buildConfigField("String", "PRIVACY_POLICY_URL", gradleString("pattern.privacyPolicyUrl"))
         buildConfigField("String", "TERMS_URL", gradleString("pattern.termsUrl"))
