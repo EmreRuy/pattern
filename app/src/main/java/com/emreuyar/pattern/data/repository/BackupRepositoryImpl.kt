@@ -6,8 +6,10 @@ import androidx.room.withTransaction
 import com.emreuyar.pattern.data.local.dao.HabitDao
 import com.emreuyar.pattern.data.local.dao.SettingsDao
 import com.emreuyar.pattern.data.local.db.AppDataBase
-import com.emreuyar.pattern.data.model.BackupDto
-import com.emreuyar.pattern.data.model.requireValid
+import com.emreuyar.pattern.data.model.backup.BackupDto
+import com.emreuyar.pattern.data.model.backup.RestorableBackup
+import com.emreuyar.pattern.data.model.backup.backupOf
+import com.emreuyar.pattern.data.model.backup.toRestorable
 import com.emreuyar.pattern.di.IoDispatcher
 import com.emreuyar.pattern.domain.repository.BackupRepository
 import com.google.gson.Gson
@@ -43,17 +45,16 @@ class BackupRepositoryImpl @Inject constructor(
         val backup = stream.bufferedReader().use { gson.fromJson(it, BackupDto::class.java) }
             ?: throw IOException("The backup file is empty")
         // Before the transaction, so that an invalid backup leaves the current data untouched.
-        backup.requireValid()
-        restore(backup)
+        restore(backup.toRestorable())
     }
 
-    private suspend fun createBackup() = BackupDto(
+    private suspend fun createBackup() = backupOf(
         habits = habitDao.getAllHabitsOnce(),
         dailyStates = habitDao.getAllDailyStates().first(),
         settings = settingsDao.getSettingsOnce()
     )
 
-    private suspend fun restore(backup: BackupDto) = database.withTransaction {
+    private suspend fun restore(backup: RestorableBackup) = database.withTransaction {
         habitDao.deleteAllDailyStates()
         habitDao.deleteAllHabits()
         settingsDao.deleteAllSettings()
