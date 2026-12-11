@@ -1,3 +1,4 @@
+import java.net.URI
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -141,6 +142,40 @@ dependencies {
     androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.compiler)
+}
+
+// Google Play expects a privacy policy and terms next to a subscription, so that a release build
+// without them stops before anything is compiled. Debug builds and tests are not affected.
+val checkLegalLinks = tasks.register<CheckLegalLinks>("checkLegalLinks") {
+    description = "Fails unless the links shown on the Pro page are https URLs."
+    for (name in listOf("pattern.privacyPolicyUrl", "pattern.termsUrl")) {
+        links.put(name, providers.gradleProperty(name).orElse(""))
+    }
+}
+tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach { dependsOn(checkLegalLinks) }
+tasks.named { it == "preReleaseBuild" }.configureEach { mustRunAfter(checkLegalLinks) }
+
+abstract class CheckLegalLinks : DefaultTask() {
+    /** Each property name with its value, empty if it is not set. */
+    @get:Input
+    abstract val links: MapProperty<String, String>
+
+    @TaskAction
+    fun check() {
+        val invalid = links.get().filterValues { !isHttpsUrl(it) }
+        if (invalid.isEmpty()) return
+        throw GradleException(
+            buildString {
+                appendLine("A release build needs the links shown on the Pro page as https URLs:")
+                invalid.forEach { (name, value) -> appendLine("  $name = ${value.ifEmpty { "(empty)" }}") }
+                appendLine("Set them in gradle.properties, or pass them with -P, for example:")
+                append("  ./gradlew assembleRelease -P${invalid.keys.first()}=https://example.com/...")
+            }
+        )
+    }
+
+    private fun isHttpsUrl(value: String): Boolean =
+        runCatching { URI(value) }.getOrNull()?.let { it.scheme == "https" && !it.host.isNullOrBlank() } == true
 }
 
 /** A property from gradle.properties as a Java string literal for BuildConfig, empty if it is not set. */
