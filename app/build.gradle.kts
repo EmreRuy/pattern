@@ -71,6 +71,14 @@ android {
         }
     }
 
+    bundle {
+        language {
+            // The app has its own language picker, so every language must be on the device: with
+            // split APKs, Play would install only the languages of the device's settings.
+            enableSplit = false
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
