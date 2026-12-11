@@ -432,3 +432,102 @@ Workflow notları:
   - geri yükleme,
   - ödeme sorunu mesajı,
   - uygulama içi dil değişimi.
+
+## Düzeltmeler (2026-12-11)
+
+Bulgular senin kararlarınla düzeltildi. Her adım ayrı bir commit; her commit'ten önce `testDebugUnitTest`, `lintDebug` ve `assembleDebug` yeşildi. Yalnızca Compose BOM ve Kotlin 2.5 güncellemeleri kırmızıya döndü; ikisi de commit edilmeden geri alındı (L0-10).
+
+### Bulgu durumları
+
+| ID | Durum | Commit | Ne yapıldı |
+|---|---|---|---|
+| L0-01 | Kapandı | `2ae1735` | Kimlik `com.emreuyar.pattern` oldu. Taşınanlar: `applicationId`, `namespace`, altı kaynak kümesindeki bütün Kotlin paketleri, test runner, ProGuard kuralları ve `app/schemas/com.emreuyar.pattern.data.local.db.AppDataBase`. Şablon `ExampleInstrumentedTest` silindi. [D] `git grep "com\.example" -- . ':!docs' ':!app/.artifacts'` sonuç vermiyor. `docs/` altındaki eski raporlar ve `app/.artifacts` notları geçmiş kaydı olduğu için değiştirilmedi. [D] Release APK: `package: name='com.emreuyar.pattern'`. |
+| L0-02 | Kısmen | `415be30` | Release, upload key ile imzalanıyor. Değerler önce `PATTERN_UPLOAD_*` ortam değişkenlerinden, yoksa kökteki `keystore.properties`'ten okunuyor (dosya `.gitignore`'da). Değer eksikse ya da keystore dosyası yoksa `checkReleaseSigning` build'i durduruyor ve neyin eksik olduğunu yazıyor [D]. README'ye "Release signing" bölümü eklendi: anahtar oluşturma, yedekleme, build'e tanıtma. Atılabilir bir test anahtarıyla [D] `apksigner`: `CN=Pattern Test`. **Açık kalan:** gerçek upload key'i senin oluşturman. |
+| L0-03 | Kapandı | `f2e71fc` | `fallbackToDestructiveMigration` kaldırıldı. Şema sürüm 1'de kaldı ve hâlâ export ediliyor. |
+| L0-04 | Açık | — | Senin kararın: sayfalar hazır olunca URL'leri `gradle.properties`'e yazacaksın. Release build bu arada durmaya devam ediyor. |
+| L0-05 | Kapandı | `29cafed` | `bundle { language { enableSplit = false } }`. [D] Yeni AAB'nin `BundleConfig.pb` dosyasında `split_dimension { value: LANGUAGE, negate: true }` var. |
+| L0-06 | Kapandı | `17fd236`, `c016503` | İki kural dosyası da (`data_extraction_rules.xml` için cloud-backup ve device-transfer, `backup_rules.xml` için Android 11 ve altı) `pro_access` ve `pro_override`'ı dışarıda bırakıyor. Yedekten geri yüklenen cihazda hatırlatıcılar ilk açılışta kuruluyor (`RemindersOnThisDevice`, `RescheduleRemindersUseCase`); işaret dosyası yedeğe girmeyen `no_backup` klasöründe. Kanıt ve yan bulgu aşağıda (L0-16). |
+| L0-07 | Kapandı (karar) | — | `targetSdk` 36'da kalıyor. |
+| L0-08 | Kapandı | `57f7ef4` | `pattern.versionName=1.0.0` ve `pattern.versionCode=1` tek yerde, `gradle.properties`'te. `versionCode` her yüklemede 1 artacak. [D] `versionCode='1' versionName='1.0.0'`. |
+| L0-09 | Kapandı | `e87cc71` | `.github/workflows/ci.yml`: her push ve PR'da tek bir `verify` job'u `testDebugUnitTest`, `lintDebug` ve `assembleDebug` çalıştırıyor. Gradle önbelleği `gradle/actions/setup-gradle@v4` ile tutuluyor, raporlar artifact olarak yükleniyor. Release job'u eklenmedi. |
+| L0-10 | Kısmen | `0d679b3`, `9eb3a63`, `cd0498e`, `d21885e` | Ayrıntılar aşağıdaki tabloda. |
+| L0-11 | Kapandı | `2ae1735` | Intent action tek bir yerde: `AlarmReceiver.ACTION_REMIND = "${BuildConfig.APPLICATION_ID}.ACTION_REMINDER"`. Extra adı da `EXTRA_HABIT_ID` sabiti oldu. [D] Emülatörde alarm etiketi `*walarm*:com.emreuyar.pattern.ACTION_REMINDER`. |
+| L0-12 | Kapandı | `d315596` | Yedeğin kendi JSON sınıfları var: `data.model.backup`, `@SerializedName` ile. Biçim aynı kaldı ve bir test bunu kilitliyor. Bütün alanlar nullable; zorunlu alanlar eksikse ya da tür bilinmiyorsa yedek geçersiz sayılıyor, eksik isteğe bağlı alanlar entity varsayılanlarını alıyor. ProGuard artık entity'leri değil yalnızca yedek sınıflarını ve `Signature`'ı tutuyor. [D] Eski sürümün aldığı yedek yeni R8'li sürümde geri yüklendi. |
+| L0-13 | Kapandı | `45717c6` | Aynı anda gelen çağrılar tek bağlantı denemesini paylaşıyor; başarısızlık hatırlanmıyor. [D] Play'siz emülatörde restore ve ödeme mesajı aynı milisaniyede `Billing response 3` ile dönüyor (13:16:06.329 / .330). Önceden 15 sn sonra zaman aşımına düşüyordu. |
+| L0-14 | Kapandı | `2c1f021` | `.gitignore`'a eklendi: `*.jks`, `*.keystore`, `keystore.properties`, `/app/release/`, `*.hprof`. [D] `git check-ignore` dördünü de eşleştiriyor. |
+| L0-15 | Açık | — | Rapordaki öneri gereği hatırlatıcı işine (madde 5) bırakıldı. İzinler ve dışa açık bileşenler denetimde doğru bulunduğu için değiştirilmedi. |
+| L0-16 (yeni) | Kapandı | `c016503` | **Doğrulama sırasında bulundu: receiver'lar Android geri yüklemesini bozuyordu** (ayrıntı aşağıda). |
+
+### L0-10 ayrıntısı: bağımlılık güncellemeleri
+
+| Grup | Sonuç |
+|---|---|
+| AGP 9.5.3, Lifecycle 2.11.1, KSP 2.3.15, MockK 1.14.13 | Uygulandı (`0d679b3`) |
+| Gradle 9.9.4 (wrapper'a dağıtım SHA-256'sı da eklendi) | Uygulandı (`9eb3a63`) |
+| Compose BOM 2026.12.00 | **Geri alındı.** `checkDebugAarMetadata`: "Dependency 'androidx.compose.foundation:foundation-android:1.13.1' requires … compile against version 37.1 or later … :app is currently compiled against android-37.0". Bu makinede yalnızca `android-37.0` platformu var; `compileSdk` değişikliği kararların dışında kaldığı için yapılmadı. |
+| Kotlin 2.5.0 | **Geri alındı.** `hiltJavaCompileDebug`: "[Hilt] Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0". Hilt 2.61 Kotlin 2.5'i henüz desteklemiyor. |
+| Hilt 2.61, kotlinx.serialization 1.13.0 (Kotlin 2.4.21 ile) | Uygulandı (`cd0498e`) |
+| Gson 2.15.0 | Uygulandı (`d21885e`) |
+
+### L0-16: receiver'lar Android geri yüklemesini bozuyordu
+- **Ne oldu** [D]: İlk `bmgr` denemesinde Android geri yüklemeyi yaparken uygulamayı düz `android.app.Application` ile çalıştırdı. Bu sırada `BootReceiver` bir yayın aldı ve çöktü:
+  ```
+  E AndroidRuntime: java.lang.RuntimeException: Unable to start receiver com.emreuyar.pattern.data.receiver.BootReceiver:
+    java.lang.IllegalArgumentException: Hilt BroadcastReceiver must be attached to an @HiltAndroidApp Application. Found: class android.app.Application
+  E BackupManagerService: Unable to finalize restore of com.emreuyar.pattern
+  ```
+  Sonuçta hiçbir alışkanlık ve ayar geri gelmedi, karşılama ekranı yeniden açıldı.
+- **Hangi yayın** [Ç]: Logda adı yok; büyük ihtimalle emülatör açılışından kalan bir saat ya da saat dilimi yayını. Yani bu sorun gerçek cihazlarda da rastgele çıkabilir.
+- **Düzeltme:** Receiver'lar `@AndroidEntryPoint` yerine bağımlılıklarını Hilt `EntryPoint` ile alıyor. Uygulama düz `Application` olarak çalışıyorsa hiçbir şey yapmadan dönüyorlar.
+- **Doğrulama:** İkinci denemede geri yükleme "Restore complete" ile bitti, veri geldi ve hatırlatıcı ilk açılışta kuruldu [D]. Ancak o denemede receiver'a yayın gelmedi, yani düzeltilen yol bu sefer doğrudan tetiklenmedi [Ç].
+
+### Release'in emülatörde yeniden denenmesi
+- **Build:** Geçici URL'ler yalnızca `-P` ile verildi, imza atılabilir bir test anahtarıyla ve yalnızca ortam değişkenleriyle yapıldı; hiçbiri commit edilmedi.
+- **Ortam:** Emülatör `Pattern_L0_Audit` (`-wipe-data`), `c016503`'ten derlenen `app-release.apk` (3 367 498 bayt, `com.emreuyar.pattern`, 1 / 1.0.0, `targetSdk=36`, `DEBUGGABLE` yok).
+
+| Adım | Sonuç |
+|---|---|
+| Kurulum, açılış | [D] `Success`, TotalTime 3155 ms |
+| Alışkanlık ekle (Task, 09:00 hatırlatıcı) | [D] Kaydedildi; alarm kuruldu: `RTC_WAKEUP … com.emreuyar.pattern`, `tag=*walarm*:com.emreuyar.pattern.ACTION_REMINDER` |
+| Tamamla | [D] `0 of 1 completed` → `1 of 1 completed` |
+| Insights | [D] "Insights are part of Pro", "Unlock with Pro" |
+| Paywall | [D] Play'siz emülatörde "Google Play can't be reached right now." ve "Try again" görünüyor; "Unlock" devre dışı. Özellik tablosu, yenileme metni ve yasal linkler duruyor |
+| Settings > About | [D] "Privacy policy" ve "Terms of use" satırları görünüyor |
+| Yedek al | [D] JSON alan adları önceki sürümle aynı; `reminderTime: "09:00"` dahil |
+| Silme | [D] Alarm iptal edildi (`Reason=alarm_cancelled`) |
+| Eski sürümün yedeğini geri yükle | [D] "Data restored successfully", `1 of 1 completed` |
+| Yeni sürümün yedeğini geri yükle | [D] "Data restored successfully", `1 of 1 completed` |
+| Android yedeği → kaldır → yeniden kur | [D] `bmgr backupnow`: Success. Yedekte `datastore/user_prefs.preferences_pb` ve `databases/habit_database*` var; `no_backup` yok. Kurulumda geri yükleme yapıldı ("Restore complete"). Alarm sayısı ilk açılıştan önce 0, sonra 1 (09:00). Alışkanlık ve tamamlanma geri geldi |
+| Çökme | [D] `logcat -b crash`: 0 satır (düzeltmeden sonraki denemede) |
+
+Notlar:
+- **`pro_access` dışlaması** [Ç]: Play'siz emülatörde `pro_access` dosyası hiç oluşmadı, bu yüzden yedekte olmaması burada kural sayesinde değil. Kural, lint'in yedek kuralı denetiminden geçiyor; gerçek kanıt iç test kanalında alınmalı.
+- **Uygulama içi JSON geri yükleme hatırlatıcıları kurmuyor** [D]: İçe aktarmadan sonra alarm sayısı 0. Bu PAT-007; hatırlatıcı işiyle (madde 5) ertelendi. Android'in kendi yedeğinden geri yüklemede kuruluyor.
+
+### Yeni başlangıç değerleri
+
+| Ölçü | Önce (`543b668`) | Sonra (`c016503`) |
+|---|---|---|
+| Unit test | 388 | 398, 0 başarısız |
+| Lint | 0 hata, 29 uyarı | 0 hata, 16 uyarı |
+
+Kalan 16 lint uyarısının dağılımı:
+- 9 `PluralsCandidate`
+- 2 `NewerVersionAvailable` (Kotlin 2.5)
+- 1 `GradleDependency` (Compose BOM)
+- 1 `OldTargetApi` (karar gereği)
+- 1 `UnusedAttribute`
+- 1 `Typos`
+- 1 `ObsoleteSdkInt`
+
+Release APK boyutu: 3,21 MB.
+
+### Senin yapman gerekenler
+1. Upload key'i README'deki "Release signing" bölümüne göre oluştur ve yedekle.
+2. Gizlilik ve koşullar URL'lerini `gradle.properties`'e yaz.
+3. Compose BOM 2026.12.00 için `compileSdk` 37.1'e geçmek isteyip istemediğine karar ver.
+4. Kotlin 2.5'e geçiş, Kotlin 2.5 metadata'sını destekleyen bir Hilt sürümünü bekliyor.
+5. İlk AAB'yi iç test kanalına yükle. Orada şunlar denenecek:
+   - satın alma,
+   - `pro_access`'in yedekte olmaması,
+   - Türkçe seçimi.
