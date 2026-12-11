@@ -8,6 +8,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.emreuyar.pattern.data.billing.ProAccessRefresher
+import com.emreuyar.pattern.data.scheduler.RemindersOnThisDevice
 import com.emreuyar.pattern.notifications.DailyEngagementWorker
 import com.emreuyar.pattern.notifications.NotificationHelper
 import com.emreuyar.pattern.platform.ResumedActivityTracker
@@ -30,6 +31,9 @@ class PatternApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var proAccessRefresher: ProAccessRefresher
 
+    @Inject
+    lateinit var remindersOnThisDevice: RemindersOnThisDevice
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
@@ -42,6 +46,7 @@ class PatternApplication : Application(), Configuration.Provider {
 
         registerActivityLifecycleCallbacks(resumedActivityTracker)
         ProcessLifecycleOwner.get().lifecycle.addObserver(proAccessRefresher)
+        remindersOnThisDevice.setUpOnFirstLaunch()
         scheduleDailyEngagementWork()
     }
 

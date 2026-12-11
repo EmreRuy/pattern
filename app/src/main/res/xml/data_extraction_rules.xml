@@ -1,19 +1,20 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    What Android's backup keeps, on Android 12 and later; backup_rules.xml holds the same rules for
+    Android 11 and earlier. The habits (database) and the preferences are kept. Left out:
+    - pro_access: Pro as last confirmed by Google Play on this device. Restored to another device,
+      possibly of another Google account, it would unlock Pro there until Play is asked again;
+      Play restores the real purchases anyway.
+    - pro_override: the debug builds' "Pretend Pro" setting.
+    Reminders are alarms, which no backup keeps: RemindersOnThisDevice sets them at the first launch.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <exclude domain="file" path="datastore/pro_access.preferences_pb" />
+        <exclude domain="file" path="datastore/pro_override.preferences_pb" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="file" path="datastore/pro_access.preferences_pb" />
+        <exclude domain="file" path="datastore/pro_override.preferences_pb" />
     </device-transfer>
-    -->
 </data-extraction-rules>
