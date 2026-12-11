@@ -31,7 +31,7 @@ playBilling = "9.2.1"
 playReview = "2.0.2"
 
 # Temporary: removed when backups move to kotlinx.serialization
-gson = "2.14.0"
+gson = "2.15.0"
 
 # Testing
 androidxTestCore = "1.7.0"
