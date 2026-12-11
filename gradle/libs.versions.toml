@@ -3,7 +3,7 @@
 agp = "9.5.3"
 kotlin = "2.4.21"
 ksp = "2.3.15"
-hilt = "2.60.1"
+hilt = "2.61"
 
 # AndroidX
 activityCompose = "1.13.0"
@@ -21,7 +21,7 @@ workManager = "2.12.0"
 # Kotlin libraries
 kotlinxCollectionsImmutable = "0.5.2"
 kotlinxCoroutines = "1.11.0"
-kotlinxSerialization = "1.12.0"
+kotlinxSerialization = "1.13.0"
 
 # Open source licenses
 aboutLibraries = "15.3.0"
