@@ -15,11 +15,17 @@ import com.example.pattern.domain.model.ProOffer
 import com.example.pattern.domain.model.ProPlan
 import com.example.pattern.domain.model.PurchaseOutcome
 import com.example.pattern.domain.model.RestoreOutcome
+import com.example.pattern.domain.pro.ProVerification
 import com.example.pattern.domain.repository.ProRepository
+import com.example.pattern.domain.time.AppClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -31,15 +37,26 @@ private const val TAG = "ProRepository"
 /**
  * Keeps [ProAccessStore] in step with the store. Every purchase passes through
  * [onPurchasesUpdated], whether it was made on the purchase screen or reported later by the store.
+ * What was stored holds only as long as [ProVerification] allows without the store confirming it.
  */
 @Singleton
 class ProRepositoryImpl @Inject constructor(
     private val billing: BillingGateway,
     private val accessStore: ProAccessStore,
+    private val clock: AppClock,
     @param:ApplicationScope applicationScope: CoroutineScope
 ) : ProRepository {
 
-    override val access: Flow<ProAccess> = accessStore.access
+    /** Counts the checks that failed, each a reason to read the clock again; see [access]. */
+    private val failedChecks = MutableStateFlow(0)
+
+    /**
+     * Read against the clock when collected, and again after each failed check, so that a
+     * subscription the store could not confirm for too long is locked while the app is open too.
+     */
+    override val access: Flow<ProAccess> = combine(accessStore.verifiedAccess, failedChecks) { stored, _ ->
+        ProVerification.accessAt(stored.access, stored.verifiedAt, clock.instant())
+    }.distinctUntilChanged()
 
     private val purchaseLock = Mutex()
 
@@ -84,10 +101,11 @@ class ProRepositoryImpl @Inject constructor(
         acknowledge(purchases)
         // The full list: a refunded purchase or an ended subscription is no longer in it.
         val access = purchases.toAccess()
-        accessStore.save(access)
+        accessStore.save(access, verifiedAt = clock.instant())
         if (access.isPro) RestoreOutcome.RESTORED else RestoreOutcome.NOTHING_TO_RESTORE
     } catch (e: BillingException) {
         Log.w(TAG, "Purchases could not be restored", e)
+        failedChecks.update { it + 1 }
         RestoreOutcome.FAILED
     }
 
@@ -115,7 +133,7 @@ class ProRepositoryImpl @Inject constructor(
         acknowledge(purchased)
         // Only these purchases, not all of them: adds to the access and never takes it away.
         val access = purchased.toAccess()
-        accessStore.grant(access)
+        accessStore.grant(access, verifiedAt = clock.instant())
         return when {
             access.isPro -> PurchaseOutcome.PURCHASED
             purchases.any { it.state == StorePurchase.State.PENDING } -> PurchaseOutcome.PENDING

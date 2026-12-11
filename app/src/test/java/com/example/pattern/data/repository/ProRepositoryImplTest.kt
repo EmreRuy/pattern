@@ -13,11 +13,13 @@ import com.example.pattern.domain.model.ProOffer
 import com.example.pattern.domain.model.ProPlan
 import com.example.pattern.domain.model.PurchaseOutcome
 import com.example.pattern.domain.model.RestoreOutcome
+import com.example.pattern.testing.FakeAppClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
@@ -28,7 +30,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.io.File
+import java.time.Duration
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProRepositoryImplTest {
@@ -37,13 +42,14 @@ class ProRepositoryImplTest {
     lateinit var directory: File
 
     private val billing = FakeBillingGateway()
+    private val clock = FakeAppClock()
 
     /** The repository of one launch of the app, which ends with the [scope]. */
     private fun TestScope.repository(scope: CoroutineScope = backgroundScope): ProRepositoryImpl {
         val dataStore = PreferenceDataStoreFactory.create(scope = scope) {
             directory.resolve("pro_access.preferences_pb")
         }
-        return ProRepositoryImpl(billing, ProAccessStore(dataStore), scope).also { runCurrent() }
+        return ProRepositoryImpl(billing, ProAccessStore(dataStore), clock, scope).also { runCurrent() }
     }
 
     private suspend fun ProRepositoryImpl.currentAccess() = access.first()
@@ -122,6 +128,81 @@ class ProRepositoryImplTest {
 
         assertEquals(RestoreOutcome.FAILED, repository.restorePurchases())
         assertEquals(ProAccess.SUBSCRIPTION, repository.currentAccess())
+    }
+
+    @ParameterizedTest(name = "day {0} offline: {1}")
+    @CsvSource("29, SUBSCRIPTION", "31, FREE")
+    fun `a subscription holds 30 days offline`(days: Long, expected: ProAccess) = runTest {
+        billing.purchases = listOf(purchase(SUBSCRIPTION))
+        val repository = repository()
+        repository.restorePurchases()
+
+        clock.advance(Duration.ofDays(days))
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+        repository.restorePurchases()
+
+        assertEquals(expected, repository.currentAccess())
+    }
+
+    @Test
+    fun `a lifetime purchase holds offline for good`() = runTest {
+        billing.purchases = listOf(purchase(LIFETIME))
+        val repository = repository()
+        repository.restorePurchases()
+
+        clock.advance(Duration.ofDays(3650))
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+        repository.restorePurchases()
+
+        assertEquals(ProAccess.LIFETIME, repository.currentAccess())
+    }
+
+    @Test
+    fun `each successful check starts the 30 days again`() = runTest {
+        billing.purchases = listOf(purchase(SUBSCRIPTION))
+        val repository = repository()
+        repository.restorePurchases()
+
+        clock.advance(Duration.ofDays(25))
+        repository.restorePurchases()
+        clock.advance(Duration.ofDays(25))
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+
+        // 50 days after the first check, 25 after the last.
+        assertEquals(ProAccess.SUBSCRIPTION, repository.currentAccess())
+    }
+
+    @Test
+    fun `an expired subscription comes back once the store confirms it`() = runTest {
+        billing.purchases = listOf(purchase(SUBSCRIPTION))
+        val repository = repository()
+        repository.restorePurchases()
+        clock.advance(Duration.ofDays(31))
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+        assertEquals(ProAccess.FREE, repository.currentAccess())
+
+        billing.error = null
+        assertEquals(RestoreOutcome.RESTORED, repository.restorePurchases())
+
+        assertEquals(ProAccess.SUBSCRIPTION, repository.currentAccess())
+    }
+
+    @Test
+    fun `an open app locks an expired subscription at the next failed check`() = runTest {
+        billing.purchases = listOf(purchase(SUBSCRIPTION))
+        val repository = repository()
+        repository.restorePurchases()
+        val seen = mutableListOf<ProAccess>()
+        backgroundScope.launch { repository.access.collect { seen += it } }
+        repository.access.first { it == ProAccess.SUBSCRIPTION }
+
+        clock.advance(Duration.ofDays(31))
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+        repository.restorePurchases()
+
+        repository.access.first { it == ProAccess.FREE }
+        advanceUntilIdle()
+        assertEquals(ProAccess.FREE, seen.last())
     }
 
     @Test
