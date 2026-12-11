@@ -27,4 +27,11 @@ interface ProRepository {
      * also notices refunds and subscriptions that have ended.
      */
     suspend fun restorePurchases(): RestoreOutcome
+
+    /**
+     * Lets the store tell the user about a problem with a payment, such as a declined card, so
+     * that they can fix it before the subscription ends. Asks for the purchases again if the user
+     * fixed one there.
+     */
+    suspend fun showPaymentIssues()
 }

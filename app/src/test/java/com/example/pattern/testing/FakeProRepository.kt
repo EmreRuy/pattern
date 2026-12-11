@@ -30,4 +30,6 @@ class FakeProRepository(access: ProAccess = ProAccess.FREE) : ProRepository {
     }
 
     override suspend fun restorePurchases(): RestoreOutcome = restoreOutcome
+
+    override suspend fun showPaymentIssues() = Unit
 }

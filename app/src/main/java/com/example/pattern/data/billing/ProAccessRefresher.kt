@@ -10,9 +10,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Asks the store for the user's purchases each time the app comes to the foreground, as Google Play
- * recommends: it unlocks purchases made elsewhere, confirms those left unconfirmed and notices
- * refunds and ended subscriptions. Observes the lifecycle of the whole process.
+ * Each time the app comes to the foreground, as Google Play recommends: asks the store for the
+ * user's purchases, which unlocks purchases made elsewhere, confirms those left unconfirmed and
+ * notices refunds and ended subscriptions; and shows the store's messages about payment problems.
+ * Observes the lifecycle of the whole process.
  */
 @Singleton
 class ProAccessRefresher @Inject constructor(
@@ -22,5 +23,10 @@ class ProAccessRefresher @Inject constructor(
 
     override fun onStart(owner: LifecycleOwner) {
         applicationScope.launch { proRepository.restorePurchases() }
+    }
+
+    /** Not on start: the messages need the activity in the foreground, which is known only once it has resumed. */
+    override fun onResume(owner: LifecycleOwner) {
+        applicationScope.launch { proRepository.showPaymentIssues() }
     }
 }

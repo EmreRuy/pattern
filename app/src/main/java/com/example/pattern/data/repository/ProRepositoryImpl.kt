@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.pattern.data.billing.BillingException
 import com.example.pattern.data.billing.BillingGateway
 import com.example.pattern.data.billing.BillingResponse
+import com.example.pattern.data.billing.PaymentMessageResult
 import com.example.pattern.data.billing.ProAccessStore
 import com.example.pattern.data.billing.PurchaseUpdate
 import com.example.pattern.data.billing.StorePurchase
@@ -88,6 +89,14 @@ class ProRepositoryImpl @Inject constructor(
     } catch (e: BillingException) {
         Log.w(TAG, "Purchases could not be restored", e)
         RestoreOutcome.FAILED
+    }
+
+    override suspend fun showPaymentIssues() {
+        try {
+            if (billing.showPaymentMessages() == PaymentMessageResult.SUBSCRIPTION_STATUS_UPDATED) restorePurchases()
+        } catch (e: BillingException) {
+            Log.w(TAG, "Payment messages unavailable", e)
+        }
     }
 
     private suspend fun onPurchasesUpdated(update: PurchaseUpdate) {

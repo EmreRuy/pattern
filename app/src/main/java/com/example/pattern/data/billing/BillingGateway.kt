@@ -22,8 +22,21 @@ interface BillingGateway {
     /** Opens the purchase screen; its result arrives in [purchaseUpdates]. */
     suspend fun launchPurchase(plan: ProPlan): BillingResponse
 
+    /**
+     * Shows the store's messages about payment problems over the app in the foreground, if there
+     * are any, and waits until the user has dismissed them.
+     */
+    suspend fun showPaymentMessages(): PaymentMessageResult
+
     /** Confirms the purchase to the store, which refunds a purchase that is not confirmed within three days. */
     suspend fun acknowledge(purchaseToken: String)
+}
+
+enum class PaymentMessageResult {
+    NO_ACTION_NEEDED,
+
+    /** The user fixed a payment problem in the message, so a subscription has changed. */
+    SUBSCRIPTION_STATUS_UPDATED
 }
 
 data class PurchaseUpdate(

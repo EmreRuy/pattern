@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.example.pattern.data.billing.BillingException
 import com.example.pattern.data.billing.BillingGateway
 import com.example.pattern.data.billing.BillingResponse
+import com.example.pattern.data.billing.PaymentMessageResult
 import com.example.pattern.data.billing.ProAccessStore
 import com.example.pattern.data.billing.PurchaseUpdate
 import com.example.pattern.data.billing.StorePurchase
@@ -226,6 +227,36 @@ class ProRepositoryImplTest {
     }
 
     @Test
+    fun `a payment fixed in the store's message is noticed`() = runTest {
+        val repository = repository()
+        billing.purchases = listOf(purchase(SUBSCRIPTION))
+        billing.paymentMessageResult = PaymentMessageResult.SUBSCRIPTION_STATUS_UPDATED
+
+        repository.showPaymentIssues()
+
+        assertEquals(1, billing.purchaseQueries)
+        assertEquals(ProAccess.SUBSCRIPTION, repository.currentAccess())
+    }
+
+    @Test
+    fun `without a payment problem the purchases are not asked for again`() = runTest {
+        val repository = repository()
+
+        repository.showPaymentIssues()
+
+        assertEquals(0, billing.purchaseQueries)
+    }
+
+    @Test
+    fun `payment messages are skipped while the store cannot be reached`() = runTest {
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+
+        repository().showPaymentIssues()
+
+        assertEquals(0, billing.purchaseQueries)
+    }
+
+    @Test
     fun `no offers while the store cannot be reached`() = runTest {
         billing.offers = listOf(ProOffer(ProPlan.MONTHLY, "€4.99"))
         val repository = repository()
@@ -256,6 +287,8 @@ private class FakeBillingGateway : BillingGateway {
     var purchases: List<StorePurchase> = emptyList()
     var offers: List<ProOffer> = emptyList()
     var launchResponse = BillingResponse.OK
+    var paymentMessageResult = PaymentMessageResult.NO_ACTION_NEEDED
+    var purchaseQueries = 0
 
     /** Thrown by every call that asks the store. */
     var error: BillingException? = null
@@ -268,7 +301,12 @@ private class FakeBillingGateway : BillingGateway {
     suspend fun report(response: BillingResponse, vararg purchases: StorePurchase) =
         purchaseUpdates.emit(PurchaseUpdate(response, purchases.toList()))
 
-    override suspend fun queryPurchases(): List<StorePurchase> = error?.let { throw it } ?: purchases
+    override suspend fun queryPurchases(): List<StorePurchase> {
+        purchaseQueries++
+        return error?.let { throw it } ?: purchases
+    }
+
+    override suspend fun showPaymentMessages(): PaymentMessageResult = error?.let { throw it } ?: paymentMessageResult
 
     override suspend fun queryOffers(): List<ProOffer> = error?.let { throw it } ?: offers
 

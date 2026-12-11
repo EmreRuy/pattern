@@ -8,6 +8,8 @@ import com.android.billingclient.api.BillingClient.ProductType
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.InAppMessageParams
+import com.android.billingclient.api.InAppMessageResult
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
@@ -116,6 +118,26 @@ class PlayBillingGateway @Inject constructor(
         return withContext(mainDispatcher) { client.launchBillingFlow(activity, params) }.response
     }
 
+    override suspend fun showPaymentMessages(): PaymentMessageResult {
+        val activity = activityTracker.activity ?: return PaymentMessageResult.NO_ACTION_NEEDED
+        askStore { connect() }
+        val params = InAppMessageParams.newBuilder()
+            .addInAppMessageCategoryToShow(InAppMessageParams.InAppMessageCategoryId.TRANSACTIONAL)
+            .build()
+        // Not limited by the timeout: the message stays until the user dismisses it.
+        return withContext(mainDispatcher) {
+            suspendCancellableCoroutine { continuation ->
+                val shown = client.showInAppMessages(activity, params) { result ->
+                    if (continuation.isActive) continuation.resume(result.toPaymentMessageResult())
+                }
+                // Without a message to show, the listener is never called.
+                if (shown.response != BillingResponse.OK && continuation.isActive) {
+                    continuation.resume(PaymentMessageResult.NO_ACTION_NEEDED)
+                }
+            }
+        }
+    }
+
     override suspend fun acknowledge(purchaseToken: String) = askStore {
         connect()
         val params = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchaseToken).build()
@@ -211,6 +233,11 @@ private fun Purchase.toStorePurchase() = StorePurchase(
     purchaseToken = purchaseToken,
     isAcknowledged = isAcknowledged
 )
+
+private fun InAppMessageResult.toPaymentMessageResult() = when (responseCode) {
+    InAppMessageResult.InAppMessageResponseCode.SUBSCRIPTION_STATUS_UPDATED -> PaymentMessageResult.SUBSCRIPTION_STATUS_UPDATED
+    else -> PaymentMessageResult.NO_ACTION_NEEDED
+}
 
 private val BillingResult.response: BillingResponse
     get() = when (responseCode) {
