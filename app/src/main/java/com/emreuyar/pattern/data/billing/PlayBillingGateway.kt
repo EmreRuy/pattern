@@ -23,15 +23,15 @@ import com.emreuyar.pattern.domain.model.ProOffer
 import com.emreuyar.pattern.domain.model.ProPlan
 import com.emreuyar.pattern.platform.ResumedActivityTracker
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.text.NumberFormat
@@ -39,7 +39,6 @@ import java.util.Currency
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /** How long the store may take to answer before it counts as unavailable, so that no page waits forever. */
 private const val StoreTimeoutMillis = 15_000L
@@ -71,11 +70,14 @@ class PlayBillingGateway @Inject constructor(
         .enableAutoServiceReconnection()
         .build()
 
-    private val connection = Mutex()
-
     /** Set once the first connection is made; the client reconnects on its own after that. */
     @Volatile
     private var isConnected = false
+
+    private val connectionLock = Any()
+
+    /** The connection being made, which every call in the meantime waits for instead of making another. */
+    private var connecting: Deferred<Unit>? = null
 
     /** The products of the last [queryOffers], which the purchase screen is opened with. */
     @Volatile
@@ -151,27 +153,34 @@ class PlayBillingGateway @Inject constructor(
     }
 
     /**
-     * Makes the first connection. Until one succeeds, for example while Google Play is missing,
-     * each call tries again; after that the client keeps itself connected.
+     * Makes the first connection. Calls that come while it is being made wait for it and share its
+     * result, so that none starts another and runs out of time. Until one succeeds, for example while
+     * Google Play is missing, the next call tries again; after that the client keeps itself connected.
      */
-    private suspend fun connect() = connection.withLock {
-        if (isConnected) return@withLock
-        suspendCancellableCoroutine { continuation ->
-            client.startConnection(object : BillingClientStateListener {
-                override fun onBillingSetupFinished(result: BillingResult) {
-                    // Called again after each automatic reconnection, when nobody waits anymore.
-                    if (!continuation.isActive) return
-                    if (result.response == BillingResponse.OK) {
-                        isConnected = true
-                        continuation.resume(Unit)
-                    } else {
-                        continuation.resumeWithException(result.toException())
-                    }
-                }
-
-                override fun onBillingServiceDisconnected() = Unit
-            })
+    private suspend fun connect() {
+        if (isConnected) return
+        val attempt = synchronized(connectionLock) {
+            connecting?.takeIf { it.isActive } ?: startConnection().also { connecting = it }
         }
+        attempt.await()
+    }
+
+    private fun startConnection(): Deferred<Unit> {
+        val attempt = CompletableDeferred<Unit>()
+        client.startConnection(object : BillingClientStateListener {
+            override fun onBillingSetupFinished(result: BillingResult) {
+                // Also called after each automatic reconnection, when the attempt is long complete.
+                if (result.response == BillingResponse.OK) {
+                    isConnected = true
+                    attempt.complete(Unit)
+                } else {
+                    attempt.completeExceptionally(result.toException())
+                }
+            }
+
+            override fun onBillingServiceDisconnected() = Unit
+        })
+        return attempt
     }
 
     private suspend fun queryProduct(productId: String, type: String): ProductDetails? {
