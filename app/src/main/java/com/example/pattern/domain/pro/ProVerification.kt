@@ -15,13 +15,15 @@ object ProVerification {
 
     /**
      * The access that holds at [now], when the store last confirmed [access] at [verifiedAt]:
-     * a lifetime purchase always, a subscription up to [SUBSCRIPTION_OFFLINE_DAYS] days later.
+     * a lifetime purchase always, a subscription from [verifiedAt] up to and including
+     * [SUBSCRIPTION_OFFLINE_DAYS] days later. A clock that reads earlier than [verifiedAt] has been
+     * set back, which could make the days last forever, so the subscription does not hold either.
      */
     fun accessAt(access: ProAccess, verifiedAt: Instant?, now: Instant): ProAccess = when (access) {
         ProAccess.FREE, ProAccess.LIFETIME -> access
-        ProAccess.SUBSCRIPTION -> {
-            val validUntil = verifiedAt?.plus(Duration.ofDays(SUBSCRIPTION_OFFLINE_DAYS))
-            if (validUntil != null && !now.isAfter(validUntil)) access else ProAccess.FREE
-        }
+        ProAccess.SUBSCRIPTION -> if (verifiedAt != null && now.isWithinDaysOf(verifiedAt)) access else ProAccess.FREE
     }
+
+    private fun Instant.isWithinDaysOf(verifiedAt: Instant): Boolean =
+        !isBefore(verifiedAt) && !isAfter(verifiedAt.plus(Duration.ofDays(SUBSCRIPTION_OFFLINE_DAYS)))
 }

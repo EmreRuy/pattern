@@ -44,6 +44,20 @@ class ProVerificationTest {
     }
 
     @Test
+    fun `a clock set back before the last check locks a subscription`() {
+        val earlier = verifiedAt.minusSeconds(1)
+
+        assertEquals(ProAccess.FREE, ProVerification.accessAt(ProAccess.SUBSCRIPTION, verifiedAt, earlier))
+    }
+
+    @Test
+    fun `a clock set back leaves a lifetime purchase alone`() {
+        val earlier = verifiedAt.minus(Duration.ofDays(400))
+
+        assertEquals(ProAccess.LIFETIME, ProVerification.accessAt(ProAccess.LIFETIME, verifiedAt, earlier))
+    }
+
+    @Test
     fun `a subscription the store never confirmed does not hold`() {
         assertEquals(ProAccess.FREE, ProVerification.accessAt(ProAccess.SUBSCRIPTION, verifiedAt = null, verifiedAt))
     }

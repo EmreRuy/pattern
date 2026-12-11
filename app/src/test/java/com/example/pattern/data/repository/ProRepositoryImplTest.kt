@@ -188,6 +188,36 @@ class ProRepositoryImplTest {
     }
 
     @Test
+    fun `setting the clock back locks a subscription until the store confirms it`() = runTest {
+        billing.purchases = listOf(purchase(SUBSCRIPTION))
+        val repository = repository()
+        repository.restorePurchases()
+
+        clock.currentInstant = clock.currentInstant.minus(Duration.ofDays(1))
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+        repository.restorePurchases()
+        assertEquals(ProAccess.FREE, repository.currentAccess())
+
+        billing.error = null
+        assertEquals(RestoreOutcome.RESTORED, repository.restorePurchases())
+
+        assertEquals(ProAccess.SUBSCRIPTION, repository.currentAccess())
+    }
+
+    @Test
+    fun `setting the clock back leaves a lifetime purchase unlocked`() = runTest {
+        billing.purchases = listOf(purchase(LIFETIME))
+        val repository = repository()
+        repository.restorePurchases()
+
+        clock.currentInstant = clock.currentInstant.minus(Duration.ofDays(400))
+        billing.error = BillingException(BillingResponse.UNAVAILABLE, "Offline")
+        repository.restorePurchases()
+
+        assertEquals(ProAccess.LIFETIME, repository.currentAccess())
+    }
+
+    @Test
     fun `an open app locks an expired subscription at the next failed check`() = runTest {
         billing.purchases = listOf(purchase(SUBSCRIPTION))
         val repository = repository()
