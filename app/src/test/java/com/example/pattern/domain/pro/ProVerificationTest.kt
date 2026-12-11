@@ -44,10 +44,24 @@ class ProVerificationTest {
     }
 
     @Test
-    fun `a clock set back before the last check locks a subscription`() {
-        val earlier = verifiedAt.minusSeconds(1)
+    fun `the clock may be corrected by 5 minutes`() = assertEquals(5L, ProVerification.CLOCK_CORRECTION_MINUTES)
 
-        assertEquals(ProAccess.FREE, ProVerification.accessAt(ProAccess.SUBSCRIPTION, verifiedAt, earlier))
+    @ParameterizedTest(name = "{0} seconds earlier: {1}")
+    @CsvSource(
+        "1, SUBSCRIPTION",
+        "240, SUBSCRIPTION",
+        "300, SUBSCRIPTION",
+        "301, FREE",
+        "360, FREE",
+        "86400, FREE"
+    )
+    fun `a clock set back more than 5 minutes before the last check locks a subscription`(
+        seconds: Long,
+        expected: ProAccess
+    ) {
+        val earlier = verifiedAt.minusSeconds(seconds)
+
+        assertEquals(expected, ProVerification.accessAt(ProAccess.SUBSCRIPTION, verifiedAt, earlier))
     }
 
     @Test
