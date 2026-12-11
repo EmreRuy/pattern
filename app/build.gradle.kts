@@ -40,8 +40,9 @@ android {
         applicationId = "com.emreuyar.pattern"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        // Both are set in gradle.properties.
+        versionCode = providers.gradleProperty("pattern.versionCode").get().toInt()
+        versionName = providers.gradleProperty("pattern.versionName").get()
         testInstrumentationRunner = "com.emreuyar.pattern.runner.HiltTestRunner"
 
         buildConfigField("String", "PRIVACY_POLICY_URL", gradleString("pattern.privacyPolicyUrl"))
