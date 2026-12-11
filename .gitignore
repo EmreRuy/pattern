@@ -18,3 +18,10 @@ local.properties
 # Local tool output
 /.kotlin/
 /.artifacts/
+
+# Signing: the upload key and its passwords never enter the repository (see README).
+*.jks
+*.keystore
+keystore.properties
+/app/release/
+*.hprof
